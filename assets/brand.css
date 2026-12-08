@@ -1,0 +1,115 @@
+/* Toppers Books brand layer (Direction B "Purple Pro"). Loaded after page styles.
+   Logo colours: yellow #F9C45C, orange #ED5B2C, teal #63C2AC, purple #6458A4. */
+@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/poppins-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/poppins-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;font-style:normal;font-weight:800;font-display:swap;src:url(/assets/fonts/poppins-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/inter-var.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --tb-ink:#211B48;--tb-ink-2:#2B2550;--tb-purple:#6458A4;--tb-purple-deep:#3B3278;
+  --tb-yellow:#F9C45C;--tb-yellow-dark:#E9A93A;--tb-orange:#ED5B2C;--tb-teal:#63C2AC;--tb-teal-dark:#2E8C76;
+  --tb-cream:#FFF8EC;--tb-lilac:#F2F0FA;--tb-line:#E3E0F0;
+  --ink:var(--tb-ink);--muted:#5F5A7A;--paper:#FFFDF8;--gold:var(--tb-yellow);--green:var(--tb-teal-dark);--blue:var(--tb-purple);--line:var(--tb-line);
+  --serif:Poppins,var(--sans);--sans:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--display:Poppins,var(--sans)
+}
+h1,h2{font-family:var(--display);font-weight:700;letter-spacing:-1.2px}
+h3{font-family:var(--display);font-weight:600;letter-spacing:-.3px}
+.eyebrow{font-family:var(--display);font-weight:600;color:var(--tb-purple)}
+h1 em,h2 em,.downloads-hero h1 em,.practice-wrap h1 em{font-style:normal;font-weight:inherit;color:var(--tb-purple)}
+.tiny-line{background:var(--tb-orange);height:3px;border-radius:2px}
+
+/* Header + logo */
+.announcement{background:var(--tb-ink);color:#F4F1FF}
+.announcement .status-dot{background:var(--tb-yellow)}
+.site-header{background:#FFFDF8F2;border-bottom-color:var(--tb-line)}
+.brand{gap:0;line-height:0}
+.brand img{height:44px;width:auto;display:block}
+.nav-links a{font-weight:500}
+.nav-links a:hover,.footer-nav a:hover{color:var(--tb-orange)}
+
+/* Buttons: yellow primary with a solid "pressed" edge like the logo badge */
+.button{background:var(--tb-yellow);border:0;color:var(--tb-ink);font-family:var(--display);font-weight:600;border-radius:12px;box-shadow:0 3px 0 var(--tb-yellow-dark)}
+.button:hover:not(:disabled){background:#FFD27A;color:var(--tb-ink);transform:translateY(-1px)}
+.button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--tb-yellow-dark)}
+.button-outline{background:#fff;color:var(--tb-ink);border:1.5px solid #CFC9E6;box-shadow:none}
+.button-outline:hover:not(:disabled){background:var(--tb-lilac);color:var(--tb-ink)}
+.site-header .button{background:var(--tb-ink);color:#fff;box-shadow:none}
+.site-header .button:hover:not(:disabled){background:var(--tb-purple-deep);color:#fff}
+.text-link{font-weight:600}
+
+/* Hero: deep purple stage so the yellow logo + book cover pop */
+.hero{background:radial-gradient(ellipse at 78% 40%,#4A3F94 0,transparent 55%),radial-gradient(ellipse at 0% 0%,#2E2766 0,transparent 60%),linear-gradient(160deg,#2B2462,#1A1540);color:#fff;position:relative;overflow:hidden}
+.hero:before{content:'';position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:var(--tb-yellow);opacity:.09}
+.hero h1{color:#fff;font-weight:800;letter-spacing:-2.5px}
+.hero h1 em{font-style:normal;color:var(--tb-yellow)}
+.hero h1 em:after{border-top:4px solid var(--tb-orange)}
+.hero .eyebrow{color:var(--tb-yellow)}
+.hero-description{color:#D9D4F2}
+.hero .button-outline{background:transparent;color:#fff;border-color:#FFFFFF55}
+.hero .button-outline:hover:not(:disabled){background:#FFFFFF14;color:#fff}
+.hero-notes{color:#D9D4F2}
+.hero-notes span{background:#FFFFFF10;border-color:#FFFFFF26}
+.hero-notes i{color:var(--tb-teal)}
+.orbit{border-color:#FFFFFF2A}
+.book-platform{background:#0B08207A}
+.math-decoration{color:#A79FDB}
+.hero-book{box-shadow:9px 9px 0 -1px #E9E4FF,12px 10px 0 #8F86C7,23px 28px 45px #0008}
+.floating-note{color:var(--tb-ink);border:0;box-shadow:0 12px 34px #0005}
+.note-icon{color:var(--tb-orange)}
+.edition-note{background:var(--tb-yellow);border:0;color:var(--tb-ink)}
+.edition-note .status-dot{background:var(--tb-orange)}
+.hero-bottom{border-top-color:#FFFFFF1F;color:#fff}
+.hero-bottom p{color:#C9C3EA}.hero-bottom b{color:var(--tb-yellow)}
+
+/* Product card */
+.featured-book{border-color:var(--tb-line);box-shadow:0 18px 50px #211B4810}
+.product-art{background:linear-gradient(150deg,#FFE8B8,#FBD48A)}
+.product-art:before{border-color:#ED5B2C33}
+.product-art-caption{color:#6B4A12}
+.pill-white{background:var(--tb-ink);color:#fff;border:0}
+.product-copy h3{font-family:var(--display);font-weight:700;letter-spacing:-.8px}
+.tags span{background:var(--tb-lilac);color:var(--tb-purple-deep);font-weight:600}
+.tags span:nth-child(2){background:#E2F5F0;color:#1E6E5C}
+.feature-list li:before{color:var(--tb-teal-dark);font-weight:700}
+.price{font-family:var(--display);font-weight:700}
+.price-block{background:var(--tb-cream);border-color:#F3DDB0}
+.coupon-callout{border-color:#EBCB8C}.coupon-callout>span{color:var(--tb-orange);font-weight:600}
+.coupon-callout strong{font-family:var(--display);font-weight:700}
+
+/* Section rhythm */
+.study-section{background:linear-gradient(120deg,var(--tb-ink),#2E2766)}
+.study-grid .eyebrow,.step-number{color:var(--tb-yellow)}
+.study-grid .text-link{color:var(--tb-yellow)}
+.step-number{font-family:var(--display);font-weight:700}
+.journey article{background:var(--tb-lilac);border-color:var(--tb-line)}
+.journey article:nth-child(2){background:#E6F6F1;border-color:#CBEAE0}
+.journey article:nth-child(3){background:#FFF1DE;border-color:#F5DDB8}
+.journey-icon{font-family:var(--display);font-weight:700;color:var(--tb-purple)}
+.journey article:nth-child(2) .journey-icon{color:var(--tb-teal-dark)}
+.journey article:nth-child(3) .journey-icon{color:var(--tb-orange)}
+.reading-notice{background:#E6F6F1;border-color:#CBEAE0}
+.faq-section{background:var(--tb-lilac);border-color:var(--tb-line)}
+.faq-list summary:after{color:var(--tb-orange)}
+.contact-card{background:linear-gradient(120deg,#FFF1D6,#FFE4D6);border-color:#F4D3B5}
+
+/* Footer */
+.footer{background:var(--tb-ink);color:#E7E3FA;border-top:0}
+.footer-brand{display:inline-block;line-height:0}
+.footer-brand img{height:42px;width:auto}
+.footer-top p,.footer-top small,.footer-nav button{color:#B9B3DA}
+.footer-nav a,.footer-nav button{color:#E7E3FA}
+.footer-bottom{border-top-color:#FFFFFF1F;color:#A39DC8}
+
+/* Dialogs / misc accents */
+.login-mark{color:var(--tb-orange)}
+.detail-tabs button[aria-selected=true]{color:var(--tb-purple);box-shadow:0 2px var(--tb-purple)}
+.chapter-list li:before{color:var(--tb-orange);font-weight:600}
+dialog::backdrop{background:#150F33D9}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:var(--tb-orange)}
+
+@media(max-width:760px){
+  .brand img{height:30px}
+  .nav-actions .button{white-space:nowrap}
+  .hero h1{letter-spacing:-1.8px}
+  .footer-brand img{height:36px}
+}

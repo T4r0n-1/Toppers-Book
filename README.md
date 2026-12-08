@@ -262,3 +262,8 @@ shows a "coming soon" state. To add a PDF:
 
 `.gitignore` blocks PDFs everywhere except `downloads/`. Everything in `downloads/` is
 public: never put the paid book, its pages or other private files there.
+
+## Brand
+- Logo files: `assets/brand/` (full circle logo, icon-only mark, horizontal lockups for light and dark backgrounds). `assets/favicon.svg` is the icon-only mark.
+- Colours: yellow `#F9C45C`, orange `#ED5B2C`, teal `#63C2AC`, purple `#6458A4`, deep ink `#211B48`.
+- Fonts: Poppins (headings) and Inter (body), self-hosted in `assets/fonts/` (SIL OFL). The brand layer lives in `assets/brand.css`, loaded after each page's own stylesheet.
