@@ -123,54 +123,60 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:var(--t
 }
 .site-header .footer-brand .brand-name{color:var(--tb-purple)}.site-header .footer-brand .brand-name b{color:var(--tb-orange)}
 
-/* ---------- Book-opening intro (home page, once per session) ----------
-   0-0.6s book rises in, 0.6-1.5s cover opens, 1.6-2.7s camera zooms into the right page
-   (a picture of the real front page, sized to the viewport's shape), 2.6-3.1s fades into the live site. */
-.tb-intro{display:none}
-html.tb-intro-on{background:#4E448A}
-html.tb-intro-on body{overflow:hidden}
-html.tb-intro-on .tb-intro{--pw:38vw;--ph:38vh;position:fixed;inset:0;z-index:1000;display:grid;place-items:center;cursor:pointer;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 42%,#7A6EBB 0,transparent 62%),radial-gradient(circle at 85% 12%,#F9C45C40 0,transparent 22%),radial-gradient(circle at 10% 88%,#63C2AC40 0,transparent 24%),linear-gradient(160deg,#6458A4,#3F3678);
-  perspective:2200px;animation:tbOut .5s ease-in 2.6s forwards}
-.tb-stage{transform-style:preserve-3d;transform:rotateX(16deg) translateY(4vh);animation:tbIn .6s cubic-bezier(.2,.8,.2,1) both,tbZoom 1.1s cubic-bezier(.7,0,.25,1) 1.6s forwards}
-.tb-book{position:relative;width:var(--pw);height:var(--ph);transform-style:preserve-3d;animation:tbShift .9s cubic-bezier(.65,0,.3,1) .6s forwards}
-.tb-page,.tb-cover-front,.tb-cover-back{position:absolute;inset:0;border-radius:2px 8px 8px 2px}
-.tb-page{background:#FEF6E6;overflow:hidden;box-shadow:0 40px 80px #1E18405c,6px 6px 0 -2px #FEF6E6,7px 7px 0 -2px #D9CFB8,12px 12px 0 -4px #FEF6E6,13px 13px 0 -4px #D9CFB8;animation:tbFlatten .6s ease 2.1s forwards}
-.tb-page img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
-.tb-page-shade{position:absolute;inset:0;background:linear-gradient(90deg,#0000002e,transparent 9%),linear-gradient(0deg,#FEF6E61a,#FEF6E61a);animation:tbFade .5s ease 1.9s forwards}
-.tb-page:after{content:'';position:absolute;right:9%;top:-2px;width:3.2%;min-width:14px;height:20%;background:var(--tb-orange);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);animation:tbFade .4s ease 1.7s forwards}
-.tb-cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;animation:tbOpen 1s cubic-bezier(.65,0,.3,1) .6s forwards}
-.tb-cover-front,.tb-cover-back{backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.tb-cover-front{background:radial-gradient(circle at 30% 20%,#6A5EAE,transparent 60%),linear-gradient(135deg,#4E448A,#2D2752);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;
-  box-shadow:inset 12px 0 0 #00000030,inset 14px 0 0 #F9C45C66,0 40px 80px #0007;outline:1px solid #F9C45C40;outline-offset:-10px}
-.tb-cover-front img{width:auto;height:44%;aspect-ratio:1;border-radius:50%;box-shadow:0 10px 30px #0006}
-.tb-cover-front .brand-name{color:#fff;font-size:clamp(16px,2.6vh,28px)}.tb-cover-front .brand-name b{color:var(--tb-yellow)}
-.tb-cover-front small{font:600 clamp(7px,1.15vh,11px)/1 var(--display);letter-spacing:2px;color:#D6D0F2}
-.tb-cover-back{transform:rotateY(180deg);background:linear-gradient(270deg,#E9DFC8,#F6EEDC 14%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.tb-cover-back img{width:auto;height:22%;aspect-ratio:1;border-radius:50%;opacity:.85}
-.tb-cover-back span{font:600 clamp(9px,1.4vh,13px)/1 var(--display);letter-spacing:1px;color:#A99E84}
-.tb-intro-skip{position:absolute;right:20px;bottom:20px;z-index:2;background:#FFFFFF1F;color:#fff;border:1px solid #FFFFFF40;border-radius:999px;padding:9px 16px;font:600 12px var(--display);backdrop-filter:blur(6px)}
-.tb-intro-skip:hover{background:#FFFFFF33}
-@keyframes tbIn{from{opacity:0;transform:rotateX(28deg) translateY(14vh) scale(.82)}}
-@keyframes tbOpen{to{transform:rotateY(-172deg)}}
-@keyframes tbShift{to{transform:translateX(50%)}}
-@keyframes tbZoom{to{transform:rotateX(0deg) translateY(0) scale(calc(100 / 38)) translateX(-19vw)}}
-@keyframes tbFlatten{to{border-radius:0;box-shadow:none}}
-@keyframes tbFade{to{opacity:0}}
-@keyframes tbOut{to{opacity:0;visibility:hidden}}
-/* Phones: a portrait A4 book (1 : 1.414). It stays centred while the cover swings open to the left,
-   then the page itself grows to fill the screen, so it lands exactly on the live front page. */
+/* ---------- Book-opening intro (every page, once per session; see assets/intro.js) ----------
+   <body> is the book's inside page: it is shrunk to --s and placed in the centre, the cover
+   (in .tb-intro-over) opens, then body and book zoom back to scale 1 together.
+   Timeline (2.7s): 0-0.6s book rises in, 0.6-1.5s cover opens and the spread slides to centre,
+   1.6-2.7s zoom into the page. Desktop: the page has the screen's shape.
+   Phones: a portrait A4 page (1 : 1.414) that grows to the screen's height as it zooms. */
+html.tb-intro-on{--s:.38;--s0:.31;--ph:100vh;--hy:50vh;--dx:calc(var(--s) * 50vw);--clip0:calc(100% - 100vh);
+  background:radial-gradient(ellipse at 50% 42%,#7A6EBB 0,transparent 62%),radial-gradient(circle at 85% 12%,#F9C45C40 0,transparent 22%),radial-gradient(circle at 10% 88%,#63C2AC40 0,transparent 24%),linear-gradient(160deg,#6458A4,#3F3678) fixed;
+  overflow:hidden;scroll-behavior:auto}
+@media(max-aspect-ratio:4/5){html.tb-intro-on{--s:.72;--s0:.6;--ph:141.4vw;--hy:70.7vw;--dx:0px;--clip0:calc(100% - 141.4vw)}}
+html.tb-intro-on body{overflow:hidden;position:relative;z-index:2;transform-origin:0 0;
+  clip-path:inset(0 0 var(--clip0) 0);opacity:0;
+  transform:translate(calc(50vw - var(--s0) * 50vw),calc(50vh - var(--s0) * var(--hy) + 12vh)) scale(var(--s0))}
+html.tb-intro-run body{animation:tbBody 2.7s both}
+.tb-intro-under,.tb-intro-over{position:fixed;left:0;top:0;width:100vw;height:var(--ph);pointer-events:none}
+.tb-intro-under{z-index:1}.tb-intro-over{z-index:3}
+.tb-intro-under .tb-book,.tb-intro-over .tb-book{position:absolute;inset:0;transform-origin:0 0;opacity:0;
+  transform:translate(calc(50vw - var(--s0) * 50vw),calc(50vh - var(--s0) * var(--hy) + 12vh)) scale(var(--s0))}
+html.tb-intro-run .tb-book{animation:tbBook 2.7s both}
+.tb-edges{position:absolute;inset:0;border-radius:0 18px 18px 0;background:#FEF6E6;
+  box-shadow:14px 14px 0 -4px #FEF6E6,16px 16px 0 -4px #D9CFB8,30px 30px 0 -8px #FEF6E6,32px 32px 0 -8px #D9CFB8,0 80px 160px #1E184066}
+.tb-cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transform:perspective(260vw) rotateY(0deg)}
+html.tb-intro-run .tb-cover{animation:tbOpen .95s cubic-bezier(.65,0,.3,1) .6s both}
+.tb-cover-front,.tb-cover-back{position:absolute;inset:0;border-radius:6px 22px 22px 6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tb-cover-front{gap:4vh;background:radial-gradient(circle at 30% 20%,#6A5EAE,transparent 60%),linear-gradient(135deg,#4E448A,#2D2752);
+  box-shadow:inset 3vw 0 0 #00000030,inset 3.4vw 0 0 #F9C45C66;outline:4px solid #F9C45C40;outline-offset:-3vh}
+.tb-cover-front img{height:42vh;width:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 3vh 8vh #0006}
+.tb-cover-front .brand-name{color:#fff;font-size:8vh}.tb-cover-front .brand-name b{color:var(--tb-yellow)}
+.tb-cover-front small{font:600 2.6vh/1 var(--display);letter-spacing:.6vh;color:#D6D0F2}
+.tb-cover-back{gap:2vh;transform:rotateY(180deg);background:linear-gradient(270deg,#E9DFC8,#F6EEDC 14%)}
+.tb-cover-back img{height:18vh;width:auto;aspect-ratio:1;border-radius:50%;opacity:.85}
+.tb-cover-back span{font:600 3.4vh/1 var(--display);letter-spacing:.3vh;color:#A99E84}
 @media(max-aspect-ratio:4/5){
-  html.tb-intro-on .tb-intro{--pw:min(72vw,52vh);--ph:calc(var(--pw) * 1.414)}
-  .tb-book{animation:tbGrow 1.1s cubic-bezier(.7,0,.25,1) 1.6s forwards}
-  .tb-cover-front{gap:2.4vw}
-  .tb-cover-front .brand-name{font-size:clamp(16px,6vw,26px)}
-  .tb-cover-front small{font-size:clamp(8px,2.4vw,11px)}
-  .tb-cover-back span{font-size:clamp(9px,2.8vw,12px)}
-  @keyframes tbZoom{to{transform:rotateX(0deg) translateY(0)}}
-  @keyframes tbGrow{to{width:100vw;height:100vh;height:100dvh}}
+  .tb-cover-front{gap:5vw;outline-offset:-4vw}.tb-cover-front img{height:52vw}
+  .tb-cover-front .brand-name{font-size:11vw}.tb-cover-front small{font-size:3.4vw;letter-spacing:.8vw}
+  .tb-cover-back img{height:24vw}.tb-cover-back span{font-size:4.4vw}
 }
-@media(prefers-reduced-motion:reduce){html.tb-intro-on .tb-intro{display:none}}
+.tb-intro-skip{display:none}
+html.tb-intro-on .tb-intro-skip{display:block;position:fixed;right:20px;bottom:20px;z-index:4;background:#2D2752B3;color:#fff;border:1px solid #FFFFFF40;border-radius:999px;padding:9px 16px;font:600 12px var(--display);backdrop-filter:blur(6px);cursor:pointer}
+@keyframes tbBody{
+  0%{opacity:0;transform:translate(calc(50vw - var(--s0) * 50vw),calc(50vh - var(--s0) * var(--hy) + 12vh)) scale(var(--s0));clip-path:inset(0 0 var(--clip0) 0)}
+  21%{opacity:0}
+  22%{opacity:1;transform:translate(calc(50vw - var(--s) * 50vw),calc(50vh - var(--s) * var(--hy))) scale(var(--s));animation-timing-function:cubic-bezier(.65,0,.3,1)}
+  56%,59%{opacity:1;transform:translate(calc(50vw + var(--dx) - var(--s) * 50vw),calc(50vh - var(--s) * var(--hy))) scale(var(--s));clip-path:inset(0 0 var(--clip0) 0);animation-timing-function:cubic-bezier(.7,0,.25,1)}
+  100%{opacity:1;transform:translate(0,0) scale(1);clip-path:inset(0 0 calc(100% - 100vh) 0)}
+}
+@keyframes tbBook{
+  0%{opacity:0;transform:translate(calc(50vw - var(--s0) * 50vw),calc(50vh - var(--s0) * var(--hy) + 12vh)) scale(var(--s0))}
+  22%{opacity:1;transform:translate(calc(50vw - var(--s) * 50vw),calc(50vh - var(--s) * var(--hy))) scale(var(--s));animation-timing-function:cubic-bezier(.65,0,.3,1)}
+  56%,59%{opacity:1;transform:translate(calc(50vw + var(--dx) - var(--s) * 50vw),calc(50vh - var(--s) * var(--hy))) scale(var(--s));animation-timing-function:cubic-bezier(.7,0,.25,1)}
+  100%{opacity:1;transform:translate(0,0) scale(1)}
+}
+@keyframes tbOpen{to{transform:perspective(260vw) rotateY(-172deg)}}
+@media(prefers-reduced-motion:reduce){html.tb-intro-on body{transform:none;opacity:1;clip-path:none}.tb-intro-under,.tb-intro-over{display:none}}
 
 /* ---------- Book touches ---------- */
 /* Reading-progress bar: a yellow bookmark line that fills as you scroll (CSS-only where supported). */
@@ -185,3 +191,9 @@ html.tb-intro-on .tb-intro{--pw:38vw;--ph:38vh;position:fixed;inset:0;z-index:10
 .featured-book,.contact-card{box-shadow:0 1px 0 #fff,0 4px 0 -1px #F3EBDA,0 5px 0 -1px var(--tb-line),0 9px 0 -3px #F3EBDA,0 10px 0 -3px var(--tb-line),0 22px 50px #2D275214}
 @media(prefers-reduced-motion:reduce){.site-header:after{display:none}}
 @media(max-width:760px){.featured-book:after{right:20px;width:22px;height:48px}}
+
+/* ---------- Header brand name typing (Books <-> Code), driven by intro.js */
+.brand-name b.tb-type{display:inline-block;text-align:left;white-space:nowrap}
+.brand-name b.tb-type::after{content:"";display:inline-block;width:2px;height:.9em;margin-left:2px;vertical-align:-.08em;background:currentColor;border-radius:1px;animation:tbCaret 1.05s steps(1) infinite}
+.brand-name b.tb-type.tb-typing::after{animation:none}
+@keyframes tbCaret{50%{opacity:0}}
