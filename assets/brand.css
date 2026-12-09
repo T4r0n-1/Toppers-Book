@@ -158,7 +158,18 @@ html.tb-intro-on .tb-intro{--pw:38vw;--ph:38vh;position:fixed;inset:0;z-index:10
 @keyframes tbFlatten{to{border-radius:0;box-shadow:none}}
 @keyframes tbFade{to{opacity:0}}
 @keyframes tbOut{to{opacity:0;visibility:hidden}}
-@media(max-aspect-ratio:4/5){html.tb-intro-on .tb-intro{--pw:44vw;--ph:44vh}@keyframes tbZoom{to{transform:rotateX(0deg) translateY(0) scale(calc(100 / 44)) translateX(-22vw)}}}
+/* Phones: a portrait A4 book (1 : 1.414). It stays centred while the cover swings open to the left,
+   then the page itself grows to fill the screen, so it lands exactly on the live front page. */
+@media(max-aspect-ratio:4/5){
+  html.tb-intro-on .tb-intro{--pw:min(72vw,52vh);--ph:calc(var(--pw) * 1.414)}
+  .tb-book{animation:tbGrow 1.1s cubic-bezier(.7,0,.25,1) 1.6s forwards}
+  .tb-cover-front{gap:2.4vw}
+  .tb-cover-front .brand-name{font-size:clamp(16px,6vw,26px)}
+  .tb-cover-front small{font-size:clamp(8px,2.4vw,11px)}
+  .tb-cover-back span{font-size:clamp(9px,2.8vw,12px)}
+  @keyframes tbZoom{to{transform:rotateX(0deg) translateY(0)}}
+  @keyframes tbGrow{to{width:100vw;height:100vh;height:100dvh}}
+}
 @media(prefers-reduced-motion:reduce){html.tb-intro-on .tb-intro{display:none}}
 
 /* ---------- Book touches ---------- */
