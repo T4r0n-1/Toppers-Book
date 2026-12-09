@@ -12,7 +12,7 @@
     done = true;
     root.classList.remove('tb-intro-on');
   };
-  setTimeout(end, 4000);
+  setTimeout(end, 5000);
   document.addEventListener('keydown', event => { if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') end(); }, { once: true });
   document.addEventListener('DOMContentLoaded', () => {
     const intro = document.querySelector('.tb-intro');

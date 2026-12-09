@@ -10,14 +10,16 @@
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
   <link rel="stylesheet" href="/assets/style.css?v=reader-native-zoom-2">
   <script src="/assets/app.js?v=reader-native-zoom-2" type="module"></script>
-  <link rel="stylesheet" href="/assets/brand.css?v=3">
-  <script src="/assets/intro.js?v=1"></script>
+  <link rel="stylesheet" href="/assets/brand.css?v=4">
+  <script src="/assets/intro.js?v=2"></script>
+  <link rel="preload" as="image" href="/assets/brand/intro-page-desktop.webp" media="(min-aspect-ratio: 4/5)">
+  <link rel="preload" as="image" href="/assets/brand/intro-page-mobile.webp" media="(max-aspect-ratio: 4/5)">
 </head>
 <body>
   <div class="tb-intro" role="dialog" aria-label="Welcome to Toppers Books">
     <div class="tb-stage" aria-hidden="true"><div class="tb-book">
-      <div class="tb-page"><span class="tb-page-kicker">CHAPTER 01</span><strong>Make every chapter count.</strong><span class="tb-lines"><i></i><i></i><i></i><i></i></span></div>
-      <div class="tb-cover"><div class="tb-cover-front"><img src="/assets/brand/toppers-logo-256.png" width="128" height="128" alt=""><span class="brand-name">Toppers <b>Books</b></span><small>CBSE CLASS 10 · MATHS</small></div><div class="tb-cover-back"><span>Toppers Books</span></div></div>
+      <div class="tb-page"><picture><source media="(max-aspect-ratio: 4/5)" srcset="/assets/brand/intro-page-mobile.webp"><img src="/assets/brand/intro-page-desktop.webp" alt="" decoding="async"></picture><span class="tb-page-shade"></span></div>
+      <div class="tb-cover"><div class="tb-cover-front"><img src="/assets/brand/toppers-logo-256.png" width="128" height="128" alt=""><span class="brand-name">Toppers <b>Books</b></span><small>MAKE EVERY CHAPTER COUNT</small></div><div class="tb-cover-back"><img src="/assets/brand/toppers-logo-256.png" width="64" height="64" alt=""><span>Toppers Books</span></div></div>
     </div></div>
     <button class="tb-intro-skip" type="button">Skip intro ›</button>
   </div>
