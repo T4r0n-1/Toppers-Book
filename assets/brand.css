@@ -122,3 +122,50 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:var(--t
   .footer-brand img{width:44px;height:44px}
 }
 .site-header .footer-brand .brand-name{color:var(--tb-purple)}.site-header .footer-brand .brand-name b{color:var(--tb-orange)}
+
+/* ---------- Book-opening intro (home page, once per session) ---------- */
+.tb-intro{display:none}
+html.tb-intro-on body{overflow:hidden}
+html.tb-intro-on .tb-intro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 45%,#7468B4 0,transparent 60%),linear-gradient(160deg,#6458A4,#4E448A);
+  perspective:1800px;animation:tbOut .6s ease-in 2.1s forwards}
+.tb-stage{transform-style:preserve-3d;animation:tbIn .55s cubic-bezier(.2,.8,.2,1) both}
+.tb-book{position:relative;width:min(290px,40vw);aspect-ratio:3/4;transform-style:preserve-3d;
+  animation:tbShift .85s cubic-bezier(.6,.05,.3,1) .7s forwards}
+.tb-page,.tb-cover-front,.tb-cover-back{position:absolute;inset:0;border-radius:3px 10px 10px 3px}
+.tb-page{background:#FEF6E6;box-shadow:0 30px 60px #2D27525c,inset 6px 0 10px -6px #0003;padding:12% 11%;display:flex;flex-direction:column;gap:10px;color:var(--tb-ink);overflow:hidden}
+.tb-page:after{content:'';position:absolute;right:14%;top:0;width:12%;height:22%;background:var(--tb-orange);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.tb-page-kicker{font:600 clamp(8px,1.6vw,11px)/1 var(--display);letter-spacing:1.6px;color:var(--tb-purple);margin-top:12%}
+.tb-page strong{font:700 clamp(15px,3vw,23px)/1.15 var(--display);letter-spacing:-.5px}
+.tb-lines{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.tb-lines i{display:block;height:5px;border-radius:3px;background:#E7DFCC}.tb-lines i:nth-child(2){width:86%}.tb-lines i:nth-child(4){width:62%;background:var(--tb-yellow)}
+.tb-cover{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;animation:tbOpen .85s cubic-bezier(.6,.05,.3,1) .7s forwards}
+.tb-cover-front,.tb-cover-back{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tb-cover-front{background:linear-gradient(135deg,#4E448A,#2D2752);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  box-shadow:inset 10px 0 0 #00000026,inset 12px 0 0 #F9C45C55,0 30px 60px #0006;border:2px solid #F9C45C33}
+.tb-cover-front img{width:48%;height:auto;border-radius:50%;box-shadow:0 8px 24px #0005}
+.tb-cover-front .brand-name{color:#fff;font-size:clamp(16px,3.2vw,24px)}.tb-cover-front .brand-name b{color:var(--tb-yellow)}
+.tb-cover-front small{font:600 clamp(7px,1.4vw,10px)/1 var(--display);letter-spacing:1.6px;color:#CFC8EE}
+.tb-cover-back{transform:rotateY(180deg);background:#F4ECD9;box-shadow:inset -6px 0 10px -6px #0003;display:grid;place-items:center}
+.tb-cover-back span{font:600 clamp(9px,1.6vw,12px)/1 var(--display);letter-spacing:1px;color:#B9AE94}
+.tb-intro-skip{position:absolute;right:20px;bottom:20px;background:#FFFFFF1F;color:#fff;border:1px solid #FFFFFF40;border-radius:999px;padding:9px 16px;font:600 12px var(--display)}
+.tb-intro-skip:hover{background:#FFFFFF33}
+@keyframes tbIn{from{opacity:0;transform:translateY(24px) scale(.92)}}
+@keyframes tbOpen{to{transform:rotateY(-168deg)}}
+@keyframes tbShift{to{transform:translateX(50%)}}
+@keyframes tbOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){html.tb-intro-on .tb-intro{display:none}}
+
+/* ---------- Book touches ---------- */
+/* Reading-progress bar: a yellow bookmark line that fills as you scroll (CSS-only where supported). */
+@supports (animation-timeline: scroll()){
+  .site-header:after{content:'';position:absolute;left:0;bottom:-1px;height:3px;width:100%;background:linear-gradient(90deg,var(--tb-yellow),var(--tb-orange));transform-origin:0 50%;transform:scaleX(0);animation:tbProgress linear both;animation-timeline:scroll(root)}
+  @keyframes tbProgress{to{transform:scaleX(1)}}
+}
+/* Ribbon bookmark on the featured book card. */
+.featured-book{position:relative}
+.featured-book:after{content:'';position:absolute;top:-2px;right:34px;width:26px;height:58px;background:var(--tb-orange);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);box-shadow:0 2px 0 #0002;z-index:2}
+/* Page-edge stack under the book cards and contact card. */
+.featured-book,.contact-card{box-shadow:0 1px 0 #fff,0 4px 0 -1px #F3EBDA,0 5px 0 -1px var(--tb-line),0 9px 0 -3px #F3EBDA,0 10px 0 -3px var(--tb-line),0 22px 50px #2D275214}
+@media(prefers-reduced-motion:reduce){.site-header:after{display:none}}
+@media(max-width:760px){.featured-book:after{right:20px;width:22px;height:48px}}
