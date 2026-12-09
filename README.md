@@ -267,3 +267,4 @@ public: never put the paid book, its pages or other private files there.
 - Logo: Tarun's original circle logo, used exactly as supplied (`assets/brand/toppers-logo-256.png`, `assets/favicon.png`, `assets/brand/apple-touch-icon.png`). Do not redraw or recolour it.
 - Colours: only the logo's own palette: yellow `#F9C45C`, orange `#ED5B2C`, teal `#63C2AC`, purple `#6458A4` (plus tints/shades of these).
 - Fonts: Poppins (headings) and Inter (body), self-hosted in `assets/fonts/` (SIL OFL). The brand layer lives in `assets/brand.css`, loaded after each page's own stylesheet.
+- Home-page intro: `assets/intro.js` + the intro block in `assets/brand.css`. The book's inside page shows `assets/brand/intro-page-desktop.webp` (1440x900) and `intro-page-mobile.webp` (390x844 at 2x), which are screenshots of the home page with the intro turned off. Retake them whenever the top of the home page changes.
