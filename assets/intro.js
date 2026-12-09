@@ -1,3 +1,31 @@
+// Header brand name: "Toppers Books" <-> "Toppers Code", typed like code.
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const run = () => (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    const el = document.querySelector('.site-header .brand-name b');
+    if (!el) return;
+    el.classList.add('tb-type');
+    el.style.minWidth = el.offsetWidth + 'px';
+    const words = ['Books', 'Code'];
+    let w = 0, text = words[0];
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const show = t => { text = t; el.textContent = t; };
+    (async () => {
+      await wait(3600);
+      for (;;) {
+        el.classList.add('tb-typing');
+        while (text.length) { show(text.slice(0, -1)); await wait(70); }
+        await wait(260);
+        w = (w + 1) % words.length;
+        for (const ch of words[w]) { show(text + ch); await wait(110 + Math.random() * 50); }
+        el.classList.remove('tb-typing');
+        await wait(w ? 2600 : 4200);
+      }
+    })();
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true }); else run();
+})();
+
 // Book-opening intro, on every page, once per browser session.
 // The real page itself is the book's inside page: <body> is shrunk onto the page of a closed
 // book, the cover opens, and the page zooms back to full size, so whatever page a visitor

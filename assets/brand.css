@@ -191,3 +191,9 @@ html.tb-intro-on .tb-intro-skip{display:block;position:fixed;right:20px;bottom:2
 .featured-book,.contact-card{box-shadow:0 1px 0 #fff,0 4px 0 -1px #F3EBDA,0 5px 0 -1px var(--tb-line),0 9px 0 -3px #F3EBDA,0 10px 0 -3px var(--tb-line),0 22px 50px #2D275214}
 @media(prefers-reduced-motion:reduce){.site-header:after{display:none}}
 @media(max-width:760px){.featured-book:after{right:20px;width:22px;height:48px}}
+
+/* ---------- Header brand name typing (Books <-> Code), driven by intro.js */
+.brand-name b.tb-type{display:inline-block;text-align:left;white-space:nowrap}
+.brand-name b.tb-type::after{content:"";display:inline-block;width:2px;height:.9em;margin-left:2px;vertical-align:-.08em;background:currentColor;border-radius:1px;animation:tbCaret 1.05s steps(1) infinite}
+.brand-name b.tb-type.tb-typing::after{animation:none}
+@keyframes tbCaret{50%{opacity:0}}
