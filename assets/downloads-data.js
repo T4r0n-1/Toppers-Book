@@ -20,23 +20,77 @@
 //   pages       optional number
 //   sizeMB      optional number, e.g. 2.4
 //   added       'YYYY-MM-DD'; items added in the last 30 days get a NEW badge
+//   preview     optional first-page picture, '/assets/download-previews/<name>.webp'
+//               (make it with: pdftoppm -f 1 -l 1 -scale-to-x 560 -scale-to-y -1 -png file.pdf out)
 
-export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample paper', 'Worksheet', 'Mind map', 'Other'];
+export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample paper', 'Worksheet', 'Mind map', 'Exam strategy', 'Other'];
 
 export const downloads = [
-  // Example (remove the // to use):
-  // {
-  //   id: 'class10-maths-formula-sheet',
-  //   title: 'Class 10 Maths — All Formulas in One Sheet',
-  //   classLevel: 'Class 10',
-  //   subject: 'Maths',
-  //   category: 'Formula sheet',
-  //   description: 'Every important formula from all 14 chapters, arranged chapter-wise for quick revision.',
-  //   file: '/downloads/class10-maths-formula-sheet.pdf',
-  //   pages: 6,
-  //   sizeMB: 1.2,
-  //   added: '2026-12-08',
-  // },
+  {
+    id: 'class10-history-dates',
+    title: 'History Dates ka Code',
+    classLevel: 'Class 10',
+    subject: 'Social Science',
+    category: 'Notes',
+    description: 'Every Class 10 History date, chapter-wise, with an easy daily-life story to remember each one. 5 chapters, 119 dates.',
+    file: '/downloads/toppers-code-class10-history-dates.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-history-dates.webp',
+    pages: 17,
+    sizeMB: 0.2,
+    added: '2026-12-09',
+  },
+  {
+    id: 'class10-maths-blueprint-2027',
+    title: 'Class 10 Maths Blueprint 2027',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Notes',
+    description: 'Chapter-wise marks, the most-asked questions and every key formula for the 2027 Maths board exam.',
+    file: '/downloads/toppers-code-class10-maths-revision-notes-2027.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-maths-revision-notes-2027.webp',
+    pages: 14,
+    sizeMB: 4.3,
+    added: '2026-12-09',
+  },
+  {
+    id: 'class10-english-blueprint-2027',
+    title: 'Class 10 English Blueprint 2027',
+    classLevel: 'Class 10',
+    subject: 'English',
+    category: 'Notes',
+    description: 'Section-wise marks, paper pattern, writing formats and chapter-wise notes for English (184).',
+    file: '/downloads/toppers-code-class10-english-blueprint-notes-2027.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-english-blueprint-notes-2027.webp',
+    pages: 44,
+    sizeMB: 1.4,
+    added: '2026-12-09',
+  },
+  {
+    id: 'class10-sst-blueprint-2027',
+    title: 'Class 10 SST Blueprint 2027',
+    classLevel: 'Class 10',
+    subject: 'Social Science',
+    category: 'Notes',
+    description: 'History, Geography, Political Science and Economics: marks, important pictures, map work and solved board questions.',
+    file: '/downloads/toppers-code-class10-sst-blueprint-notes-2027.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-sst-blueprint-notes-2027.webp',
+    pages: 36,
+    sizeMB: 10.6,
+    added: '2026-12-09',
+  },
+  {
+    id: 'maths-board-time-plan',
+    title: 'Maths Board Paper Time Plan',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Exam strategy',
+    description: 'How to split the 3 hours section by section in the Maths board paper, and the order toppers follow (D, E, C, B, A).',
+    file: '/downloads/toppers-code-maths-board-time-plan.pdf',
+    preview: '/assets/download-previews/toppers-code-maths-board-time-plan.webp',
+    pages: 3,
+    sizeMB: 0.8,
+    added: '2026-12-09',
+  },
 ];
 
 export function downloadHref(item) {
@@ -62,6 +116,7 @@ export function validateDownload(item) {
   if (item.url && !/^https:\/\/[^\s]+$/.test(item.url)) problems.push('url must start with https://');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(item.added || '') || !Number.isFinite(Date.parse(item.added))) problems.push('added must be YYYY-MM-DD');
   if (item.pages !== undefined && !(Number.isInteger(item.pages) && item.pages > 0)) problems.push('pages must be a positive whole number');
+  if (item.preview !== undefined && !/^\/assets\/download-previews\/[A-Za-z0-9._-]+\.(?:webp|png|jpg)$/.test(item.preview)) problems.push('preview must look like /assets/download-previews/name.webp');
   if (item.sizeMB !== undefined && !(typeof item.sizeMB === 'number' && item.sizeMB > 0)) problems.push('sizeMB must be a positive number');
   if (item.file && item.sizeMB > 25) problems.push('files over 25 MB cannot be hosted on Cloudflare Pages; use url');
   return problems;

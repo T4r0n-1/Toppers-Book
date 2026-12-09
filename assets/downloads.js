@@ -28,11 +28,16 @@ function card(item) {
   const href = downloadHref(item);
   const external = isExternal(item);
   const meta = [item.pages && `${item.pages} pages`, item.sizeMB && `${item.sizeMB} MB`, 'PDF'].filter(Boolean).join(' · ');
-  const actions = external
-    ? [el('a', { class: 'button button-small', href, target: '_blank', rel: 'noopener noreferrer' }, 'Download PDF ↗')]
-    : [el('a', { class: 'button button-small', href, download: true }, 'Download PDF ↓'), el('a', { class: 'text-link', href, target: '_blank', rel: 'noopener' }, 'Open ↗')];
-  return el('article', { class: 'download-card' },
-    el('div', { class: 'download-icon', 'aria-hidden': 'true' }, el('span', {}, 'PDF')),
+  const view = { href, target: '_blank', rel: 'noopener noreferrer' };
+  const actions = [
+    el('a', { class: 'button button-small', href, ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : { download: '' }) }, 'Download PDF ↓'),
+    el('a', { class: 'button button-small button-outline', ...view }, 'View'),
+  ];
+  const thumb = item.preview
+    ? el('a', { class: 'download-thumb', ...view, 'aria-label': `View ${item.title}` }, el('img', { src: item.preview, alt: `First page of ${item.title}`, loading: 'lazy', width: 560, height: 792 }), el('span', { class: 'download-thumb-label' }, 'View PDF ↗'))
+    : el('div', { class: 'download-icon', 'aria-hidden': 'true' }, el('span', {}, 'PDF'));
+  return el('article', { class: 'download-card' + (item.preview ? ' has-preview' : '') },
+    thumb,
     el('div', { class: 'download-body' },
       el('div', { class: 'download-tags' }, el('span', {}, item.classLevel), el('span', {}, item.subject), el('span', { class: 'tag-cat' }, item.category), isNew(item) && el('span', { class: 'tag-new' }, 'NEW')),
       el('h3', {}, item.title),
