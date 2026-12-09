@@ -247,3 +247,24 @@ Owner instructions and copyable Apps Script: `/setup-gmail.html`. Create it unde
 Only Firebase-verified account emails are recorded as eligible on profile save/load. Opted-out accounts are excluded at claim time. Public POST unsubscribe requires an opaque account token; GET only confirms. The mailer endpoint requires its own 32+ character bearer secret and does not change checkout/auth policy. SQL tables are created idempotently. Each (paper id, email) has one delivery record; claim is a conditional update. Failed/reserved outcomes require review, never automatic requeue. D1 and Gmail sends cannot be an atomic transaction, so this intentionally favours avoiding duplicates over guaranteed delivery.
 
 To publish a new paper alert, add its stable id, title, same-site `/practice...` path, and current Unix `publishedAt` seconds to `assets/practice-papers.js` in the same commit as the new paper. Leave old papers unchanged and never reuse an id for a different paper. The initial list is empty to avoid mailing existing practice content. Eligibility is limited to subscribers opted in and verified before publication. Google quota is checked before each claim; the script also caps attempts at 90/rolling 24 hours and 10/run. It leaves at least five recipients of Google quota unused. Queued emails remain pending for future runs if quota is exhausted. No mailing is active until the owner runs startPracticeAlerts.
+
+## Free PDF downloads
+
+`/downloads.html` lists free study PDFs from `assets/downloads-data.js` (search,
+class/type filters, subject chips, NEW badge for 30 days). With an empty list it
+shows a "coming soon" state. To add a PDF:
+
+1. Small file (under ~20 MB): put it in `downloads/` with a lowercase-dashed name and set
+   `file: '/downloads/<name>.pdf'`. Larger file: host it on Google Drive (anyone with
+   the link) or similar and set `url` instead. Cloudflare Pages rejects files over 25 MiB.
+2. Add an entry to `assets/downloads-data.js` (fields are documented at the top).
+3. `npm test` checks every entry and that each same-site file exists and is under 25 MiB.
+
+`.gitignore` blocks PDFs everywhere except `downloads/`. Everything in `downloads/` is
+public: never put the paid book, its pages or other private files there.
+
+## Brand
+- Logo: Tarun's original circle logo, used exactly as supplied (`assets/brand/toppers-logo-256.png`, `assets/favicon.png`, `assets/brand/apple-touch-icon.png`). Do not redraw or recolour it.
+- Colours: only the logo's own palette: yellow `#F9C45C`, orange `#ED5B2C`, teal `#63C2AC`, purple `#6458A4` (plus tints/shades of these).
+- Fonts: Poppins (headings) and Inter (body), self-hosted in `assets/fonts/` (SIL OFL). The brand layer lives in `assets/brand.css`, loaded after each page's own stylesheet.
+- Home-page intro: `assets/intro.js` + the intro block in `assets/brand.css`. The book's inside page shows `assets/brand/intro-page-desktop.webp` (1440x900) and `intro-page-mobile.webp` (390x844 at 2x), which are screenshots of the home page with the intro turned off. Retake them whenever the top of the home page changes.

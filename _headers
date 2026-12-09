@@ -7,3 +7,6 @@
 
 /assets/*
   Cache-Control: public, max-age=0, must-revalidate
+
+/downloads/*
+  Cache-Control: public, max-age=86400
