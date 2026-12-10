@@ -26,7 +26,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true }); else run();
 })();
 
-// Book-opening intro, on every page, once per browser session.
+// Book-opening intro, on every page, first page of a visit and on every reload.
 // The real page itself is the book's inside page: <body> is shrunk onto the page of a closed
 // book, the cover opens, and the page zooms back to full size, so whatever page a visitor
 // lands on (home, /downloads, ...) comes out of the book. Skipped for reduced motion,
@@ -34,7 +34,9 @@
 (() => {
   const root = document.documentElement;
   try {
-    if (sessionStorage.getItem('tbIntroSeen')) return;
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const reload = nav ? nav.type === 'reload' : performance.navigation && performance.navigation.type === 1;
+    if (sessionStorage.getItem('tbIntroSeen') && !reload) return;
     sessionStorage.setItem('tbIntroSeen', '1');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
   } catch { return; }
