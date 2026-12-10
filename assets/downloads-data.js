@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-geography-maps',
+    title: 'Geography Maps ka Code',
+    classLevel: 'Class 10',
+    subject: 'Social Science',
+    category: 'Notes',
+    description: 'All 7 Class 10 Geography chapters: short notes, flow charts, a memory trick and India-map position for all 79 map items, plus 49 real board questions (2023–2026).',
+    file: '/downloads/toppers-code-class10-geography-maps.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-geography-maps.webp',
+    pages: 47,
+    sizeMB: 1,
+    added: '2026-12-10',
+  },
+  {
     id: 'class10-history-dates',
     title: 'History Dates ka Code',
     classLevel: 'Class 10',
