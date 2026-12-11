@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-maths-repeat-questions',
+    title: 'Maths Repeat Questions ka Code',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'PYQs',
+    description: 'From 28 CBSE 2025 and 2026 board papers: a repeat meter showing how often each question type came in every chapter, plus 32 real board questions with step-by-step solutions.',
+    file: '/downloads/toppers-code-class10-maths-repeat-questions.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-maths-repeat-questions.webp',
+    pages: 23,
+    sizeMB: 0.2,
+    added: '2026-12-11',
+  },
+  {
     id: 'class10-geography-maps',
     title: 'Geography Maps ka Code',
     classLevel: 'Class 10',
