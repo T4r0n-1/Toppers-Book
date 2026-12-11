@@ -14,6 +14,8 @@ test('only listed, verified emails are admins; no list means nobody', () => {
   assert.equal(isAdmin(env, { email: 'owner@example.com', emailVerified: false }), false);
   assert.equal(isAdmin(env, { email: 'someone@example.com', emailVerified: true }), false);
   assert.equal(isAdmin({}, { email: 'owner@example.com', emailVerified: true }), false);
+  assert.deepEqual(adminEmails({ ADMIN_EMAILS: '"Owner@Gmail.com"' }), ['owner@gmail.com']);
+  assert.deepEqual(adminEmails({ ADMIN_EMAILS: 'ADMIN_EMAILS=a@x.com; b@y.com <c@z.com>' }), ['a@x.com', 'b@y.com', 'c@z.com']);
   assert.equal(isAdmin({ ADMIN_EMAILS: '' }, { email: '', emailVerified: true }), false);
 });
 

@@ -43,7 +43,7 @@ async function onSignedIn() {
     $('#upload-button').disabled = !me.uploadReady;
   } catch (error) {
     $('#sign-out').hidden = false;
-    gate(error.status === 403 ? `${user.email} is not allowed in the admin panel. Sign out and use the owner account.` : error.message, false);
+    gate(error.status === 403 && !/ADMIN_EMAILS/.test(error.message) ? `${user.email} is not allowed in the admin panel. Sign out and use the owner account.` : error.message, false);
   }
 }
 
