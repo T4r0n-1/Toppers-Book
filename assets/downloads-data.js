@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-science-repeat-questions',
+    title: 'Science Repeat Questions ka Code',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'PYQs',
+    description: 'From 30 CBSE 2025 and 2026 board papers: a repeat meter showing how often each question type came in all 13 chapters, plus 35 real board questions with answers.',
+    file: '/downloads/toppers-code-class10-science-repeat-questions.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-science-repeat-questions.webp',
+    pages: 27,
+    sizeMB: 0.2,
+    added: '2026-12-11',
+  },
+  {
     id: 'class10-maths-repeat-questions',
     title: 'Maths Repeat Questions ka Code',
     classLevel: 'Class 10',
