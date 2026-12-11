@@ -1,5 +1,6 @@
 import { recordVerifiedSubscriber, practiceMailer, practiceUnsubscribe } from '../_lib/practice-mailer.js';
 import firebaseConfig from '../../assets/firebase-config.js';
+import { AdminError, isAdmin, uploadPdf } from '../_lib/admin.js';
 // Cloudflare Pages Functions. Paid assets are NEVER stored in the public checkout.
 const BOOK_ID = 'cbse10-maths-standard';
 const BOOK_TITLE = 'CBSE Class 10 Mathematics Standard (041)';
@@ -238,6 +239,18 @@ async function limitedText(request) {
   return new TextDecoder().decode(bytes);
 }
 async function bodyJson(request) { let body; try { body = JSON.parse(await limitedText(request)); } catch (error) { if (error instanceof HttpError) throw error; fail(400, 'Invalid request body.'); } if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'Invalid request body.'); return body; }
+// Owner-only admin panel (/admin.html). See functions/_lib/admin.js.
+async function admin(request, env, path) {
+  const action = path[1]; const method = request.method;
+  if (path.length !== 2 || !['me', 'pdf'].includes(action)) fail(404, 'Endpoint not found.');
+  if ((action === 'me' && method !== 'GET') || (action === 'pdf' && method !== 'POST')) fail(405, 'Method not allowed.');
+  if (method === 'POST' && request.headers.get('Origin') !== new URL(request.url).origin) fail(403, 'Open the admin panel from the Toppers Books website.');
+  const user = await authenticate(request, env, true);
+  if (!isAdmin(env, user)) fail(403, 'This account is not allowed in the admin panel.');
+  if (action === 'me') return json({ admin: true, email: user.email, uploadReady: !!env.GITHUB_TOKEN });
+  try { return json(await uploadPdf(request, env)); }
+  catch (error) { if (error instanceof AdminError) fail(error.status, error.message); throw error; }
+}
 export async function onRequest({ request, env }) {
   try {
     const path = new URL(request.url).pathname.replace(/^\/api\/?/, '').split('/').filter(Boolean);
@@ -246,6 +259,7 @@ export async function onRequest({ request, env }) {
     if (route === 'practice-unsubscribe' && path.length === 1) return await practiceUnsubscribe(request, env);
     if (route === 'config' && path.length === 1 && method === 'GET') return await publicConfig(env, request);
     if (route === 'webhook' && path.length === 1 && method === 'POST') return await webhook(request, env);
+    if (route === 'admin') return await admin(request, env, path);
     if (!['orders', 'verify', 'library', 'read', 'profile'].includes(route)) fail(404, 'Endpoint not found.');
     if ((['orders', 'verify'].includes(route) && method !== 'POST') || (['library', 'read'].includes(route) && method !== 'GET')) fail(405, 'Method not allowed.');
     if (route === 'profile' && !['GET', 'POST'].includes(method)) fail(405, 'Method not allowed.');
