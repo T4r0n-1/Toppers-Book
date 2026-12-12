@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Free chapter-wise MCQ tests for CBSE Class 10 Maths and Science. Get your score, the correct answers and explanations instantly.">
+  <meta name="theme-color" content="#211B48"><title>MCQ Tests — Toppers Books</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/toppers-favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/toppers-favicon-192.png"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png"><link rel="stylesheet" href="/assets/style.css?v=tests-1"><link rel="stylesheet" href="/assets/downloads.css?v=2"><link rel="stylesheet" href="/assets/practice.css"><link rel="stylesheet" href="/assets/tests.css?v=1">
+  <script type="module" src="/assets/tests.js?v=1"></script>
+  <script src="/assets/intro.js?v=4"></script><link rel="stylesheet" href="/assets/brand.css?v=7">
+</head>
+<body class="tests-body">
+  <a class="skip-link" href="#main">Skip to tests</a>
+  <header class="site-header"><nav class="nav wrap" aria-label="Main navigation">
+    <a class="brand" href="/" aria-label="Toppers Books home"><img src="/assets/brand/toppers-logo-256.png" width="56" height="56" alt=""><span class="brand-name">Toppers <b>Books</b></span></a>
+    <button class="menu-button icon-button" id="menu-button" aria-controls="nav-links" aria-expanded="false" aria-label="Open navigation">☰</button>
+    <div class="nav-links" id="nav-links"><a href="/#collection">Our books</a><a href="/tests.html" aria-current="page">MCQ Tests</a><a href="/practice.html">Maths practice</a><a href="/downloads.html">Free PDFs</a><a href="/#faq">FAQs</a></div>
+    <div class="nav-actions"><a class="button button-small" href="/#collection">Our Maths book <span aria-hidden="true">→</span></a></div>
+  </nav></header>
+
+  <main id="main">
+    <!-- 1. All tests -->
+    <section id="view-list">
+      <div class="downloads-hero tests-hero"><div class="wrap downloads-hero-grid">
+        <div>
+          <p class="eyebrow">FREE MCQ TESTS · CLASS 10</p>
+          <h1>Test yourself.<br><em>Top the exam.</em></h1>
+          <p class="downloads-intro">Chapter-wise MCQ tests for Maths and Science. Pick a test, answer the questions and see your score with the correct answers and explanations. No sign-in needed.</p>
+        </div>
+        <div class="downloads-stats" aria-label="Test summary">
+          <div><strong id="stat-tests">—</strong><span>Tests</span></div>
+          <div><strong id="stat-questions">—</strong><span>Questions</span></div>
+          <div><strong>₹0</strong><span>Always free</span></div>
+        </div>
+      </div></div>
+
+      <div class="wrap tests-main">
+        <div id="subject-chips" class="subject-chips tests-chips" role="group" aria-label="Filter by subject"></div>
+        <div id="test-list" class="test-list"></div>
+        <div id="tests-soon" class="download-empty download-soon" hidden><span class="soon-icon" aria-hidden="true">✦</span><h2>Tests are on their way.</h2><p>We are adding chapter-wise MCQ tests here. Meanwhile, try our Maths practice.</p><div class="soon-actions"><a class="button" href="/practice.html">Try Maths practice →</a></div></div>
+        <a class="tests-practice-link" href="/practice.html"><span aria-hidden="true">∑</span><div><strong>Want random Maths questions?</strong><p>Maths practice mixes questions from all 14 chapters, with a chapter-wise report.</p></div><span class="button button-small button-outline">Open Maths practice →</span></a>
+      </div>
+    </section>
+
+    <!-- 2. One test: start screen -->
+    <section id="view-start" class="practice-wrap" hidden>
+      <a class="text-link tests-back" href="#">← All tests</a>
+      <div class="practice-card test-start-card">
+        <div class="download-tags" id="start-tags"></div>
+        <h1 id="start-title" tabindex="-1"></h1>
+        <p id="start-description" class="practice-intro"></p>
+        <div class="test-start-facts"><div><strong id="start-count"></strong><span>Questions</span></div><div><strong id="start-time"></strong><span>Time</span></div><div><strong id="start-marks"></strong><span>Marks</span></div></div>
+        <ul class="test-rules"><li>1 mark for every correct answer. No negative marking.</li><li>You can skip a question and come back to it.</li><li id="rule-timer"></li><li>Your progress is saved in this browser, so a page reload will not lose it.</li></ul>
+        <div class="test-start-actions"><button class="button" id="start-test" type="button">Start test →</button><button class="button button-outline" id="resume-test" type="button" hidden>Resume test</button><button class="button button-outline" id="last-result" type="button" hidden>See last result</button></div>
+      </div>
+    </section>
+
+    <!-- 3. Taking the test -->
+    <section id="view-test" class="practice-wrap" hidden aria-labelledby="test-title">
+      <div class="practice-test-heading"><div><p class="eyebrow" id="test-subject"></p><h1 id="test-title" tabindex="-1"></h1></div><div id="test-timer" class="test-timer" role="timer" aria-live="off"></div></div>
+      <div class="test-progress" aria-hidden="true"><span id="test-progress-bar"></span></div>
+      <div class="practice-test-grid">
+        <article class="practice-card question-card">
+          <div class="question-meta"><span id="question-counter"></span><span>1 mark</span></div>
+          <form id="question-form"><fieldset><legend id="question-prompt" tabindex="-1"></legend><div id="question-options" class="question-options"></div></fieldset></form>
+          <div class="question-tools"><button type="button" class="text-button" id="clear-answer">Clear answer</button></div>
+          <div class="question-navigation"><button type="button" class="button button-outline" id="question-prev">← Previous</button><button type="button" class="button" id="question-next">Next →</button></div>
+        </article>
+        <aside class="practice-card test-sidebar">
+          <h2>Questions</h2><p id="answered-count" aria-live="polite"></p>
+          <nav id="question-palette" aria-label="Jump to question"></nav>
+          <p class="palette-help">Green = answered</p>
+          <button type="button" class="button full-width" id="submit-test">Submit test</button>
+          <button type="button" class="text-button" id="leave-test">Save & go back</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4. Result -->
+    <section id="view-results" class="practice-wrap" hidden aria-labelledby="results-title">
+      <a class="text-link tests-back" href="#">← All tests</a>
+      <p class="eyebrow">YOUR RESULT</p><h1 id="results-title" tabindex="-1"></h1><p id="result-context" class="practice-intro"></p>
+      <div class="result-scoreboard"><div class="score-hero"><span id="result-score"></span><strong id="result-percent"></strong><small id="result-message"></small></div><div class="score-stat correct"><strong id="result-correct"></strong><span>Correct</span></div><div class="score-stat wrong"><strong id="result-wrong"></strong><span>Wrong</span></div><div class="score-stat skipped"><strong id="result-skipped"></strong><span>Skipped</span></div></div>
+      <div class="test-result-actions"><button type="button" class="button" id="retake-test">Retake this test ↻</button><a class="button button-outline" href="#">Try another test →</a></div>
+      <div class="review-heading"><h2>Answers & explanations</h2><label for="review-filter">Show</label><select id="review-filter"><option value="all">All questions</option><option value="wrong">Wrong</option><option value="skipped">Skipped</option><option value="correct">Correct</option></select></div>
+      <div id="answer-review" class="answer-review"></div>
+    </section>
+  </main>
+
+  <dialog id="submit-dialog" class="dialog" aria-labelledby="submit-title"><h2 id="submit-title">Submit this test?</h2><p id="submit-summary"></p><div class="practice-dialog-actions"><button class="button button-outline" id="keep-going" type="button">Keep going</button><button class="button" id="confirm-submit" type="button">Submit & see result</button></div></dialog>
+
+  <footer class="practice-footer"><a href="/">Toppers Books</a><span>© <span id="year"></span> GUPTA ENTERPRISES · Independent study resources. Not affiliated with CBSE.</span><a href="/privacy.html">Privacy</a></footer>
+</body></html>
