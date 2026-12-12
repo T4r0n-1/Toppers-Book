@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-all-triangles-theorems',
+    title: 'All Triangles Theorems',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Notes',
+    description: 'All Triangles Theorems',
+    file: '/downloads/toppers-code-class10-all-triangles-theorems.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-all-triangles-theorems.png',
+    pages: 11,
+    sizeMB: 0.2,
+    added: '2026-12-12',
+  },
+  {
     id: 'class10-sst-repeated-questions',
     title: 'SST Repeated Questions',
     classLevel: 'Class 10',
