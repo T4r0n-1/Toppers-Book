@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-boat-stream-question-notes',
+    title: 'Boat & Stream Question Notes',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Notes',
+    description: 'Boat & Stream Question Notes',
+    file: '/downloads/toppers-code-class10-boat-stream-question-notes.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-boat-stream-question-notes.png',
+    pages: 6,
+    sizeMB: 0.2,
+    added: '2026-12-12',
+  },
+  {
     id: 'class10-science-repeat-questions',
     title: 'Science Repeat Questions ka Code',
     classLevel: 'Class 10',
