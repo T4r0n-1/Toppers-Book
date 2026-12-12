@@ -20,7 +20,10 @@ export class AdminError extends Error { constructor(status, message) { super(mes
 const fail = (status, message) => { throw new AdminError(status, message); };
 
 export function adminEmails(env) {
-  return String(env.ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
+  // Forgiving: accepts commas, semicolons or spaces between emails, and ignores quotes,
+  // angle brackets and stray "ADMIN_EMAILS=" text pasted into the value box.
+  return String(env.ADMIN_EMAILS || '').replace(/^\s*ADMIN_EMAILS\s*=/i, '').split(/[\s,;]+/)
+    .map(e => e.replace(/^["'<`]+|["'>`.]+$/g, '').trim().toLowerCase()).filter(e => e.includes('@'));
 }
 
 export function isAdmin(env, user) {

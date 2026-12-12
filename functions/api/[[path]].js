@@ -1,6 +1,6 @@
 import { recordVerifiedSubscriber, practiceMailer, practiceUnsubscribe } from '../_lib/practice-mailer.js';
 import firebaseConfig from '../../assets/firebase-config.js';
-import { AdminError, isAdmin, uploadPdf } from '../_lib/admin.js';
+import { AdminError, adminEmails, isAdmin, uploadPdf } from '../_lib/admin.js';
 // Cloudflare Pages Functions. Paid assets are NEVER stored in the public checkout.
 const BOOK_ID = 'cbse10-maths-standard';
 const BOOK_TITLE = 'CBSE Class 10 Mathematics Standard (041)';
@@ -246,6 +246,7 @@ async function admin(request, env, path) {
   if ((action === 'me' && method !== 'GET') || (action === 'pdf' && method !== 'POST')) fail(405, 'Method not allowed.');
   if (method === 'POST' && request.headers.get('Origin') !== new URL(request.url).origin) fail(403, 'Open the admin panel from the Toppers Books website.');
   const user = await authenticate(request, env, true);
+  if (!adminEmails(env).length) fail(403, 'ADMIN_EMAILS is not set on this deployment yet. In Cloudflare Pages add it for Production, then press Retry deployment.');
   if (!isAdmin(env, user)) fail(403, 'This account is not allowed in the admin panel.');
   if (action === 'me') return json({ admin: true, email: user.email, uploadReady: !!env.GITHUB_TOKEN });
   try { return json(await uploadPdf(request, env)); }
