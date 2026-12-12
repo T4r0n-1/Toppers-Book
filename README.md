@@ -263,6 +263,28 @@ shows a "coming soon" state. To add a PDF:
 `.gitignore` blocks PDFs everywhere except `downloads/`. Everything in `downloads/` is
 public: never put the paid book, its pages or other private files there.
 
+## Admin panel (owner only)
+
+`/admin.html` lets the owner add a free PDF to `/downloads.html` from the browser:
+choose the PDF, fill title / class / subject / type / description, press Upload.
+The page makes the first-page preview itself (bundled pdf.js in `assets/vendor/pdfjs`),
+and `/api/admin/pdf` commits the PDF, the preview and the new `assets/downloads-data.js`
+entry to `main` in one commit. Cloudflare Pages then redeploys (about 1–2 minutes).
+Free tiers only: no R2/KV. Max 25 MB per PDF (Pages limit).
+
+Sign-in is Google through the existing Firebase login. The server only lets in
+verified emails listed in `ADMIN_EMAILS`; with it unset, nobody gets in.
+
+One-time setup (Cloudflare dashboard → Workers & Pages → toppers-book → Settings →
+Variables and Secrets, Production):
+
+1. `ADMIN_EMAILS` (Text): the owner Gmail address; several are comma separated.
+2. `GITHUB_TOKEN` (Secret): a GitHub fine-grained token from
+   https://github.com/settings/personal-access-tokens/new with Repository access
+   "Only select repositories → Toppers-Book" and Permissions → Contents: Read and write.
+   Nothing else. When it expires, make a new one and replace the secret.
+3. Retry the latest deployment (or merge anything) so the variables apply.
+
 ## Brand
 - Logo: Tarun's original circle logo, used exactly as supplied (`assets/brand/toppers-logo-256.png`, `favicon.ico`, `assets/brand/toppers-favicon-32.png` / `-192.png` / `-512.png`, `assets/brand/apple-touch-icon.png`). Do not redraw or recolour it.
 - Colours: only the logo's own palette: yellow `#F9C45C`, orange `#ED5B2C`, teal `#63C2AC`, purple `#6458A4` (plus tints/shades of these).
