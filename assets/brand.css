@@ -197,3 +197,31 @@ html.tb-intro-on .tb-intro-skip{display:block;position:fixed;right:20px;bottom:2
 .brand-name b.tb-type::after{content:"";display:inline-block;width:2px;height:.9em;margin-left:2px;vertical-align:-.08em;background:currentColor;border-radius:1px;animation:tbCaret 1.05s steps(1) infinite}
 .brand-name b.tb-type.tb-typing::after{animation:none}
 @keyframes tbCaret{50%{opacity:0}}
+
+/* ---------- Maths + science background (pieces added by assets/intro.js) ----------
+   Fixed behind the page (z-index:-1, so every section, card and the header stays on top):
+   a faint graph-paper grid plus slowly floating formulas and science icons in logo colours.
+   Height is one screen, so it also sits correctly inside the shrunk page of the book intro. */
+.tb-bg{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;
+  background-image:linear-gradient(#6458A40D 1px,transparent 1px),linear-gradient(90deg,#6458A40D 1px,transparent 1px);background-size:32px 32px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 50%,#000 40%,#0008 100%);mask-image:radial-gradient(ellipse 90% 80% at 50% 50%,#000 40%,#0008 100%)}
+.tb-bg{--k:1}
+.tb-bg i{--s:calc(var(--z) * var(--k));position:absolute;display:block;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);opacity:.2;
+  font:700 var(--s)/1 var(--display);font-style:normal;white-space:nowrap;
+  animation:var(--a) 18s ease-in-out var(--d) infinite alternate}
+.tb-bg i b{display:block;font-weight:700;width:max-content}
+.tb-bg svg{width:100%;height:100%;display:block}
+.tb-bg-purple{color:var(--tb-purple)}.tb-bg-teal{color:var(--tb-teal-dark)}.tb-bg-orange{color:var(--tb-orange)}
+.tb-bg i.tb-bg-yellow{color:var(--tb-yellow-dark);opacity:.32}
+.tb-bg i.tb-bg-teal{opacity:.24}
+@keyframes tbFloat1{from{transform:translate(0,0) rotate(-6deg)}to{transform:translate(18px,-26px) rotate(8deg)}}
+@keyframes tbFloat2{from{transform:translate(0,0) rotate(5deg)}to{transform:translate(-22px,20px) rotate(-10deg)}}
+@keyframes tbFloat3{from{transform:translate(0,0) rotate(0deg)}to{transform:translate(14px,24px) rotate(14deg)}}
+.tb-bg i:nth-child(2) svg{animation:tbSpin 40s linear infinite}
+@keyframes tbSpin{to{transform:rotate(360deg)}}
+@media(max-width:760px){
+  .tb-bg{background-size:26px 26px;--k:.72}
+  .tb-bg i{opacity:.17}
+  .tb-bg i.tb-bg-wide{display:none}
+}
+@media(prefers-reduced-motion:reduce){.tb-bg i,.tb-bg i svg{animation:none!important}}
