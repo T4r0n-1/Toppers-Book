@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-sst-repeated-questions',
+    title: 'SST Repeated Questions',
+    classLevel: 'Class 10',
+    subject: 'Social Study',
+    category: 'Notes',
+    description: 'SST Repeated Questions',
+    file: '/downloads/toppers-code-class10-sst-repeated-questions.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-sst-repeated-questions.png',
+    pages: 24,
+    sizeMB: 0.2,
+    added: '2026-12-12',
+  },
+  {
     id: 'class10-boat-stream-question-notes',
     title: 'Boat & Stream Question Notes',
     classLevel: 'Class 10',
