@@ -175,3 +175,18 @@ export function filterDownloads(items, { query = '', classLevel = 'all', subject
 export function uniqueValues(items, key) {
   return [...new Set(items.map(i => i[key]))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 }
+
+// "View" opens same-site PDFs in our own branded viewer (/view?f=<file name>),
+// so the browser tab shows the Toppers logo instead of the browser's PDF icon.
+// Drive / external links open as they are.
+export function viewHref(item) {
+  if (!item.file) return item.url;
+  return '/view?f=' + encodeURIComponent(item.file.replace(/^\/downloads\//, ''));
+}
+
+// Turns the viewer's ?f= value back into a /downloads/ path. Only plain PDF
+// file names inside /downloads/ are allowed; anything else returns null.
+export function pdfPathFromParam(value) {
+  const name = String(value || '').replace(/^\/?downloads\//, '');
+  return /^[a-z0-9][a-z0-9._-]*\.pdf$/i.test(name) && !name.includes('..') ? '/downloads/' + name : null;
+}

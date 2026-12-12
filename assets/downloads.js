@@ -1,4 +1,4 @@
-import { downloads, downloadHref, isExternal, isNew, filterDownloads, uniqueValues } from './downloads-data.js';
+import { downloads, downloadHref, viewHref, isExternal, isNew, filterDownloads, uniqueValues } from './downloads-data.js';
 
 const $ = s => document.querySelector(s);
 const state = { query: '', classLevel: 'all', subject: 'all', category: 'all' };
@@ -28,7 +28,7 @@ function card(item) {
   const href = downloadHref(item);
   const external = isExternal(item);
   const meta = [item.pages && `${item.pages} pages`, item.sizeMB && `${item.sizeMB} MB`, 'PDF'].filter(Boolean).join(' · ');
-  const view = { href, target: '_blank', rel: 'noopener noreferrer' };
+  const view = { href: viewHref(item), target: '_blank', rel: 'noopener noreferrer' };
   const actions = [
     el('a', { class: 'button button-small', href, ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : { download: '' }) }, 'Download PDF ↓'),
     el('a', { class: 'button button-small button-outline', ...view }, 'View'),

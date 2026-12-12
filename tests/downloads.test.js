@@ -45,3 +45,25 @@ test('NEW badge lasts 30 days', () => {
   assert.equal(isNew(sample[0], now), true);
   assert.equal(isNew(sample[1], now), false);
 });
+
+test('View opens same-site PDFs in the branded viewer and keeps external links', async () => {
+  const { viewHref } = await import('../assets/downloads-data.js');
+  assert.equal(viewHref({ file: '/downloads/toppers-code-class10-history-dates.pdf' }), '/view?f=toppers-code-class10-history-dates.pdf');
+  assert.equal(viewHref({ url: 'https://drive.google.com/file/d/x/view' }), 'https://drive.google.com/file/d/x/view');
+});
+
+test('viewer only opens plain PDF names inside /downloads/', async () => {
+  const { pdfPathFromParam } = await import('../assets/downloads-data.js');
+  assert.equal(pdfPathFromParam('toppers-code-class10-history-dates.pdf'), '/downloads/toppers-code-class10-history-dates.pdf');
+  assert.equal(pdfPathFromParam('/downloads/a.pdf'), '/downloads/a.pdf');
+  for (const bad of [null, '', '../secret.pdf', 'a/b.pdf', 'https://evil.example/x.pdf', '//evil.example/x.pdf', 'notes.txt', '..pdf'])
+    assert.equal(pdfPathFromParam(bad), null, String(bad));
+});
+
+test('every listed same-site PDF opens in the viewer', async () => {
+  const { viewHref, pdfPathFromParam } = await import('../assets/downloads-data.js');
+  for (const item of downloads.filter(d => d.file)) {
+    const f = new URL(viewHref(item), 'https://x.test').searchParams.get('f');
+    assert.equal(pdfPathFromParam(f), item.file);
+  }
+});
