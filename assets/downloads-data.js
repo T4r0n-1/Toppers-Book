@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-all-four-salts-case-based-questions',
+    title: 'All four Salts Case Based Questions',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Other',
+    description: 'Case Based Questions',
+    file: '/downloads/toppers-code-class10-all-four-salts-case-based-questions.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-all-four-salts-case-based-questions.png',
+    pages: 9,
+    sizeMB: 0.2,
+    added: '2026-12-13',
+  },
+  {
     id: 'class10-all-triangles-theorems',
     title: 'All Triangles Theorems',
     classLevel: 'Class 10',
