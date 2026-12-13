@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-mirror-notes',
+    title: 'Mirror Notes',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Notes',
+    description: 'This pdf will clear all your concept and doubts for Concave & Convex Mirror.',
+    file: '/downloads/toppers-code-class10-mirror-notes.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-mirror-notes.png',
+    pages: 12,
+    sizeMB: 0.8,
+    added: '2026-12-13',
+  },
+  {
     id: 'class10-all-four-salts-case-based-questions',
     title: 'All four Salts Case Based Questions',
     classLevel: 'Class 10',
