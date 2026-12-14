@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-cbq-ch-1-chemistry',
+    title: 'CBQ Ch -1 Chemistry',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Other',
+    description: 'All PYQ CBQ Questions of Ch -1 (Chemistry)',
+    file: '/downloads/toppers-code-class10-cbq-ch-1-chemistry.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-cbq-ch-1-chemistry.png',
+    pages: 18,
+    sizeMB: 0.2,
+    added: '2026-12-14',
+  },
+  {
     id: 'class10-cheat-sheet-of-lens-ray-diagrams',
     title: 'Cheat Sheet of Lens Ray Diagrams',
     classLevel: 'Class 10',
