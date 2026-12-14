@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-cheat-sheet-of-lens-ray-diagrams',
+    title: 'Cheat Sheet of Lens Ray Diagrams',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Notes',
+    description: 'Cheat Sheet of Lens Ray Diagrams',
+    file: '/downloads/toppers-code-class10-cheat-sheet-of-lens-ray-diagrams.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-cheat-sheet-of-lens-ray-diagrams.png',
+    pages: 13,
+    sizeMB: 0.7,
+    added: '2026-12-14',
+  },
+  {
     id: 'class10-mirror-notes',
     title: 'Mirror Notes',
     classLevel: 'Class 10',
