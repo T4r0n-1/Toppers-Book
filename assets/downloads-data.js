@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-biology-all-important-diagrams',
+    title: 'Biology All Important Diagrams',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Notes',
+    description: 'Biology All Important Diagrams',
+    file: '/downloads/toppers-code-class10-biology-all-important-diagrams.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-biology-all-important-diagrams.png',
+    pages: 21,
+    sizeMB: 0.2,
+    added: '2026-12-15',
+  },
+  {
     id: 'class10-physics-all-important-diagrams',
     title: 'Physics All Important Diagrams',
     classLevel: 'Class 10',
