@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-physics-all-important-diagrams',
+    title: 'Physics All Important Diagrams',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Notes',
+    description: 'Physics All Important Diagrams',
+    file: '/downloads/toppers-code-class10-physics-all-important-diagrams.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-physics-all-important-diagrams.png',
+    pages: 23,
+    sizeMB: 0.7,
+    added: '2026-12-15',
+  },
+  {
     id: 'class10-cbq-ch-1-chemistry',
     title: 'CBQ Ch -1 Chemistry',
     classLevel: 'Class 10',
