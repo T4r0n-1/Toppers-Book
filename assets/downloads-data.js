@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-circle-full-chapter',
+    title: 'Circle Full Chapter',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Notes',
+    description: 'Circle Full Chapter',
+    file: '/downloads/toppers-code-class10-circle-full-chapter.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-circle-full-chapter.png',
+    pages: 14,
+    sizeMB: 0.2,
+    added: '2026-12-17',
+  },
+  {
     id: 'class10-trigonometry-notes',
     title: 'Trigonometry Notes',
     classLevel: 'Class 10',
