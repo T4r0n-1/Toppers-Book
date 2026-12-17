@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-trigonometry-notes',
+    title: 'Trigonometry Notes',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Notes',
+    description: 'Trigonometry Notes for Class 10',
+    file: '/downloads/toppers-code-class10-trigonometry-notes.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-trigonometry-notes.png',
+    pages: 21,
+    sizeMB: 1,
+    added: '2026-12-17',
+  },
+  {
     id: 'class10-science-revision-notes',
     title: 'Science Revision Notes',
     classLevel: 'Class 10',
