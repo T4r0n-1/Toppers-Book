@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-science-revision-notes',
+    title: 'Science Revision Notes',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Notes',
+    description: 'Revision Notes of Science All Chapters',
+    file: '/downloads/toppers-code-class10-science-revision-notes.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-science-revision-notes.png',
+    pages: 69,
+    sizeMB: 0.3,
+    added: '2026-12-17',
+  },
+  {
     id: 'class10-human-eye-colourful-world',
     title: 'Human Eye & Colourful World',
     classLevel: 'Class 10',
