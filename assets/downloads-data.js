@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-human-eye-colourful-world',
+    title: 'Human Eye & Colourful World',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Notes',
+    description: 'All important Question of CH - Human Eye & Colourful World',
+    file: '/downloads/toppers-code-class10-human-eye-colourful-world.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-human-eye-colourful-world.png',
+    pages: 28,
+    sizeMB: 0.3,
+    added: '2026-12-17',
+  },
+  {
     id: 'class10-potato-race-full-solution',
     title: 'Potato Race Full Solution',
     classLevel: 'Class 10',
