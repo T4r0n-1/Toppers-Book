@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-leafy-ball-fountain-full-solution',
+    title: 'Leafy Ball Fountain Full Solution',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Notes',
+    description: 'Leafy Ball Fountain Full Solution',
+    file: '/downloads/toppers-code-class10-leafy-ball-fountain-full-solution.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-leafy-ball-fountain-full-solution.png',
+    pages: 8,
+    sizeMB: 0.6,
+    added: '2026-12-18',
+  },
+  {
     id: 'class10-circle-full-chapter',
     title: 'Circle Full Chapter',
     classLevel: 'Class 10',
