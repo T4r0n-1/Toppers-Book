@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-sample-paper-plan',
+    title: 'Sample Paper Plan',
+    classLevel: 'Class 10',
+    subject: 'All',
+    category: 'Notes',
+    description: 'Sample Paper Plan',
+    file: '/downloads/toppers-code-class10-sample-paper-plan.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-sample-paper-plan.png',
+    pages: 10,
+    sizeMB: 0.5,
+    added: '2026-12-19',
+  },
+  {
     id: 'class10-uv-table-lens-mirror',
     title: 'UV Table Lens Mirror',
     classLevel: 'Class 10',
