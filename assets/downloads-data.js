@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-uv-table-lens-mirror',
+    title: 'UV Table Lens Mirror',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Notes',
+    description: 'CBQ UV Table Lens Mirror',
+    file: '/downloads/toppers-code-class10-uv-table-lens-mirror.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-uv-table-lens-mirror.png',
+    pages: 11,
+    sizeMB: 0.4,
+    added: '2026-12-19',
+  },
+  {
     id: 'class10-leafy-ball-fountain-full-solution',
     title: 'Leafy Ball Fountain Full Solution',
     classLevel: 'Class 10',
