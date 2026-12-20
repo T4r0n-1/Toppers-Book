@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-mirror-sign-convection',
+    title: 'Mirror Sign Convection',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Notes',
+    description: 'Mirror Sign Convection',
+    file: '/downloads/toppers-code-class10-mirror-sign-convection.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-mirror-sign-convection.png',
+    pages: 12,
+    sizeMB: 0.5,
+    added: '2026-12-20',
+  },
+  {
     id: 'class10-sample-paper-plan',
     title: 'Sample Paper Plan',
     classLevel: 'Class 10',
