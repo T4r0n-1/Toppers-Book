@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-political-parties-notes',
+    title: 'Political Parties Notes',
+    classLevel: 'Class 10',
+    subject: 'SST',
+    category: 'Notes',
+    description: 'Political Parties Notes',
+    file: '/downloads/toppers-code-class10-political-parties-notes.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-political-parties-notes.png',
+    pages: 9,
+    sizeMB: 0.2,
+    added: '2026-12-20',
+  },
+  {
     id: 'class10-mirror-sign-convection',
     title: 'Mirror Sign Convection',
     classLevel: 'Class 10',
