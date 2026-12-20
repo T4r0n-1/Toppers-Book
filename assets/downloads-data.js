@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-sports-day-flag-important-question-maths',
+    title: 'Sports Day Flag Important Question Maths',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Notes',
+    description: 'Sports Day Flag Important Question Maths',
+    file: '/downloads/toppers-code-class10-sports-day-flag-important-question-maths.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-sports-day-flag-important-question-maths.png',
+    pages: 8,
+    sizeMB: 0.4,
+    added: '2026-12-20',
+  },
+  {
     id: 'class10-political-parties-notes',
     title: 'Political Parties Notes',
     classLevel: 'Class 10',
