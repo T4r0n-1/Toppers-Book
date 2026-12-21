@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-civil-disobedience-important-questions',
+    title: 'Civil Disobedience Important Questions',
+    classLevel: 'Class 10',
+    subject: 'Sst',
+    category: 'Notes',
+    description: 'Civil Disobedience Important Questions',
+    file: '/downloads/toppers-code-class10-civil-disobedience-important-questions.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-civil-disobedience-important-questions.png',
+    pages: 8,
+    sizeMB: 0.2,
+    added: '2026-12-21',
+  },
+  {
     id: 'class10-money-and-credit-all-important-questions',
     title: 'Money and Credit All Important Questions',
     classLevel: 'Class 10',
