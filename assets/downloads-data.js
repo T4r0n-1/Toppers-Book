@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-money-and-credit-all-important-questions',
+    title: 'Money and Credit All Important Questions',
+    classLevel: 'Class 10',
+    subject: 'SST',
+    category: 'Notes',
+    description: 'Money and Credit All Important Questions',
+    file: '/downloads/toppers-code-class10-money-and-credit-all-important-questions.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-money-and-credit-all-important-questions.png',
+    pages: 7,
+    sizeMB: 0.2,
+    added: '2026-12-21',
+  },
+  {
     id: 'class10-sports-day-flag-important-question-maths',
     title: 'Sports Day Flag Important Question Maths',
     classLevel: 'Class 10',
