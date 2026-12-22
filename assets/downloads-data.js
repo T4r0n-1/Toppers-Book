@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-how-to-think-command-words',
+    title: 'How to Think Command Words',
+    classLevel: 'Class 10',
+    subject: 'All',
+    category: 'Exam strategy',
+    description: 'State, Explain, Why, Justify: har command word ka answer kaise likhna hai. Cheat sheet, 16 solved questions (Science + SST), time rule aur practice test.',
+    file: '/downloads/toppers-code-class10-how-to-think-command-words.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-how-to-think-command-words.webp',
+    pages: 10,
+    sizeMB: 0.2,
+    added: '2026-12-22',
+  },
+  {
     id: 'class10-acid-reactions',
     title: 'Acid Reactions',
     classLevel: 'Class 10',
