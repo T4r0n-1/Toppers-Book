@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-acid-reactions',
+    title: 'Acid Reactions',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Notes',
+    description: 'Acid Chapter All Important Reactions',
+    file: '/downloads/toppers-code-class10-acid-reactions.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-acid-reactions.png',
+    pages: 7,
+    sizeMB: 0.2,
+    added: '2026-12-22',
+  },
+  {
     id: 'class10-industrial-pollution-geography',
     title: 'Industrial Pollution Geography',
     classLevel: 'Class 10',
