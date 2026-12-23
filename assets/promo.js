@@ -1,7 +1,7 @@
 // Toppers Books: revision batch promo. Adds the "Revision batch" tab, a pop-up and a small reminder button.
 // CHANGE SETTINGS HERE ONLY. batch.html reads the same values.
 // <script data-promo="...">: popup = tab + pop-up + reminder button, tab = menu tab only,
-// strip = one line inside the PDF viewer that scrolls away with the page.
+// pdf = banner beside the PDF on computers; on phones the small card, plus the banner after the last page.
 window.TBBatch = {
   examDate: '2027-02-16',        // first day of CBSE Class 10 boards
   batchStart: '2026-12-28',      // day 1 of the 50-day plan
@@ -118,7 +118,17 @@ window.TBBatch = {
 .tbp-mini{flex:none;width:46px;border-radius:8px;overflow:hidden;background:#FFFEFA;color:#2D2752;text-align:center;transform-origin:top center;animation:tbp-ring 8s .5s infinite}.tbp-mini i{display:block;height:11px;background:#C2411A}.tbp-mini b{display:block;font:800 24px/1.2 Poppins,sans-serif;padding:3px 0 5px}
 @keyframes tbp-ring{0%,16%,to{transform:none}2%{transform:rotate(-13deg)}5%{transform:rotate(11deg)}8%{transform:rotate(-8deg)}11%{transform:rotate(5deg)}14%{transform:rotate(-2deg)}}
 .tbp-pill:focus-visible{outline:0}
-.tbp-strip{display:block;max-width:820px;margin:0 auto 16px;padding:12px 16px;border-radius:10px;background:#F9C45C;color:#2D2752;text-align:center;font:600 15px/1.4 Poppins,sans-serif}
+.tbp-side{position:relative;max-width:420px;margin:28px auto 0;border-radius:20px;overflow:hidden;background:#FFFDF8;color:#2D2752;font-family:Inter,system-ui,sans-serif;box-shadow:0 14px 40px #1a143d80}
+.tbp-st{position:relative;height:232px;padding:18px 18px 0;box-sizing:border-box;background:#2D2752;color:#fff;overflow:hidden}.tbp-st h2{font:800 30px/1.1 Poppins,sans-serif;letter-spacing:-.8px;margin:0;color:#F9C45C}.tbp-st p{margin:3px 0 0;max-width:136px;font-size:14px;line-height:1.35;color:#E9E5F6}
+.tbp-st .tbc{position:absolute;left:18px;bottom:18px;width:104px}.tbp-st .tbc-h{font-size:12px;padding:11px 4px 5px}.tbp-st .tbc-s{padding:5px 0 8px}.tbp-st .tbc-s b{font-size:44px}.tbp-st .tbc-s span{font-size:13px}.tbp-st .tbc::before{left:22px}.tbp-st .tbc::after{right:22px}
+.tbp-st img{position:absolute;right:8px;bottom:-26px;width:118px;height:187px}
+.tbp-sb{padding:16px 18px 6px}.tbp-side .tbp-l{gap:9px;margin-bottom:14px}.tbp-side .tbp-l li{grid-template-columns:30px 1fr;gap:0 10px}.tbp-side .tbp-l svg{grid-row:1;width:30px;height:30px;padding:6px;border-radius:8px}.tbp-side .tbp-l b{font-size:15px}.tbp-side .tbp-l span{display:none}
+.tbp-side .tbp-f{padding:10px 14px;margin-bottom:12px}.tbp-side .tbp-pr b{font-size:32px}.tbp-side .tbp-pr s{font-size:17px}.tbp-side .tbp-f p{font-size:14px}.tbp-side .tbp-go{padding:14px;font-size:16px}.tbp-side .tbp-sx{display:none}
+@media(min-width:1100px){.tbp-pdf .viewer-main{padding-right:324px}.tbp-pdf .tbp-side{position:fixed;right:22px;top:80px;width:280px;margin:0;max-height:calc(100dvh - 96px);overflow:auto;animation:tbp-side .6s .3s cubic-bezier(.2,1.1,.4,1) both}.tbp-pdf .tbp-pill{display:none}.tbp-side .tbp-sx{display:block;position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;border-radius:50%;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer}.tbp-side .tbp-sx:hover{background:#3A3368}}
+@keyframes tbp-side{from{transform:translateX(320px)}}
+/* Beside a PDF the teacher comes up three times, then only the card stays. */
+.tbp-read .tbp-me span,.tbp-read .tbp-me img,.tbp-read .tbp-hi,.tbp-read .tbp-mini{animation-iteration-count:3}.tbp-end .tbp-pill{visibility:hidden}
+.tbp-side :focus-visible{outline:3px solid #ED5B2C;outline-offset:2px}
 .tbp :focus-visible,.tbp-pill:focus-visible .tbp-card{outline:3px solid #ED5B2C;outline-offset:2px}
 @media(max-width:700px){.tbp-top{grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:4px;padding:16px 8px 0 20px}.tbp-t{grid-column:1/-1;grid-row:1;padding:0 44px 0 0}.tbp .tbp-t h2{font-size:33px;letter-spacing:-1px;margin-bottom:4px}.tbp-t p{font-size:15px}
 .tbp .tbc{grid-column:1;grid-row:2;width:116px;margin:16px 0 20px}.tbc-h{padding-top:12px}.tbp .tbc-s b{font-size:54px}.tbp .tbq{grid-column:2;grid-row:2;justify-self:end;zoom:.62}
@@ -126,15 +136,44 @@ window.TBBatch = {
 .tbp-b{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 20px 6px}.tbp-l{gap:10px}.tbp-l li{grid-template-columns:36px 1fr;gap:0 12px}.tbp-l svg{width:36px;height:36px;padding:7px}.tbp-l b{font-size:16px}.tbp-l span{font-size:14px}.tbp-f{padding:10px 16px;margin-bottom:12px}.tbp-pr b{font-size:34px}.tbp-go{padding:14px}}
 @media(max-width:700px) and (max-height:760px){.tbp-l{grid-template-columns:1fr 1fr;gap:10px 8px}.tbp-l li{grid-template-columns:28px 1fr;gap:0 8px}.tbp-l svg{width:28px;height:28px;padding:5px}.tbp-l span{display:none}.tbp-l b{font-size:14px;line-height:1.25}.tbp .tbq{zoom:.54}.tbp .tbc{margin:12px 0 18px}.tbp .tbp-t h2{font-size:29px}}
 @media(max-width:350px){.tbp-pill{zoom:.86}}
-@media(prefers-reduced-motion:reduce){.tbp[open],.tbp-pill,.tbp-pill *{animation:none!important}}
-@media print{.tbp,.tbp-pill,.tbp-strip{display:none}}`;
+@media(prefers-reduced-motion:reduce){.tbp[open],.tbp-pill,.tbp-pill *,.tbp-side{animation:none!important}}
+@media print{.tbp,.tbp-pill,.tbp-side{display:none}}`;
     document.head.append(css);
 
-    if (MODE === 'strip') {
-      const n = C.daysLeft(), a = el('a', 'tbp-strip', `${n} ${daysText(n)} for Class 10 boards. Join the 50-day revision batch →`); a.href = C.page;
-      return document.getElementById('main')?.prepend(a);
-    }
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pointList = () => {
+      const list = el('ul', 'tbp-l');
+      for (const [icon, title, line] of C.points) { const li = el('li'); li.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>`; li.append(el('b', '', title), el('span', '', line)); list.append(li); }
+      return list;
+    };
+    const feeBox = () => {
+      const f = el('div', 'tbp-f'), pr = el('div', 'tbp-pr'), till = el('p');
+      const price = () => {
+        pr.replaceChildren(); if (C.offerOn()) { const s = el('s', '', C.regularFee); s.setAttribute('aria-label', 'Regular fee ' + C.regularFee); pr.append(s); }
+        pr.append(el('b', '', C.fee()));
+        till.replaceChildren(); if (C.offerOn()) { const t = el('time', '', C.clock()); till.append(`Offer till ${C.offerDate()}. Ends in `, t); }
+      };
+      price(); f.append(pr, el('p', '', C.feeFor), till);
+      const tick = setInterval(() => { const t = till.querySelector('time'); if (t && C.offerOn()) t.textContent = C.clock(); else if (t) price(); }, 1000);
+      return { f, tick };
+    };
+    const buttons = () => {
+      const go = el('a', 'tbp-go', 'Join on WhatsApp'); go.href = C.chat(C.joinText); go.target = '_blank'; go.rel = 'noopener';
+      const pl = el('a', 'tbp-pl', 'See the 50-day plan'); pl.href = C.page + '#plan';
+      return [go, pl];
+    };
+    // Banner for the PDF page: fixed at the side on computers, after the last page on phones.
+    const side = () => {
+      const n = C.daysLeft(), a = el('aside', 'tbp-side'), top = el('div', 'tbp-st'), b = el('div', 'tbp-sb'), pic = el('img'), x = el('button', 'tbp-sx', '×');
+      a.setAttribute('aria-label', 'Revision Batch'); pic.src = '/assets/brand/tarun-gupta.webp'; pic.alt = '';
+      x.type = 'button'; x.setAttribute('aria-label', 'Close banner');
+      top.append(el('h2', '', 'Revision Batch'), el('p', '', 'Class 10 Maths and Science'), C.calendar(n), pic, x);
+      b.append(pointList(), feeBox().f, ...buttons()); a.append(top, b);
+      const root = document.documentElement; root.classList.add('tbp-pdf', 'tbp-read');
+      x.onclick = () => { root.classList.remove('tbp-pdf'); a.remove(); };
+      document.getElementById('main').append(a);
+      new IntersectionObserver(e => root.classList.toggle('tbp-end', e[0].isIntersecting && innerWidth < 1100)).observe(a);
+    };
     // Small moving card that stays after the pop-up is closed. Pressing it opens the pop-up again.
     let turn;
     const pill = () => {
@@ -154,6 +193,7 @@ window.TBBatch = {
       a.onclick = () => { clearTimeout(still); show(); };
       document.body.append(a);
     };
+    if (MODE === 'pdf') { side(); return pill(); }     // never open the big pop-up over a PDF by itself
     // Every time the site is opened or reloaded. Moving between pages in the same visit shows only the button.
     const reload = performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
     try { if (sessionStorage.getItem(KEY) && !reload) return pill(); } catch {}
@@ -166,20 +206,9 @@ window.TBBatch = {
       const top = el('div', 'tbp-top'), tt = el('div', 'tbp-t'), h = el('h2', '', 'Revision Batch'); h.id = 'tbp-h';
       tt.append(h, el('p', '', 'Class 10 Maths and Science. 50 days, live with Tarun Gupta.')); top.append(tt, C.calendar(n), C.papers());
       const x = el('button', 'tbp-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
-      const b = el('div', 'tbp-b'), list = el('ul', 'tbp-l'), buy = el('div');
-      for (const [icon, title, line] of C.points) { const li = el('li'); li.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>`; li.append(el('b', '', title), el('span', '', line)); list.append(li); }
-      const f = el('div', 'tbp-f'), pr = el('div', 'tbp-pr'), till = el('p');
-      const price = () => {
-        pr.replaceChildren(); if (C.offerOn()) { const s = el('s', '', C.regularFee); s.setAttribute('aria-label', 'Regular fee ' + C.regularFee); pr.append(s); }
-        pr.append(el('b', '', C.fee()));
-        till.replaceChildren(); if (C.offerOn()) { const t = el('time', '', C.clock()); till.append(`Offer till ${C.offerDate()}. Ends in `, t); }
-      };
-      price(); f.append(pr, el('p', '', C.feeFor), till);
-      const go = el('a', 'tbp-go', 'Join on WhatsApp'); go.href = C.chat(C.joinText); go.target = '_blank'; go.rel = 'noopener';
-      const pl = el('a', 'tbp-pl', 'See the 50-day plan'); pl.href = C.page + '#plan';
+      const b = el('div', 'tbp-b'), list = pointList(), buy = el('div'), { f, tick } = feeBox(), [go, pl] = buttons();
       buy.append(f, go, pl); b.append(list, buy);
       d.append(top, b, x); document.querySelector('.tbp-pill')?.remove(); clearInterval(turn); document.body.append(d);
-      const tick = setInterval(() => { const t = till.querySelector('time'); if (t && C.offerOn()) t.textContent = C.clock(); else if (t) price(); }, 1000);
       // Closing shrinks the pop-up into the small card at the bottom left.
       let going = false;
       const shut = () => {
