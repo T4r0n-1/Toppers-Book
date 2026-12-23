@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-dice-probability',
+    title: 'Dice Probability',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Important questions',
+    description: '2 dice ki poori 6 × 6 table, har sum ka chance, aur dice, coins, cards ke 11 solved questions.',
+    file: '/downloads/toppers-code-class10-dice-probability.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-dice-probability.webp',
+    pages: 7,
+    sizeMB: 0.2,
+    added: '2026-12-23',
+  },
+  {
     id: 'class10-how-to-think-case-study',
     title: 'How to Think Case Study',
     classLevel: 'Class 10',
