@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-how-to-think-case-study',
+    title: 'How to Think Case Study',
+    classLevel: 'Class 10',
+    subject: 'General',
+    category: 'Exam strategy',
+    description: 'Case study ko 3 steps mein todna seekho: 9 solved case studies (Maths + Science), part map, 8 minute time rule aur 2 practice cases with answer key.',
+    file: '/downloads/toppers-code-class10-how-to-think-case-study.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-how-to-think-case-study.webp',
+    pages: 9,
+    sizeMB: 0.2,
+    added: '2026-12-23',
+  },
+  {
     id: 'class10-irrational-proofs',
     title: 'Irrational Number Proofs (√2, √3, √5)',
     classLevel: 'Class 10',
