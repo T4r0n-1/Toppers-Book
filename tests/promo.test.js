@@ -20,7 +20,7 @@ test('countdown changes at midnight in India and reaches zero on exam day', asyn
 });
 test('the pop-up never runs on test, payment or reader pages', async () => {
   assert.match(await read('tests.html'), /data-promo="tab"/);
-  assert.match(await read('view.html'), /data-promo="strip"/);
+  assert.match(await read('view.html'), /data-promo="pdf"/);
   assert.match(await read('assets/promo.js'), /dialog\[open\]/);
 });
 test('batch page has no inline scripts, which the site security policy blocks', async () => {
@@ -40,8 +40,11 @@ test('the plan is 50 days and lists all 27 chapters', async () => {
 test('the reminder card pictures exist and motion stops for people who ask for less motion', async () => {
   const js = await read('assets/promo.js');
   await readFile(new URL('../assets/brand/tarun-gupta.webp', import.meta.url));
-  assert.match(js, /prefers-reduced-motion:reduce\)\{\.tbp\[open\],\.tbp-pill,\.tbp-pill \*\{animation:none/);
+  assert.match(js, /prefers-reduced-motion:reduce\)\{\.tbp\[open\],\.tbp-pill,\.tbp-pill \*,\.tbp-side\{animation:none/);
 });
 test('the small card can open the pop-up on pages where the pop-up was already seen', async () => {
   assert.match(await read('assets/promo.js'), /function show\(\)/); // hoisted, because the card is drawn before this line runs
+});
+test('the PDF page shows the banner without opening the big pop-up by itself', async () => {
+  assert.match(await read('assets/promo.js'), /MODE === 'pdf'\) \{ side\(\); return pill\(\); \}/);
 });
