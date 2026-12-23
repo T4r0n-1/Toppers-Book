@@ -4,19 +4,26 @@
   $('menu-button').onclick = () => $('menu-button').setAttribute('aria-expanded', String($('nav-links').classList.toggle('open')));
   if (n > 0) { $('days').textContent = n; $('days-label').textContent = n === 1 ? 'day left' : 'days left'; }
   else { $('count').hidden = true; $('hero-note').textContent = 'Boards have started. Message us for doubt support and the next batch.'; }
-  $('exam-date').textContent = new Date(C.examDate + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-  $('fee').textContent = C.fee || 'Ask on WhatsApp';
-  // The study stage follows the days left, so the page stays right without editing.
-  const now = n > 28 ? 0 : n > 10 ? 1 : 2;
-  if (n > 0) document.querySelectorAll('.stages li').forEach((li, i) => {
-    li.classList.toggle('done', i < now);
-    if (i === now) { li.classList.add('now'); const s = document.createElement('span'); s.className = 'tag'; s.textContent = 'Now'; li.querySelector('h3').append(s); }
-  });
-  const chat = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
+  const long = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  $('exam-date').textContent = long(C.examDate); $('start-date').textContent = long(C.batchStart);
+  const node = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+  const price = () => {
+    const on = C.offerOn(), was = () => on ? [node('s', C.regularFee)] : [];
+    $('price').replaceChildren(...was(), node('b', C.fee()), node('span', C.feeFor));
+    $('fee').replaceChildren(...was(), `${C.fee()} ${C.feeFor}`);
+    $('till').hidden = !on; if (on) $('till').replaceChildren(`Offer till ${C.offerDate()}. Ends in `, node('time', C.clock()));
+  };
+  price();
+  const tick = setInterval(() => { if (C.offerOn()) $('till').querySelector('time').textContent = C.clock(); else { clearInterval(tick); price(); } }, 1000);
+  if (n <= 0) { $('price').hidden = $('till').hidden = true; clearInterval(tick); }
+  // Mark the running week of the plan.
+  const day = Math.round((Date.parse(C.today()) - Date.parse(C.batchStart)) / 864e5) + 1, weeks = [...document.querySelectorAll('.weeks li')];
+  if (day > 0) { const now = weeks.findIndex(li => day <= +li.dataset.end); weeks.forEach((li, i) => { li.classList.toggle('done', now < 0 || i < now); li.classList.toggle('now', i === now); }); }
+  const chat = C.chat;
   $('one').href = chat('Namaste, I want to know about one-to-one online classes for Class 10.');
   $('demo-form').onsubmit = e => {
     e.preventDefault(); const f = new FormData(e.target);
-    const url = chat(`Namaste, I want to book a demo class for the online revision batch.\nName: ${f.get('name').trim()}\nClass: 10 (CBSE)\nSubjects: ${f.get('subject')}\nI am the: ${f.get('who')}`);
+    const url = chat(`Namaste, I want to book a demo class for the 50-day revision batch.\nName: ${f.get('name').trim()}\nClass: 10 (CBSE)\nSubjects: ${f.get('subject')}\nI am the: ${f.get('who')}`);
     window.open(url, '_blank', 'noopener');
     $('again').href = url; $('sent').hidden = false;
   };

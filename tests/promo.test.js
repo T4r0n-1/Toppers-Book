@@ -4,13 +4,14 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 const read = file => readFile(new URL('../' + file, import.meta.url), 'utf8');
 
-async function daysAt(iso) {
+async function at(iso) {
   class FakeDate extends Date { constructor(...a) { a.length ? super(...a) : super(iso); } }
   const window = {};
   vm.runInNewContext(await read('assets/promo.js'), { window, Date: FakeDate, Intl, Math, document: { readyState: 'loading', addEventListener() {} } });
   window.TBBatch.examDate = '2027-02-16';
-  return window.TBBatch.daysLeft();
+  return window.TBBatch;
 }
+const daysAt = async iso => (await at(iso)).daysLeft();
 test('countdown changes at midnight in India and reaches zero on exam day', async () => {
   assert.equal(await daysAt('2026-12-23T18:29:00Z'), 55);
   assert.equal(await daysAt('2026-12-23T18:31:00Z'), 54);
@@ -24,4 +25,15 @@ test('the pop-up never runs on test, payment or reader pages', async () => {
 });
 test('batch page has no inline scripts, which the site security policy blocks', async () => {
   assert.doesNotMatch(await read('batch.html'), /<script(?![^>]*\bsrc=)|\son\w+=/);
+});
+test('the offer price ends by itself at midnight in India on the last day', async () => {
+  const last = await at('2026-12-25T18:29:00Z'), after = await at('2026-12-25T18:30:00Z');
+  assert.equal(last.fee(), '₹1,999'); assert.equal(last.clock(), '00:00:59');
+  assert.equal(after.offerOn(), false); assert.equal(after.fee(), '₹4,000');
+});
+test('the plan is 50 days and lists all 27 chapters', async () => {
+  const C = await at('2026-12-23T10:00:00Z'), html = await read('batch.html');
+  assert.equal((Date.parse(C.examDate) - Date.parse(C.batchStart)) / 864e5, 50);
+  const rows = s => [...html.matchAll(new RegExp(`<b>${s}</b>([^<]+)`, 'g'))].flatMap(m => m[1].split(', '));
+  assert.equal(new Set(rows('Maths')).size, 14); assert.equal(new Set(rows('Science')).size, 13);
 });
