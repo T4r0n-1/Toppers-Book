@@ -37,3 +37,11 @@ test('the plan is 50 days and lists all 27 chapters', async () => {
   const rows = s => [...html.matchAll(new RegExp(`<b>${s}</b>([^<]+)`, 'g'))].flatMap(m => m[1].split(', '));
   assert.equal(new Set(rows('Maths')).size, 14); assert.equal(new Set(rows('Science')).size, 13);
 });
+test('the reminder card pictures exist and motion stops for people who ask for less motion', async () => {
+  const js = await read('assets/promo.js');
+  await readFile(new URL('../assets/brand/tarun-gupta.webp', import.meta.url));
+  assert.match(js, /prefers-reduced-motion:reduce\)\{\.tbp\[open\],\.tbp-pill,\.tbp-pill \*\{animation:none/);
+});
+test('the small card can open the pop-up on pages where the pop-up was already seen', async () => {
+  assert.match(await read('assets/promo.js'), /function show\(\)/); // hoisted, because the card is drawn before this line runs
+});
