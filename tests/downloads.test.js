@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
-import { downloads, validateDownload, filterDownloads, isNew, uniqueValues } from '../assets/downloads-data.js';
+import { downloads, validateDownload, filterDownloads, isNew, uniqueValues, orderedValues, normalizeSubject, DOWNLOAD_SUBJECTS } from '../assets/downloads-data.js';
 
 test('every listed PDF is valid, unique and its same-site file exists under 25 MiB', () => {
   assert.equal(new Set(downloads.map(d => d.id)).size, downloads.length);
@@ -66,4 +66,19 @@ test('every listed same-site PDF opens in the viewer', async () => {
     const f = new URL(viewHref(item), 'https://x.test').searchParams.get('f');
     assert.equal(pdfPathFromParam(f), item.file);
   }
+});
+
+test('spellings of one subject share one tab, and listed PDFs already use the tab names', () => {
+  for (const v of ['SST', 'Sst', ' social  study ', 'Social Studies', 'social science']) assert.equal(normalizeSubject(v), 'Social Science');
+  assert.equal(normalizeSubject('maths'), 'Maths');
+  assert.equal(normalizeSubject('All'), 'General');
+  assert.equal(normalizeSubject('Sanskrit'), 'Sanskrit');
+  assert.equal(normalizeSubject('constructor'), 'constructor');
+  assert.equal(normalizeSubject(null), '');
+  for (const item of downloads) assert.equal(normalizeSubject(item.subject), item.subject, item.id);
+});
+
+test('tabs follow the fixed order with unknown subjects last', () => {
+  const items = ['Sanskrit', 'General', 'Science', 'Maths', 'Science'].map(subject => ({ subject }));
+  assert.deepEqual(orderedValues(items, 'subject', DOWNLOAD_SUBJECTS), ['Maths', 'Science', 'General', 'Sanskrit']);
 });

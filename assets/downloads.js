@@ -1,8 +1,8 @@
-import { downloads, downloadHref, viewHref, isExternal, isNew, filterDownloads, uniqueValues } from './downloads-data.js';
+import { downloads, downloadHref, viewHref, isExternal, isNew, filterDownloads, uniqueValues, orderedValues, normalizeSubject, DOWNLOAD_SUBJECTS, DOWNLOAD_CATEGORIES } from './downloads-data.js';
 
 const $ = s => document.querySelector(s);
 const state = { query: '', classLevel: 'all', subject: 'all', category: 'all' };
-const items = downloads.slice().sort((a, b) => (b.added || '').localeCompare(a.added || ''));
+const items = downloads.map(d => ({ ...d, subject: normalizeSubject(d.subject) })).sort((a, b) => (b.added || '').localeCompare(a.added || ''));
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -18,10 +18,43 @@ function fillSelect(select, values, allLabel) {
   select.replaceChildren(el('option', { value: 'all' }, allLabel), ...values.map(v => el('option', { value: v }, v)));
 }
 
-function chips(container, values, key) {
-  const render = () => container.replaceChildren(...['all', ...values].map(v => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(state[key] === v), 'data-value': v }, v === 'all' ? 'All subjects' : v)));
-  container.addEventListener('click', e => { const b = e.target.closest('button[data-value]'); if (!b) return; state[key] = b.dataset.value; render(); update(); });
-  render();
+const slug = text => text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const inSubject = () => items.filter(i => state.subject === 'all' || i.subject === state.subject);
+
+function tab(key, value, label, count) {
+  return el('button', { type: 'button', class: key === 'subject' ? 'subject-tab' : 'chip', 'aria-pressed': String(state[key] === value), 'data-value': value }, label, el('span', { class: 'tab-count' }, String(count)));
+}
+
+function renderTabs() {
+  const subjects = orderedValues(items, 'subject', DOWNLOAD_SUBJECTS);
+  $('#subject-tabs').replaceChildren(tab('subject', 'all', 'All subjects', items.length), ...subjects.map(v => tab('subject', v, v, items.filter(i => i.subject === v).length)));
+  const pool = inSubject();
+  const types = orderedValues(pool, 'category', DOWNLOAD_CATEGORIES);
+  $('#type-tabs').replaceChildren(tab('category', 'all', 'All types', pool.length), ...types.map(v => tab('category', v, v, pool.filter(i => i.category === v).length)));
+}
+
+function pickTab(key, value) {
+  state[key] = value;
+  // A type that this subject does not have would show an empty page.
+  if (key === 'subject' && !inSubject().some(i => i.category === state.category)) state.category = 'all';
+  renderTabs(); update();
+  const hash = [state.subject, state.category].map(slug).join('/').replace(/\/all$/, '');
+  history.replaceState(null, '', hash === 'all' ? location.pathname + location.search : '#' + hash);
+}
+
+function onTabClick(container, key) {
+  container.addEventListener('click', e => {
+    const button = e.target.closest('button[data-value]'); if (!button) return;
+    pickTab(key, button.dataset.value);
+    [...container.children].find(b => b.dataset.value === state[key])?.focus();
+  });
+}
+
+// Shareable links: /downloads.html#science or /downloads.html#science/important-diagrams
+function readHash() {
+  const [subject, category] = location.hash.slice(1).split('/');
+  state.subject = uniqueValues(items, 'subject').find(v => slug(v) === subject) || 'all';
+  state.category = uniqueValues(inSubject(), 'category').find(v => slug(v) === category) || 'all';
 }
 
 function card(item) {
@@ -48,7 +81,14 @@ function card(item) {
 function update() {
   const shown = filterDownloads(items, state);
   const list = $('#download-list');
-  list.replaceChildren(...shown.map(card));
+  // All subjects: one section per subject. Inside a subject: one section per type.
+  const [key, order] = state.subject === 'all' ? ['subject', DOWNLOAD_SUBJECTS] : ['category', DOWNLOAD_CATEGORIES];
+  list.replaceChildren(...orderedValues(shown, key, order).map(name => {
+    const group = shown.filter(i => i[key] === name);
+    return el('section', { class: 'download-group', 'aria-label': name },
+      el('h2', { class: 'download-group-title' }, name, el('span', {}, `${group.length} PDF${group.length === 1 ? '' : 's'}`)),
+      el('div', { class: 'download-list' }, group.map(card)));
+  }));
   $('#download-empty').hidden = shown.length > 0 || items.length === 0;
   $('#download-count').textContent = items.length ? `${shown.length} of ${items.length} PDF${items.length === 1 ? '' : 's'}` : '';
 }
@@ -60,17 +100,16 @@ if (!items.length) {
 } else {
   $('#stat-total').textContent = items.length;
   $('#stat-subjects').textContent = uniqueValues(items, 'subject').length;
-  fillSelect($('#filter-class'), uniqueValues(items, 'classLevel'), 'All classes');
-  fillSelect($('#filter-category'), uniqueValues(items, 'category'), 'All types');
-  chips($('#subject-chips'), uniqueValues(items, 'subject'), 'subject');
+  const classes = uniqueValues(items, 'classLevel');
+  fillSelect($('#filter-class'), classes, 'All classes');
+  $('.download-selects').hidden = classes.length < 2;
+  onTabClick($('#subject-tabs'), 'subject'); onTabClick($('#type-tabs'), 'category');
+  window.addEventListener('hashchange', () => { readHash(); renderTabs(); update(); });
   $('#download-search').addEventListener('input', e => { state.query = e.target.value; update(); });
   $('#filter-class').addEventListener('change', e => { state.classLevel = e.target.value; update(); });
-  $('#filter-category').addEventListener('change', e => { state.category = e.target.value; update(); });
-  $('#reset-filters').addEventListener('click', () => { Object.assign(state, { query: '', classLevel: 'all', subject: 'all', category: 'all' }); $('#download-search').value = ''; $('#filter-class').value = 'all'; $('#filter-category').value = 'all'; resetChips(); update(); });
-  update();
+  $('#reset-filters').addEventListener('click', () => { Object.assign(state, { query: '', classLevel: 'all', category: 'all' }); $('#download-search').value = ''; $('#filter-class').value = 'all'; pickTab('subject', 'all'); });
+  readHash(); renderTabs(); update();
 }
-
-function resetChips() { document.querySelectorAll('#subject-chips .chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.value === 'all'))); }
 
 $('#menu-button')?.addEventListener('click', () => { const open = $('#nav-links').classList.toggle('open'); $('#menu-button').setAttribute('aria-expanded', String(open)); });
 const year = $('#year'); if (year) year.textContent = new Date().getFullYear();

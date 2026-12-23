@@ -20,7 +20,6 @@
 .download-search input{flex:1;border:0;outline:0;background:none;font-size:14px;min-width:0;color:var(--ink)}
 .download-selects{display:flex;gap:10px}
 .download-selects select{font:inherit;font-size:13px;border:1px solid #c8c5dd;border-radius:10px;padding:0 12px;min-height:50px;background:#fff;color:var(--ink)}
-.subject-chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid #d2cfe8;background:#fff;color:var(--ink);border-radius:30px;padding:7px 15px;font-size:12px;font-weight:550;transition:background .15s,border-color .15s}
 .chip:hover{border-color:#6458a4}
 .chip[aria-pressed="true"]{background:#6458a4;border-color:#6458a4;color:#fff}
@@ -74,3 +73,19 @@
 .download-actions .button-outline:hover{background:#F0EEF7}
 @media(max-width:760px){.download-thumb{aspect-ratio:16/11}.download-thumb img{width:62%}.download-thumb-label{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.download-thumb img,.download-card:hover .download-thumb img{transition:none;transform:translateX(-50%)}}
+/* Subject tabs, type tabs inside a subject, and one section per group */
+.subject-tabs,.type-tabs{grid-column:1/-1;display:flex;flex-wrap:wrap}
+.subject-tabs{gap:10px}
+.type-tabs{gap:8px;padding-bottom:4px}
+.subject-tab{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 18px;border:1.5px solid #CFC9E6;border-radius:14px;background:#fff;color:var(--ink);font-family:var(--display,inherit);font-size:14px;font-weight:600;transition:background .15s,border-color .15s}
+.subject-tab:hover{border-color:#6458A4}
+.subject-tab[aria-pressed="true"]{background:#6458A4;border-color:#6458A4;color:#fff}
+.tab-count{font-size:11px;font-weight:650;min-width:22px;padding:2px 6px;border-radius:20px;text-align:center;background:#F0EEF7;color:#574C98}
+[aria-pressed="true"]>.tab-count{background:#F9C45C;color:#2D2752}
+.type-tabs .chip{display:flex;align-items:center;gap:7px;min-height:40px;font-size:13px}
+.download-selects[hidden]{display:none}
+.download-tools .download-count{grid-column:-2/-1}
+.download-groups{display:grid;gap:44px}
+.download-group-title{display:flex;align-items:baseline;gap:12px;font-size:clamp(22px,3vw,28px);margin:0 0 18px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.download-group-title span{font-family:var(--body,inherit);font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted)}
+@media(max-width:760px){.subject-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.subject-tab{padding:0 10px;font-size:13px}.download-tools .download-count{grid-column:1/-1}.download-groups{gap:34px}}

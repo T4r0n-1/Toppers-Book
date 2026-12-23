@@ -1,9 +1,10 @@
 // Owner-only admin panel. The real lock is on the server (/api/admin/*), which
 // checks the signed-in Google account against ADMIN_EMAILS; this page only shows
 // or hides the form.
-import { downloads, DOWNLOAD_CATEGORIES, uniqueValues } from './downloads-data.js';
+import { downloads, DOWNLOAD_CATEGORIES, DOWNLOAD_SUBJECTS, orderedValues, normalizeSubject } from './downloads-data.js';
 
 const $ = s => document.querySelector(s);
+const NEW_SUBJECT = '__new__';
 const MAX_BYTES = 25 * 1024 * 1024 - 1;
 let auth, sdk, user = null, picked = null;
 
@@ -29,8 +30,19 @@ function renderLiveList() {
 }
 
 function fillChoices() {
-  $('#f-category').replaceChildren(...DOWNLOAD_CATEGORIES.map(c => new Option(c, c)));
-  $('#subject-list').replaceChildren(...uniqueValues(downloads, 'subject').map(s => new Option(s)));
+  const used = orderedValues(downloads.map(d => ({ subject: normalizeSubject(d.subject) })), 'subject', DOWNLOAD_SUBJECTS);
+  const subjects = [...new Set([...DOWNLOAD_SUBJECTS, ...used])];
+  $('#f-subject').replaceChildren(new Option('Choose subject…', ''), ...subjects.map(s => new Option(s === 'General' ? 'General (all subjects)' : s, s)), new Option('+ Add a new subject', NEW_SUBJECT));
+  $('#f-category').replaceChildren(new Option('Choose type…', ''), ...DOWNLOAD_CATEGORIES.map(c => new Option(c, c)));
+}
+
+function toggleNewSubject() {
+  const on = $('#f-subject').value === NEW_SUBJECT;
+  $('#new-subject-row').hidden = !on;
+  if (!on) $('#f-new-subject').value = '';
+}
+function chosenSubject() {
+  return normalizeSubject($('#f-subject').value === NEW_SUBJECT ? $('#f-new-subject').value : $('#f-subject').value);
 }
 
 async function onSignedIn() {
@@ -110,8 +122,8 @@ async function waitUntilLive(path) {
 $('#upload-form').addEventListener('submit', async event => {
   event.preventDefault();
   if (!picked) { setStatus('Choose a PDF first.', 'error'); return; }
-  const fields = { title: $('#f-title').value.trim(), classLevel: $('#f-class').value.trim(), subject: $('#f-subject').value.trim(), category: $('#f-category').value, description: $('#f-description').value.trim() };
-  const missing = Object.entries({ Title: fields.title, Class: fields.classLevel, Subject: fields.subject, Description: fields.description }).filter(([, v]) => !v).map(([k]) => k);
+  const fields = { title: $('#f-title').value.trim(), classLevel: $('#f-class').value, subject: chosenSubject(), category: $('#f-category').value, description: $('#f-description').value.trim() };
+  const missing = Object.entries({ Title: fields.title, Class: fields.classLevel, Subject: fields.subject, Type: fields.category, Description: fields.description }).filter(([, v]) => !v).map(([k]) => k);
   if (missing.length) { setStatus('Please fill: ' + missing.join(', ') + '.', 'error'); return; }
   const form = new FormData();
   for (const [k, v] of Object.entries(fields)) form.append(k, v);
@@ -126,12 +138,13 @@ $('#upload-form').addEventListener('submit', async event => {
     setStatus(`Uploaded "${result.entry.title}". The site is updating, this takes about 1–2 minutes…`, 'ok');
     const live = await waitUntilLive(result.entry.file);
     setStatus(live ? `"${result.entry.title}" is live on the Free PDFs page.` : `"${result.entry.title}" is uploaded. If it is not on the Free PDFs page in a few minutes, check the Cloudflare Pages deployments.`, 'ok');
-    $('#upload-form').reset(); $('#f-class').value = 'Class 10'; picked = null; $('#preview-box').hidden = true;
+    $('#upload-form').reset(); toggleNewSubject(); picked = null; $('#preview-box').hidden = true;
     $('#drop-title').textContent = 'Choose a PDF or drop it here'; $('#drop-sub').textContent = 'Up to 25 MB';
   } catch (error) { setStatus(error.message, 'error'); }
   finally { $('#upload-button').disabled = false; setTimeout(() => { $('#progress').hidden = true; }, 1500); }
 });
 
+$('#f-subject').addEventListener('change', () => { toggleNewSubject(); if (!$('#new-subject-row').hidden) $('#f-new-subject').focus(); });
 $('#pdf-input').addEventListener('change', e => pickFile(e.target.files[0]));
 const zone = $('#drop-zone');
 ['dragenter', 'dragover'].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); zone.classList.add('over'); }));

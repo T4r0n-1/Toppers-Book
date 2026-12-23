@@ -5,8 +5,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#211B48"><title>Admin — Toppers Books</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/tb-icon-32.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/tb-icon-192.png?v=3"><link rel="shortcut icon" href="/favicon.ico?v=3"><link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/assets/brand/tb-apple-touch-icon.png?v=3">
-  <link rel="stylesheet" href="/assets/style.css?v=downloads-1"><link rel="stylesheet" href="/assets/brand.css?v=7"><link rel="stylesheet" href="/assets/admin.css?v=1">
-  <script type="module" src="/assets/admin.js?v=2"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=downloads-1"><link rel="stylesheet" href="/assets/brand.css?v=7"><link rel="stylesheet" href="/assets/admin.css?v=2">
+  <script type="module" src="/assets/admin.js?v=3"></script>
 </head>
 <body class="admin-body">
   <header class="site-header"><nav class="nav wrap" aria-label="Main navigation">
@@ -44,14 +44,12 @@
 
           <div class="admin-fields">
             <label>Title <input id="f-title" maxlength="120" required placeholder="e.g. Chemistry Formulas ka Code"></label>
-            <label>Class <input id="f-class" list="class-list" maxlength="40" required value="Class 10"></label>
-            <label>Subject <input id="f-subject" list="subject-list" maxlength="40" required placeholder="Maths, Science, English…"></label>
+            <label>Class <select id="f-class" required><option>Class 9</option><option selected>Class 10</option><option>Class 11</option><option>Class 12</option></select></label>
+            <label>Subject <select id="f-subject" required></select></label>
+            <label id="new-subject-row" hidden>New subject name <input id="f-new-subject" maxlength="40" placeholder="e.g. Sanskrit"></label>
             <label>Type <select id="f-category" required></select></label>
             <label class="full">Short description <textarea id="f-description" maxlength="400" rows="3" required placeholder="One or two short sentences about what is inside."></textarea></label>
           </div>
-          <datalist id="class-list"><option value="Class 9"><option value="Class 10"><option value="Class 11"><option value="Class 12"></datalist>
-          <datalist id="subject-list"></datalist>
-
           <div class="admin-progress" id="progress" hidden><div id="progress-bar"></div></div>
           <p id="form-status" class="admin-status" role="status" aria-live="polite"></p>
           <button type="submit" class="button" id="upload-button">Upload &amp; publish</button>

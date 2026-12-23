@@ -9,7 +9,7 @@
 // GITHUB_TOKEN secret (fine-grained token, this repository only, Contents: read
 // and write). Cloudflare Pages then redeploys the site by itself (about 1 minute).
 // Everything here uses free tiers only: no R2, no KV, no paid plan.
-import { DOWNLOAD_CATEGORIES, validateDownload } from '../../assets/downloads-data.js';
+import { DOWNLOAD_CATEGORIES, normalizeSubject, validateDownload } from '../../assets/downloads-data.js';
 
 export const MAX_PDF_BYTES = 25 * 1024 * 1024 - 1;   // Cloudflare Pages per-file limit
 export const MAX_PREVIEW_BYTES = 2 * 1024 * 1024;
@@ -41,7 +41,7 @@ export function buildEntry(fields, { pages, sizeBytes, previewType = null, today
   const clean = key => (typeof fields[key] === 'string' ? fields[key].replace(/\s+/g, ' ').trim() : '');
   const title = clean('title').slice(0, 120);
   const classLevel = clean('classLevel').slice(0, 40);
-  const subject = clean('subject').slice(0, 40);
+  const subject = normalizeSubject(clean('subject')).slice(0, 40);
   const description = clean('description').slice(0, 400);
   const category = clean('category');
   const classSlug = slugify(classLevel).replace(/^class-/, 'class');
