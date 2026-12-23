@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-kitne-marks-milenge',
+    title: 'Kitne Marks Milenge',
+    classLevel: 'Class 10',
+    subject: 'General',
+    category: 'Exam strategy',
+    description: '9 copies ki checking CBSE ki official marking scheme se (Science + SST): marks kahan kate aur full marks answer kya hai.',
+    file: '/downloads/toppers-code-class10-kitne-marks-milenge.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-kitne-marks-milenge.webp',
+    pages: 7,
+    sizeMB: 0.2,
+    added: '2026-12-23',
+  },
+  {
     id: 'class10-dice-probability',
     title: 'Dice Probability',
     classLevel: 'Class 10',
