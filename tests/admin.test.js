@@ -29,6 +29,7 @@ test('entry is built in the same shape as hand-written ones and passes validatio
   assert.deepEqual(validateDownload(entry), []);
   const again = buildEntry(fields, { pages: 0, sizeBytes: 1000, today: '2026-12-11', existingIds: [entry.id] }).entry;
   assert.equal(again.id, entry.id + '-2'); assert.equal(again.preview, undefined); assert.equal(again.pages, undefined); assert.equal(again.sizeMB, 0.1);
+  assert.equal(buildEntry({ ...fields, subject: 'SST' }, { sizeBytes: 1000, today: '2026-12-11' }).entry.subject, 'Social Science');
   assert.throws(() => buildEntry({ ...fields, title: '!!!' , classLevel: ''}, { sizeBytes: 1, today: '2026-12-11' }));
   assert.throws(() => buildEntry({ ...fields, category: 'Nope' }, { sizeBytes: 1, today: '2026-12-11' }));
 });

@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Download free study PDFs from Toppers Books: notes, formula sheets, PYQs, sample papers and worksheets for CBSE students.">
+  <meta name="description" content="Download free study PDFs from Toppers Books: subject-wise notes, important diagrams, important questions, case-based questions and PYQs for CBSE students.">
   <meta name="theme-color" content="#211B48"><title>Free PDF Downloads — Toppers Books</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/tb-icon-32.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/tb-icon-192.png?v=3"><link rel="shortcut icon" href="/favicon.ico?v=3"><link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/assets/brand/tb-apple-touch-icon.png?v=3"><link rel="stylesheet" href="/assets/style.css?v=downloads-1"><link rel="stylesheet" href="/assets/downloads.css?v=2">
-  <script type="module" src="/assets/downloads.js?v=3"></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/tb-icon-32.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/tb-icon-192.png?v=3"><link rel="shortcut icon" href="/favicon.ico?v=3"><link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/assets/brand/tb-apple-touch-icon.png?v=3"><link rel="stylesheet" href="/assets/style.css?v=downloads-1"><link rel="stylesheet" href="/assets/downloads.css?v=3">
+  <script type="module" src="/assets/downloads.js?v=4"></script>
   <script src="/assets/intro.js?v=4"></script><link rel="stylesheet" href="/assets/brand.css?v=7">
 </head>
 <body class="downloads-body">
@@ -22,7 +22,7 @@
       <div>
         <p class="eyebrow">FREE STUDY PDFs · NO SIGN-IN NEEDED</p>
         <h1>Download. Revise.<br><em>Repeat.</em></h1>
-        <p class="downloads-intro">Notes, formula sheets, PYQs and practice sheets made by Toppers Books. Pick what you need and download it in one tap, on your phone or computer.</p>
+        <p class="downloads-intro">Notes, important diagrams, important questions, case-based questions and PYQs made by Toppers Books. Pick your subject and download it in one tap, on your phone or computer.</p>
       </div>
       <div class="downloads-stats" aria-label="Collection summary">
         <div><strong id="stat-total">—</strong><span>Free PDFs</span></div>
@@ -33,13 +33,14 @@
 
     <section class="wrap downloads-main">
       <div id="download-tools" class="download-tools">
+        <div id="subject-tabs" class="subject-tabs" role="group" aria-label="Choose a subject"></div>
+        <div id="type-tabs" class="type-tabs" role="group" aria-label="Choose a type"></div>
         <div class="download-search"><label for="download-search" class="visually-hidden">Search PDFs</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="download-search" type="search" placeholder="Search by chapter, topic or title…" autocomplete="off"></div>
-        <div class="download-selects"><label class="visually-hidden" for="filter-class">Class</label><select id="filter-class"></select><label class="visually-hidden" for="filter-category">Type</label><select id="filter-category"></select></div>
-        <div id="subject-chips" class="subject-chips" role="group" aria-label="Filter by subject"></div>
+        <div class="download-selects"><label class="visually-hidden" for="filter-class">Class</label><select id="filter-class"></select></div>
         <p id="download-count" class="download-count" aria-live="polite"></p>
       </div>
 
-      <div id="download-list" class="download-list"></div>
+      <div id="download-list" class="download-groups"></div>
 
       <div id="download-empty" class="download-empty" hidden><h2>No PDFs match that.</h2><p>Try a different word or clear the filters.</p><button type="button" class="button button-outline" id="reset-filters">Clear filters</button></div>
 

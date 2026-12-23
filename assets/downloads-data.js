@@ -13,8 +13,8 @@
 //   id          unique, lowercase-with-dashes
 //   title       shown on the card
 //   classLevel  e.g. 'Class 10' (used by the class filter)
-//   subject     e.g. 'Maths', 'Science' (used by the subject filter)
-//   category    one of DOWNLOAD_CATEGORIES
+//   subject     one of DOWNLOAD_SUBJECTS (its tab on the page); a new subject gets its own tab
+//   category    one of DOWNLOAD_CATEGORIES (its tab inside the subject)
 //   description one or two short sentences
 //   file | url  same-site '/downloads/....pdf' path OR an https:// link
 //   pages       optional number
@@ -23,16 +23,34 @@
 //   preview     optional first-page picture, '/assets/download-previews/<name>.webp'
 //               (make it with: pdftoppm -f 1 -l 1 -scale-to-x 560 -scale-to-y -1 -png file.pdf out)
 
-export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample paper', 'Worksheet', 'Mind map', 'Exam strategy', 'Other'];
+// Subject tabs on the page and the Subject choices in the admin panel, in this order.
+// 'General' is for PDFs that help in every subject (exam plans, answer writing).
+export const DOWNLOAD_SUBJECTS = ['Maths', 'Science', 'Social Science', 'English', 'Hindi', 'General'];
+
+// Type tabs inside a subject and the Type choices in the admin panel, in this order.
+export const DOWNLOAD_CATEGORIES = ['Notes', 'Important diagrams', 'Important questions', 'Case-based questions', 'PYQs', 'Formula sheet', 'Sample paper', 'Worksheet', 'Mind map', 'Exam strategy', 'Other'];
+
+const SUBJECT_ALIASES = {
+  math: 'Maths', mathematics: 'Maths',
+  sst: 'Social Science', 'social study': 'Social Science', 'social studies': 'Social Science',
+  all: 'General', 'all subjects': 'General',
+};
+
+// 'SST', 'Sst' and 'Social Study' all become 'Social Science', so one subject never gets two tabs.
+export function normalizeSubject(value) {
+  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
+  const key = text.toLowerCase();
+  return DOWNLOAD_SUBJECTS.find(s => s.toLowerCase() === key) || (Object.hasOwn(SUBJECT_ALIASES, key) ? SUBJECT_ALIASES[key] : text);
+}
 
 export const downloads = [
   {
     id: 'class10-irrational-proofs',
-    title: 'Irrational Proofs',
+    title: 'Irrational Number Proofs (√2, √3, √5)',
     classLevel: 'Class 10',
     subject: 'Maths',
-    category: 'Notes',
-    description: '√2, √3, √5 ke poore proof aur \'given that\' wale board questions: 10 solved, exam mein likhne layak.',
+    category: 'Important questions',
+    description: 'Real Numbers: full proofs of √2, √3 and √5, plus the "given that" board questions. 10 questions solved the way you should write them in the exam.',
     file: '/downloads/toppers-code-class10-irrational-proofs.pdf',
     preview: '/assets/download-previews/toppers-code-class10-irrational-proofs.webp',
     pages: 7,
@@ -41,11 +59,11 @@ export const downloads = [
   },
   {
     id: 'class10-how-to-think-command-words',
-    title: 'How to Think Command Words',
+    title: 'Command Words: How to Write Every Answer',
     classLevel: 'Class 10',
-    subject: 'All',
+    subject: 'General',
     category: 'Exam strategy',
-    description: 'State, Explain, Why, Justify: har command word ka answer kaise likhna hai. Cheat sheet, 16 solved questions (Science + SST), time rule aur practice test.',
+    description: 'State, Explain, Why, Justify: how to answer each command word. Cheat sheet, 16 solved Science and SST questions, a time rule and a practice test.',
     file: '/downloads/toppers-code-class10-how-to-think-command-words.pdf',
     preview: '/assets/download-previews/toppers-code-class10-how-to-think-command-words.webp',
     pages: 10,
@@ -54,11 +72,11 @@ export const downloads = [
   },
   {
     id: 'class10-acid-reactions',
-    title: 'Acid Reactions',
+    title: 'Acids: 5 Important Reactions',
     classLevel: 'Class 10',
     subject: 'Science',
     category: 'Notes',
-    description: 'Acid Chapter All Important Reactions',
+    description: 'Acids, Bases and Salts: how HCl reacts with water, metals, carbonates, bases and metal oxides. Balanced equations and 13 solved questions.',
     file: '/downloads/toppers-code-class10-acid-reactions.pdf',
     preview: '/assets/download-previews/toppers-code-class10-acid-reactions.png',
     pages: 7,
@@ -67,11 +85,11 @@ export const downloads = [
   },
   {
     id: 'class10-industrial-pollution-geography',
-    title: 'Industrial Pollution Geography',
+    title: 'Industrial Pollution Important Questions',
     classLevel: 'Class 10',
-    subject: 'SST',
-    category: 'Notes',
-    description: 'Industrial Pollution Geography',
+    subject: 'Social Science',
+    category: 'Important questions',
+    description: 'Geography: the 4 types of industrial pollution and how to control them, with 7 model answers to repeated board questions (2023–2026).',
     file: '/downloads/toppers-code-class10-industrial-pollution-geography.pdf',
     preview: '/assets/download-previews/toppers-code-class10-industrial-pollution-geography.png',
     pages: 7,
@@ -80,11 +98,11 @@ export const downloads = [
   },
   {
     id: 'class10-civil-disobedience-important-questions',
-    title: 'Civil Disobedience Important Questions',
+    title: 'Civil Disobedience Movement Important Questions',
     classLevel: 'Class 10',
-    subject: 'Sst',
-    category: 'Notes',
-    description: 'Civil Disobedience Important Questions',
+    subject: 'Social Science',
+    category: 'Important questions',
+    description: 'History: the Salt March, why each group joined, the role of women and the limits of the movement. 7 model answers to repeated board questions (2023–2026).',
     file: '/downloads/toppers-code-class10-civil-disobedience-important-questions.pdf',
     preview: '/assets/download-previews/toppers-code-class10-civil-disobedience-important-questions.png',
     pages: 8,
@@ -93,11 +111,11 @@ export const downloads = [
   },
   {
     id: 'class10-money-and-credit-all-important-questions',
-    title: 'Money and Credit All Important Questions',
+    title: 'Money and Credit Important Questions',
     classLevel: 'Class 10',
-    subject: 'SST',
-    category: 'Notes',
-    description: 'Money and Credit All Important Questions',
+    subject: 'Social Science',
+    category: 'Important questions',
+    description: 'Economics: formal and informal credit, RBI, cooperatives, self-help groups and collateral, with 9 model answers to repeated board questions (2023–2026).',
     file: '/downloads/toppers-code-class10-money-and-credit-all-important-questions.pdf',
     preview: '/assets/download-previews/toppers-code-class10-money-and-credit-all-important-questions.png',
     pages: 7,
@@ -106,11 +124,11 @@ export const downloads = [
   },
   {
     id: 'class10-sports-day-flag-important-question-maths',
-    title: 'Sports Day Flag Important Question Maths',
+    title: 'Sports Day Flags Case Study',
     classLevel: 'Class 10',
     subject: 'Maths',
-    category: 'Notes',
-    description: 'Sports Day Flag Important Question Maths',
+    category: 'Case-based questions',
+    description: 'Coordinate Geometry: the section formula case study solved step by step, with a fraction-to-ratio table and 6 practice questions with answers.',
     file: '/downloads/toppers-code-class10-sports-day-flag-important-question-maths.pdf',
     preview: '/assets/download-previews/toppers-code-class10-sports-day-flag-important-question-maths.png',
     pages: 8,
@@ -119,11 +137,11 @@ export const downloads = [
   },
   {
     id: 'class10-political-parties-notes',
-    title: 'Political Parties Notes',
+    title: 'Political Parties Important Questions',
     classLevel: 'Class 10',
-    subject: 'SST',
-    category: 'Notes',
-    description: 'Political Parties Notes',
+    subject: 'Social Science',
+    category: 'Important questions',
+    description: 'Political Science: 7 functions, 4 challenges, reforms and party systems, with 9 model answers to repeated board questions (2023–2026).',
     file: '/downloads/toppers-code-class10-political-parties-notes.pdf',
     preview: '/assets/download-previews/toppers-code-class10-political-parties-notes.png',
     pages: 9,
@@ -132,11 +150,11 @@ export const downloads = [
   },
   {
     id: 'class10-mirror-sign-convection',
-    title: 'Mirror Sign Convection',
+    title: 'Mirror and Lens Sign Convention',
     classLevel: 'Class 10',
     subject: 'Science',
     category: 'Notes',
-    description: 'Mirror Sign Convection',
+    description: 'Light: understand + and − signs from one graph chart for mirrors and lenses, then practise with 12 solved board numericals and case studies.',
     file: '/downloads/toppers-code-class10-mirror-sign-convection.pdf',
     preview: '/assets/download-previews/toppers-code-class10-mirror-sign-convection.png',
     pages: 12,
@@ -145,11 +163,11 @@ export const downloads = [
   },
   {
     id: 'class10-sample-paper-plan',
-    title: 'Sample Paper Plan',
+    title: 'How to Use Sample Papers',
     classLevel: 'Class 10',
-    subject: 'All',
-    category: 'Notes',
-    description: 'Sample Paper Plan',
+    subject: 'General',
+    category: 'Exam strategy',
+    description: 'A 3-phase plan for sample papers: rules for solving, self-checking with the marking scheme, mistake notebook, week-wise timetable and score tracker.',
     file: '/downloads/toppers-code-class10-sample-paper-plan.pdf',
     preview: '/assets/download-previews/toppers-code-class10-sample-paper-plan.png',
     pages: 10,
@@ -158,11 +176,11 @@ export const downloads = [
   },
   {
     id: 'class10-uv-table-lens-mirror',
-    title: 'UV Table Lens Mirror',
+    title: 'u-v Table Case Study: Lens and Mirror',
     classLevel: 'Class 10',
     subject: 'Science',
-    category: 'Notes',
-    description: 'CBQ UV Table Lens Mirror',
+    category: 'Case-based questions',
+    description: 'Light: solve any u-v table case study in 3 steps. A table of all 6 cases and 10 real board questions solved step by step.',
     file: '/downloads/toppers-code-class10-uv-table-lens-mirror.pdf',
     preview: '/assets/download-previews/toppers-code-class10-uv-table-lens-mirror.png',
     pages: 11,
@@ -171,11 +189,11 @@ export const downloads = [
   },
   {
     id: 'class10-leafy-ball-fountain-full-solution',
-    title: 'Leafy Ball Fountain Full Solution',
+    title: 'Leafy Ball Fountain Case Study',
     classLevel: 'Class 10',
     subject: 'Maths',
-    category: 'Notes',
-    description: 'Leafy Ball Fountain Full Solution',
+    category: 'Case-based questions',
+    description: 'Surface Areas and Volumes: the CBSE 2026 case study with every part solved (OR part too), 4 common mistakes and 6 practice questions with answers.',
     file: '/downloads/toppers-code-class10-leafy-ball-fountain-full-solution.pdf',
     preview: '/assets/download-previews/toppers-code-class10-leafy-ball-fountain-full-solution.png',
     pages: 8,
@@ -184,11 +202,11 @@ export const downloads = [
   },
   {
     id: 'class10-circle-full-chapter',
-    title: 'Circle Full Chapter',
+    title: 'Circles Full Chapter Notes',
     classLevel: 'Class 10',
     subject: 'Maths',
     category: 'Notes',
-    description: 'Circle Full Chapter',
+    description: 'Proofs of both theorems, the 3 board question patterns and 13 real board questions solved step by step.',
     file: '/downloads/toppers-code-class10-circle-full-chapter.pdf',
     preview: '/assets/download-previews/toppers-code-class10-circle-full-chapter.png',
     pages: 14,
@@ -201,7 +219,7 @@ export const downloads = [
     classLevel: 'Class 10',
     subject: 'Maths',
     category: 'Notes',
-    description: 'Trigonometry Notes for Class 10',
+    description: 'Angles, ratios and identities on easy cheat sheets, with solved board questions (34 PYQs).',
     file: '/downloads/toppers-code-class10-trigonometry-notes.pdf',
     preview: '/assets/download-previews/toppers-code-class10-trigonometry-notes.png',
     pages: 21,
@@ -210,11 +228,11 @@ export const downloads = [
   },
   {
     id: 'class10-science-revision-notes',
-    title: 'Science Revision Notes',
+    title: 'Science Full Revision Notes',
     classLevel: 'Class 10',
     subject: 'Science',
     category: 'Notes',
-    description: 'Revision Notes of Science All Chapters',
+    description: 'All 13 chapters in one notebook: key ideas, important questions with full solutions and labelled diagrams.',
     file: '/downloads/toppers-code-class10-science-revision-notes.pdf',
     preview: '/assets/download-previews/toppers-code-class10-science-revision-notes.png',
     pages: 69,
@@ -223,11 +241,11 @@ export const downloads = [
   },
   {
     id: 'class10-human-eye-colourful-world',
-    title: 'Human Eye & Colourful World',
+    title: 'Human Eye and Colourful World Important Questions',
     classLevel: 'Class 10',
     subject: 'Science',
-    category: 'Notes',
-    description: 'All important Question of CH - Human Eye & Colourful World',
+    category: 'Important questions',
+    description: 'The full chapter with 31 solved board questions: parts of the eye, 3 defects, prism, rainbow and colour of the sky. 15 diagrams.',
     file: '/downloads/toppers-code-class10-human-eye-colourful-world.pdf',
     preview: '/assets/download-previews/toppers-code-class10-human-eye-colourful-world.png',
     pages: 28,
@@ -236,11 +254,11 @@ export const downloads = [
   },
   {
     id: 'class10-potato-race-full-solution',
-    title: 'Potato Race Full Solution',
+    title: 'Potato Race Case Study',
     classLevel: 'Class 10',
     subject: 'Maths',
-    category: 'Notes',
-    description: 'Ex - Potato Race Full Solution',
+    category: 'Case-based questions',
+    description: 'Arithmetic Progressions: the CBSE 2026 case study with every part solved, a trip-by-trip table, a shortcut check and 6 practice questions with answers.',
     file: '/downloads/toppers-code-class10-potato-race-full-solution.pdf',
     preview: '/assets/download-previews/toppers-code-class10-potato-race-full-solution.png',
     pages: 9,
@@ -249,11 +267,11 @@ export const downloads = [
   },
   {
     id: 'class10-chemistry-all-important-diagrams',
-    title: 'Chemistry All Important Diagrams',
+    title: 'Chemistry Important Diagrams',
     classLevel: 'Class 10',
     subject: 'Science',
-    category: 'Notes',
-    description: 'Chemistry All Important Diagrams',
+    category: 'Important diagrams',
+    description: '12 important diagrams and structures with steps to draw them, plus 21 solved board questions.',
     file: '/downloads/toppers-code-class10-chemistry-all-important-diagrams.pdf',
     preview: '/assets/download-previews/toppers-code-class10-chemistry-all-important-diagrams.png',
     pages: 19,
@@ -262,11 +280,11 @@ export const downloads = [
   },
   {
     id: 'class10-biology-all-important-diagrams',
-    title: 'Biology All Important Diagrams',
+    title: 'Biology Important Diagrams',
     classLevel: 'Class 10',
     subject: 'Science',
-    category: 'Notes',
-    description: 'Biology All Important Diagrams',
+    category: 'Important diagrams',
+    description: '10 important diagrams with steps to draw and label them, plus 20 solved board questions.',
     file: '/downloads/toppers-code-class10-biology-all-important-diagrams.pdf',
     preview: '/assets/download-previews/toppers-code-class10-biology-all-important-diagrams.png',
     pages: 21,
@@ -275,11 +293,11 @@ export const downloads = [
   },
   {
     id: 'class10-physics-all-important-diagrams',
-    title: 'Physics All Important Diagrams',
+    title: 'Physics Important Diagrams',
     classLevel: 'Class 10',
     subject: 'Science',
-    category: 'Notes',
-    description: 'Physics All Important Diagrams',
+    category: 'Important diagrams',
+    description: '7 important diagrams, each shown the right way and the wrong way, plus 23 solved questions.',
     file: '/downloads/toppers-code-class10-physics-all-important-diagrams.pdf',
     preview: '/assets/download-previews/toppers-code-class10-physics-all-important-diagrams.png',
     pages: 23,
@@ -288,11 +306,11 @@ export const downloads = [
   },
   {
     id: 'class10-cbq-ch-1-chemistry',
-    title: 'CBQ Ch -1 Chemistry',
+    title: 'Chemical Reactions and Equations Case-Based Questions',
     classLevel: 'Class 10',
     subject: 'Science',
-    category: 'Other',
-    description: 'All PYQ CBQ Questions of Ch -1 (Chemistry)',
+    category: 'Case-based questions',
+    description: 'Chemistry Chapter 1: 29 solved questions, 10 experiment diagrams and a clue-word table to spot the reaction.',
     file: '/downloads/toppers-code-class10-cbq-ch-1-chemistry.pdf',
     preview: '/assets/download-previews/toppers-code-class10-cbq-ch-1-chemistry.png',
     pages: 18,
@@ -301,11 +319,11 @@ export const downloads = [
   },
   {
     id: 'class10-cheat-sheet-of-lens-ray-diagrams',
-    title: 'Cheat Sheet of Lens Ray Diagrams',
+    title: 'Lens Ray Diagrams Cheat Sheet',
     classLevel: 'Class 10',
     subject: 'Science',
-    category: 'Notes',
-    description: 'Cheat Sheet of Lens Ray Diagrams',
+    category: 'Important diagrams',
+    description: 'Light: all 6 convex lens cases and the concave lens with ray diagrams, real-life uses and 9 solved board questions.',
     file: '/downloads/toppers-code-class10-cheat-sheet-of-lens-ray-diagrams.pdf',
     preview: '/assets/download-previews/toppers-code-class10-cheat-sheet-of-lens-ray-diagrams.png',
     pages: 13,
@@ -314,11 +332,11 @@ export const downloads = [
   },
   {
     id: 'class10-mirror-notes',
-    title: 'Mirror Notes',
+    title: 'Concave and Convex Mirror Notes',
     classLevel: 'Class 10',
     subject: 'Science',
     category: 'Notes',
-    description: 'This pdf will clear all your concept and doubts for Concave & Convex Mirror.',
+    description: 'Light: all 6 concave mirror cases and the convex mirror with ray diagrams, real-life uses and 8 solved board questions.',
     file: '/downloads/toppers-code-class10-mirror-notes.pdf',
     preview: '/assets/download-previews/toppers-code-class10-mirror-notes.png',
     pages: 12,
@@ -327,11 +345,11 @@ export const downloads = [
   },
   {
     id: 'class10-all-four-salts-case-based-questions',
-    title: 'All four Salts Case Based Questions',
+    title: 'Salts Case-Based Questions',
     classLevel: 'Class 10',
     subject: 'Science',
-    category: 'Other',
-    description: 'Case Based Questions',
+    category: 'Case-based questions',
+    description: 'Acids, Bases and Salts: the 4 chemicals made from common salt, how to attempt a case study, and 13 board-type questions solved step by step.',
     file: '/downloads/toppers-code-class10-all-four-salts-case-based-questions.pdf',
     preview: '/assets/download-previews/toppers-code-class10-all-four-salts-case-based-questions.png',
     pages: 9,
@@ -340,11 +358,11 @@ export const downloads = [
   },
   {
     id: 'class10-all-triangles-theorems',
-    title: 'All Triangles Theorems',
+    title: 'Triangles Theorem Notes',
     classLevel: 'Class 10',
     subject: 'Maths',
     category: 'Notes',
-    description: 'All Triangles Theorems',
+    description: 'Full proof of the Basic Proportionality Theorem (BPT), the 4 board question patterns and 10 real board questions solved.',
     file: '/downloads/toppers-code-class10-all-triangles-theorems.pdf',
     preview: '/assets/download-previews/toppers-code-class10-all-triangles-theorems.png',
     pages: 11,
@@ -353,11 +371,11 @@ export const downloads = [
   },
   {
     id: 'class10-sst-repeated-questions',
-    title: 'SST Repeated Questions',
+    title: 'SST Repeat Questions ka Code',
     classLevel: 'Class 10',
-    subject: 'Social Study',
-    category: 'Notes',
-    description: 'SST Repeated Questions',
+    subject: 'Social Science',
+    category: 'PYQs',
+    description: 'From 36 CBSE board papers (2023–2026): a repeat meter for all 17 chapters, plus real board questions with answers.',
     file: '/downloads/toppers-code-class10-sst-repeated-questions.pdf',
     preview: '/assets/download-previews/toppers-code-class10-sst-repeated-questions.png',
     pages: 24,
@@ -366,11 +384,11 @@ export const downloads = [
   },
   {
     id: 'class10-boat-stream-question-notes',
-    title: 'Boat & Stream Question Notes',
+    title: 'Boat and Stream Notes',
     classLevel: 'Class 10',
     subject: 'Maths',
     category: 'Notes',
-    description: 'Boat & Stream Question Notes',
+    description: 'Upstream and downstream with one simple rule, a question solved step by step, and practice with answers.',
     file: '/downloads/toppers-code-class10-boat-stream-question-notes.pdf',
     preview: '/assets/download-previews/toppers-code-class10-boat-stream-question-notes.png',
     pages: 6,
@@ -521,6 +539,12 @@ export function filterDownloads(items, { query = '', classLevel = 'all', subject
     const haystack = [item.title, item.description, item.subject, item.classLevel, item.category].join(' ').toLowerCase();
     return words.every(w => haystack.includes(w));
   });
+}
+
+// Values that are really used, in the fixed tab order; unknown ones go at the end.
+export function orderedValues(items, key, order) {
+  const rank = v => { const i = order.indexOf(v); return i < 0 ? order.length : i; };
+  return uniqueValues(items, key).sort((a, b) => rank(a) - rank(b));
 }
 
 export function uniqueValues(items, key) {

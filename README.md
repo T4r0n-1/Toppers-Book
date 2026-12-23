@@ -250,8 +250,10 @@ To publish a new paper alert, add its stable id, title, same-site `/practice...`
 
 ## Free PDF downloads
 
-`/downloads.html` lists free study PDFs from `assets/downloads-data.js` (search,
-class/type filters, subject chips, NEW badge for 30 days). With an empty list it
+`/downloads.html` lists free study PDFs from `assets/downloads-data.js` (subject
+tabs, type tabs inside each subject, search, NEW badge for 30 days). Tabs and the admin
+panel choices come from `DOWNLOAD_SUBJECTS` and `DOWNLOAD_CATEGORIES` in that file; a tab
+shows only when it has a PDF. Shareable links: `/downloads.html#science/important-diagrams`. With an empty list it
 shows a "coming soon" state. To add a PDF:
 
 1. Small file (under ~20 MB): put it in `downloads/` with a lowercase-dashed name and set

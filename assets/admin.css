@@ -34,3 +34,6 @@
 .admin-card h2{font-size:1.25rem}
 .admin-fields label{margin:0}
 @media(max-width:600px){.admin-who{display:none}}
+.admin-fields label[hidden]{display:none}
+.admin-fields{align-items:start}
+.admin-fields input,.admin-fields select,.admin-fields textarea{margin:0;min-height:44px}
