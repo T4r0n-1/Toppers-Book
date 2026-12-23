@@ -27,6 +27,19 @@ export const DOWNLOAD_CATEGORIES = ['Notes', 'Formula sheet', 'PYQs', 'Sample pa
 
 export const downloads = [
   {
+    id: 'class10-irrational-proofs',
+    title: 'Irrational Proofs',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Notes',
+    description: '√2, √3, √5 ke poore proof aur \'given that\' wale board questions: 10 solved, exam mein likhne layak.',
+    file: '/downloads/toppers-code-class10-irrational-proofs.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-irrational-proofs.webp',
+    pages: 7,
+    sizeMB: 0.2,
+    added: '2026-12-23',
+  },
+  {
     id: 'class10-how-to-think-command-words',
     title: 'How to Think Command Words',
     classLevel: 'Class 10',
