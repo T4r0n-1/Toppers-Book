@@ -23,7 +23,7 @@
   $('one').href = chat('Namaste, I want to know about one-to-one online classes for Class 10.');
   $('demo-form').onsubmit = e => {
     e.preventDefault(); const f = new FormData(e.target);
-    const url = chat(`Namaste, I want to book a demo class for the 50-day revision batch.\nName: ${f.get('name').trim()}\nClass: 10 (CBSE)\nSubjects: ${f.get('subject')}\nI am the: ${f.get('who')}`);
+    const url = chat(`Namaste, I want to book the ₹99 demo class for the 50-day revision batch.\nName: ${f.get('name').trim()}\nClass: 10 (CBSE)\nSubjects: ${f.get('subject')}\nI am the: ${f.get('who')}`);
     window.open(url, '_blank', 'noopener');
     $('again').href = url; $('sent').hidden = false;
   };
