@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-electricity-bulb-dim',
+    title: 'Electricity: Bulb Dim',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Important questions',
+    description: 'Class 10 Science Chapter 11: all formulas and 13 solved questions on resistance, series-parallel, power, heating and fuse.',
+    file: '/downloads/toppers-code-class10-electricity-bulb-dim.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-electricity-bulb-dim.webp',
+    pages: 8,
+    sizeMB: 0.2,
+    added: '2026-12-24',
+  },
+  {
     id: 'class10-50-day-revision-plan',
     title: '50 Day Revision Plan: Maths and Science',
     classLevel: 'Class 10',
