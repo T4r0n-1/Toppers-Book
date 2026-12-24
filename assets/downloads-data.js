@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-50-day-revision-plan',
+    title: '50 Day Revision Plan: Maths and Science',
+    classLevel: 'Class 10',
+    subject: 'General',
+    category: 'Exam strategy',
+    description: 'All 27 Maths and Science chapters planned week by week from 28 December to 15 February, with board questions, tick boxes and sample paper days.',
+    file: '/downloads/toppers-code-class10-50-day-revision-plan.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-50-day-revision-plan.png',
+    pages: 11,
+    sizeMB: 0.2,
+    added: '2026-12-24',
+  },
+  {
     id: 'class10-kitne-marks-milenge',
     title: 'Kitne Marks Milenge',
     classLevel: 'Class 10',
