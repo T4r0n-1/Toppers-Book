@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-heredity-white-flower',
+    title: 'Heredity: White Flower',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Important questions',
+    description: 'Class 10 Science Chapter 8: all Mendel crosses, the 16-box table, sex determination and 16 solved questions.',
+    file: '/downloads/toppers-code-class10-heredity-white-flower.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-heredity-white-flower.webp',
+    pages: 9,
+    sizeMB: 0.2,
+    added: '2026-12-25',
+  },
+  {
     id: 'class10-electricity-bulb-dim',
     title: 'Electricity: Bulb Dim',
     classLevel: 'Class 10',
