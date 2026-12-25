@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-physics-7-formulas',
+    title: 'Physics 7 Formulas',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Formula sheet',
+    description: 'Class 10 Physics one page formula sheet, sign and unit rules, and 18 solved numericals: lens, mirror, power, circuits.',
+    file: '/downloads/toppers-code-class10-physics-7-formulas.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-physics-7-formulas.webp',
+    pages: 9,
+    sizeMB: 0.2,
+    added: '2026-12-25',
+  },
+  {
     id: 'class10-heredity-white-flower',
     title: 'Heredity: White Flower',
     classLevel: 'Class 10',
