@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-order-letter',
+    title: 'Order Letter',
+    classLevel: 'Class 10',
+    subject: 'English',
+    category: 'Important questions',
+    description: 'Class 10 English placing an order letter: one letter to learn and 5 full letters on real board questions.',
+    file: '/downloads/toppers-code-class10-order-letter.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-order-letter.webp',
+    pages: 10,
+    sizeMB: 0.2,
+    added: '2026-12-26',
+  },
+  {
     id: 'class10-letter-to-editor',
     title: 'Letter to Editor',
     classLevel: 'Class 10',
