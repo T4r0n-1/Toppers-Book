@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-letter-to-editor',
+    title: 'Letter to Editor',
+    classLevel: 'Class 10',
+    subject: 'English',
+    category: 'Important questions',
+    description: 'Class 10 English letter to the editor: one letter to learn, 4 full letters and ready blanks for 12 more board topics.',
+    file: '/downloads/toppers-code-class10-letter-to-editor.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-letter-to-editor.webp',
+    pages: 11,
+    sizeMB: 0.2,
+    added: '2026-12-26',
+  },
+  {
     id: 'class10-physics-7-formulas',
     title: 'Physics 7 Formulas',
     classLevel: 'Class 10',
