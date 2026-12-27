@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-trigonometry-9-formule',
+    title: 'Trigonometry 9 Formule',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Formula sheet',
+    description: '9 trigonometry identity formule sirf 1 se, value table, prove karne ke 5 rule aur 12 asli CBSE board questions (2025, 2026) poore solution ke saath.',
+    file: '/downloads/toppers-code-class10-trigonometry-9-formule.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-trigonometry-9-formule.webp',
+    pages: 7,
+    sizeMB: 0.2,
+    added: '2026-12-27',
+  },
+  {
     id: 'class10-analytical-paragraph',
     title: 'Analytical Paragraph',
     classLevel: 'Class 10',
