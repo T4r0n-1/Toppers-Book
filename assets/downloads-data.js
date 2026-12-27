@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-analytical-paragraph',
+    title: 'Analytical Paragraph',
+    classLevel: 'Class 10',
+    subject: 'English',
+    category: 'Important questions',
+    description: 'Ek format, sirf 5 blanks badlo. 7 full answers: table, pie chart aur bina graph wale questions, asli CBSE questions ke saath.',
+    file: '/downloads/toppers-code-class10-analytical-paragraph.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-analytical-paragraph.webp',
+    pages: 7,
+    sizeMB: 0.2,
+    added: '2026-12-27',
+  },
+  {
     id: 'class10-order-letter',
     title: 'Order Letter',
     classLevel: 'Class 10',
