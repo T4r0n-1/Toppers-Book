@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-brain-aur-body',
+    title: 'Brain aur Body',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Important questions',
+    description: 'Control and Coordination: brain ka map, hormones table aur 11 solved CBSE board questions.',
+    file: '/downloads/toppers-code-class10-brain-aur-body.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-brain-aur-body.webp',
+    pages: 7,
+    sizeMB: 0.4,
+    added: '2026-12-27',
+  },
+  {
     id: 'class10-trigonometry-9-formule',
     title: 'Trigonometry 9 Formule',
     classLevel: 'Class 10',
