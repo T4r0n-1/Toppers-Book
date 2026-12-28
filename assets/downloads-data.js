@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-roz-ki-life-ki-science',
+    title: 'Roz ki Life ki Science',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Important questions',
+    description: 'Chips, cake, tooth decay, honey-bee, achaar: 11 solved CBSE board questions, reason ke saath.',
+    file: '/downloads/toppers-code-class10-roz-ki-life-ki-science.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-roz-ki-life-ki-science.webp',
+    pages: 7,
+    sizeMB: 0.2,
+    added: '2026-12-28',
+  },
+  {
     id: 'class10-brain-aur-body',
     title: 'Brain aur Body',
     classLevel: 'Class 10',
