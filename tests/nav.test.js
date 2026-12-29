@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = p => readFile(new URL('../' + p, import.meta.url), 'utf8');
 const pages = ['index', 'batch', 'downloads', 'tests', 'practice', 'pack', 'corrections', 'terms', 'privacy', 'refunds', 'digital-access', 'view'];
-const links = ['/#collection', '/pack.html', '/downloads.html', '/tests.html', '/batch.html'];
+const links = ['/tests.html', '/pack.html', '/downloads.html', '/#collection', '/batch.html'];
 
 test('every public page has the same tabs, and marks its own', async () => {
   for (const page of pages) {
