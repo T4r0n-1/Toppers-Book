@@ -99,11 +99,17 @@ h1 em,h2 em,.downloads-hero h1 em,.practice-wrap h1 em{font-style:normal;font-we
 .footer{background:var(--tb-purple-deep);color:#F3F1FB;border-top:4px solid var(--tb-yellow)}
 .footer-brand{display:inline-flex;align-items:center;gap:12px;line-height:1}
 .footer-brand img{width:52px;height:52px;border-radius:50%}
-.footer .brand-name{color:#fff}.footer .brand-name b{color:var(--tb-yellow)}
+.footer .brand-name{color:#fff;margin-left:0}.footer .brand-name b{color:var(--tb-yellow)}
 .site-header .footer-brand img{width:48px;height:48px}
 .footer-top p,.footer-top small,.footer-nav button{color:#DCD8F0}
 .footer-nav a,.footer-nav button{color:#E7E3FA}
 .footer-bottom{border-top-color:#FFFFFF2A;color:#D0CBEA}
+/* Tarun Sir stands on the line under the footer links (home page) */
+.footer-top>div:first-child{position:relative}
+.footer-sir{position:absolute;right:24px;bottom:-40px;height:250px;width:auto;max-width:none}
+@media(max-width:940px){.footer-sir{right:-22px}}
+@media(max-width:760px){.footer-top>div:first-child{min-height:168px}.footer-sir{right:18px;bottom:0;height:168px}}
+@media(max-width:350px){.footer-sir{right:0}}
 
 /* Dialogs / misc accents */
 .login-mark{color:var(--tb-orange)}
