@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#211B48"><title>Admin — Toppers Books</title>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/tb-icon-32.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/tb-icon-192.png?v=3"><link rel="shortcut icon" href="/favicon.ico?v=3"><link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/assets/brand/tb-apple-touch-icon.png?v=3">
   <link rel="stylesheet" href="/assets/style.css?v=downloads-1"><link rel="stylesheet" href="/assets/brand.css?v=7"><link rel="stylesheet" href="/assets/admin.css?v=2">
-  <script type="module" src="/assets/admin.js?v=pack-1"></script>
+  <script type="module" src="/assets/admin.js?v=pack-2"></script>
 </head>
 <body class="admin-body">
   <header class="site-header"><nav class="nav wrap" aria-label="Main navigation">
@@ -57,11 +57,12 @@
       </div>
 
       <div class="admin-card">
-        <h2>₹99 pack PDF (paid)</h2>
-        <p class="admin-hint">This file stays private. Only students who paid can open it on the <a class="text-link" href="/pack.html" target="_blank" rel="noopener">pack page</a>. The ₹99 pop-up starts by itself after you upload it.</p>
+        <h2>₹99 pack PDFs (paid)</h2>
+        <p class="admin-hint">These files stay private. Only students who paid can open them on the <a class="text-link" href="/pack.html" target="_blank" rel="noopener">pack page</a>. The ₹99 pop-up starts by itself after both PDFs are uploaded.</p>
         <p id="pack-state" class="admin-status" role="status"></p>
         <form id="pack-form" class="admin-form">
-          <label>Full pack PDF, up to 50 MB <input type="file" id="pack-input" accept="application/pdf,.pdf" required></label>
+          <label>Subject <select id="pack-subject"><option value="maths">Maths</option><option value="science">Science</option></select></label>
+          <label>PDF for this subject, up to 50 MB <input type="file" id="pack-input" accept="application/pdf,.pdf" required></label>
           <button type="submit" class="button" id="pack-button">Upload paid PDF</button>
         </form>
       </div>
