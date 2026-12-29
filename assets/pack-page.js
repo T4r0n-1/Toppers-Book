@@ -1,5 +1,5 @@
 // /pack.html: the sale page for new visitors; downloads and chapters for buyers.
-import { api, buy, fileUrl, forgetPass, passFromHash, passLink, priceBox, savePass, savedPass, unpaidOrder, waitUntilPaid } from './pack.js?v=9';
+import { api, buy, fileUrl, forgetPass, passFromHash, passLink, priceBox, savePass, savedPass, unpaidOrder, waitUntilPaid } from './pack.js?v=10';
 import { setNow, showPrice } from './pack-offer.js';
 import { chapters } from './pack-chapters.js?v=2';
 import { start } from './viewer.js?v=3';
@@ -12,7 +12,7 @@ const show = id => { for (const x of ['sale', 'paid', 'reader']) $('#' + x).hidd
 function showBuy(message = '') {
   show('sale'); $('#pack-note').textContent = message;
   if (location.hash === '#restore') { $('#restore').open = true; $('#restore').scrollIntoView(); }
-  const draw = () => { $('#price-box').replaceChildren(priceBox()); showPrice(); }; draw();
+  const draw = () => { for (const id of ['#price-box', '#price-end']) $(id).replaceChildren(priceBox()); showPrice(); }; draw();
   api('config').then(c => { setNow(c.now); draw(); if (!c.open) { lock(true); $('#pack-note').textContent = 'The pack is coming soon. Please check again later.'; } }).catch(() => {});
 }
 function showPaid(pass, paymentId) {

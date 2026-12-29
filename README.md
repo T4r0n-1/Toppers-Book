@@ -268,6 +268,7 @@ public: never put the paid book, its pages or other private files there.
 ## Maths + Science Revision Pack (₹99, paid PDF)
 
 `/pack.html` and the pop-up on the home and Free PDFs pages sell two PDFs together without sign-in.
+The small moving card is on every student page (`assets/nav.js` adds it) and opens `/pack.html`; it hides while a test runs.
 An open free PDF (`view.html`) shows a side banner for the pack instead of the Revision Batch one.
 The pop-up button opens `/pack.html`; Razorpay opens only from the buy buttons on that page.
 Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `assets/pack-page.js`.
