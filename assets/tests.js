@@ -1,5 +1,6 @@
 import { tests, LETTERS, isNew, filterTests, uniqueSubjects, scoreTest, resultMessage } from './tests-data.js';
 import { askReview } from './review.js?v=1';
+import { showAccount, signedIn } from './test-login.js?v=1';
 
 const $ = s => document.querySelector(s);
 const KEY = 'toppers-mcq-tests-v1';
@@ -195,8 +196,10 @@ function route() {
 }
 
 $('#subject-chips').addEventListener('click', e => { const b = e.target.closest('button[data-value]'); if (!b) return; state.subject = b.dataset.value; renderChips(); renderList(); });
-$('#start-test').addEventListener('click', begin);
-$('#resume-test').addEventListener('click', resume);
+// A test starts only after sign-in. The student may have opened another test while the window was up.
+const gated = go => async event => { const chosen = test; if (await signedIn(event.currentTarget) && test === chosen && test) go(); };
+$('#start-test').addEventListener('click', gated(begin));
+$('#resume-test').addEventListener('click', gated(resume));
 $('#last-result').addEventListener('click', resume);
 $('#question-form').addEventListener('submit', e => e.preventDefault());
 $('#question-prev').addEventListener('click', () => { position--; showQuestion(true); });
@@ -206,7 +209,7 @@ $('#submit-test').addEventListener('click', askSubmit);
 $('#leave-test').addEventListener('click', () => { save(); showStart(); });
 $('#keep-going').addEventListener('click', () => $('#submit-dialog').close());
 $('#confirm-submit').addEventListener('click', () => finish());
-$('#retake-test').addEventListener('click', begin);
+$('#retake-test').addEventListener('click', gated(begin));
 $('#review-filter').addEventListener('change', renderReview);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 window.addEventListener('hashchange', route);
@@ -215,3 +218,4 @@ const year = $('#year'); if (year) year.textContent = new Date().getFullYear();
 $('#stat-tests').textContent = tests.length;
 $('#stat-questions').textContent = tests.reduce((n, t) => n + t.questions.length, 0);
 route();
+showAccount($('#account-line'));
