@@ -28,6 +28,13 @@ async function table(env) {
   return env.DB;
 }
 const find = async (env, id) => (await table(env)).prepare('SELECT * FROM pack_orders WHERE id = ?').bind(id).first();
+// Buy inside Instagram hands over to the phone's browser before an order exists, so both sides share a key made
+// in the page. Whichever side orders first uses it, and the other side finds that same order: nobody pays twice.
+async function findByKey(env, key) {
+  const store = await table(env);
+  await store.prepare('CREATE INDEX IF NOT EXISTS pack_orders_key ON pack_orders (access_key)').run();
+  return store.prepare("SELECT * FROM pack_orders WHERE access_key = ? ORDER BY status = 'paid' DESC, created_at LIMIT 1").bind(key).first();
+}
 const randomKey = () => [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
 // On sale only when both PDFs are uploaded.
 const ready = async env => (await Promise.all(Object.values(PACK.files).map(f => env.BOOKS.head(f.object)))).every(Boolean);
@@ -67,8 +74,10 @@ async function createOrder(env, body, tools) {
   if (!packConfigured(env)) tools.fail(503, 'Payment is not open yet. Please try again soon.');
   if (!await ready(env)) tools.fail(503, 'The pack is not ready yet. Please try again soon.');
   // Pressing Buy again reuses the unpaid order, and never charges someone who already paid.
-  if (ORDER.test(body.orderId || '') && KEY.test(body.key || '')) {
-    const old = await find(env, body.orderId);
+  let key = '';
+  if (KEY.test(body.key || '')) {
+    const old = body.orderId ? ORDER.test(body.orderId) && await find(env, body.orderId) : await findByKey(env, body.key);
+    if (!old && !body.orderId) key = body.key;
     if (old && old.pack_id === PACK.id && old.access_key === body.key && old.status !== 'refunded') {
       const now = await refresh(env, old, tools);
       if (now.status === 'paid') return tools.json({ paid: true, orderId: old.id, key: old.access_key });
@@ -79,7 +88,7 @@ async function createOrder(env, body, tools) {
   const store = await table(env);
   const order = await tools.gateway(env, 'orders', { method: 'POST', body: JSON.stringify({ amount, currency: 'INR', receipt: 'pk_' + crypto.randomUUID().replace(/-/g, ''), notes: { pack_id: PACK.id } }) });
   if (!ORDER.test(order.id || '') || order.amount !== amount || order.currency !== 'INR') tools.fail(502, 'The payment could not be started. Please try again.');
-  const key = randomKey();
+  key ||= randomKey();
   await store.prepare("INSERT INTO pack_orders (id, pack_id, amount, access_key, status, created_at) VALUES (?, ?, ?, ?, 'created', ?)").bind(order.id, PACK.id, amount, key, Math.floor(Date.now() / 1000)).run();
   return tools.json({ orderId: order.id, key, keyId: env.RAZORPAY_KEY_ID, amount });
 }
@@ -138,6 +147,10 @@ export async function packApi(request, env, path, tools) {
   const body = await tools.bodyJson(request);
   if (action === 'order') return createOrder(env, body, tools);
   if (action === 'restore') return restore(env, body, tools);
+  if (!body.orderId && KEY.test(body.key || '')) {
+    const order = await findByKey(env, body.key);
+    return tools.json(order && order.pack_id === PACK.id ? { orderId: order.id, ...await refresh(env, order, tools) } : { status: 'none' });
+  }
   return tools.json(await refresh(env, await ownOrder(env, body.orderId, body.key, tools), tools));
 }
 

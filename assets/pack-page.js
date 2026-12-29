@@ -1,5 +1,5 @@
 // /pack.html: the sale page for new visitors; downloads and chapters for buyers.
-import { UNSURE, api, buy, fileUrl, forgetPass, inApp, passFromHash, passLink, priceBox, savePass, savedPass, unpaidOrder, waitUntilPaid } from './pack.js?v=12';
+import { UNSURE, api, buy, continueOrder, fileUrl, forgetPass, inApp, passFromHash, passLink, priceBox, savePass, savedPass, startedHere, waitUntilPaid } from './pack.js?v=13';
 import { setNow, showPrice } from './pack-offer.js';
 import { chapters } from './pack-chapters.js?v=2';
 import { start } from './viewer.js?v=3';
@@ -47,7 +47,7 @@ $('#reader-back').onclick = () => { turn += 1; show('paid'); window.scrollTo({ t
 
 const pay = () => buy({ say: t => { $('#pack-note').textContent = t; if (t) $('#pack-note').scrollIntoView({ block: 'center' }); }, busy: lock });
 payButtons.forEach(b => { b.onclick = pay; });
-$('#inapp-tip').hidden = !inApp();
+document.querySelectorAll('.inapp-tip').forEach(t => { t.hidden = !inApp(); });
 document.querySelectorAll('a[href="#restore"]').forEach(a => a.addEventListener('click', () => { $('#restore').open = true; }));
 const zoom = $('#ps-zoom');
 document.querySelectorAll('.ps-shot').forEach(b => { b.onclick = () => { zoom.querySelector('img').src = b.dataset.full; zoom.showModal(); zoom.scrollTop = 0; }; });
@@ -66,10 +66,12 @@ $('#restore-form').onsubmit = async event => {
 
 // The pass can come from the link (just paid), this browser, or an order paid while the page was closed.
 const linked = passFromHash(location.hash), query = new URLSearchParams(location.search), back = query.get('pay'), fromApp = query.has('buy') && !inApp();
-const pass = linked || savedPass() || unpaidOrder();
+let pass = linked || savedPass() || startedHere();
 if (back || query.has('buy')) history.replaceState(null, '', location.pathname + location.hash);
 const notPaid = back ? 'Payment was not completed. You can try again.' : '';
-if (!pass) { showBuy(notPaid); if (fromApp) pay(); } // sent here by the Buy button inside Instagram
+const payNow = () => { continueOrder(query.get('buy')); pay(); };
+if (!pass && query.get('buy')) { continueOrder(query.get('buy')); pass = startedHere(); }
+if (!pass) { showBuy(notPaid); if (fromApp) payNow(); } // sent here by the Buy button inside Instagram
 else {
   try {
     let now = await api('status', pass);
@@ -80,9 +82,10 @@ else {
       else now = { status: 'unsure' };
     }
     // The pass stays in the address, so "Open in browser" from Instagram keeps the purchase.
+    if (now.orderId) pass = { orderId: now.orderId, key: pass.key };
     if (now.status === 'paid') { savePass(pass); history.replaceState(null, '', passLink(pass)); showPaid(pass, now.paymentId); }
     else if (now.status === 'unsure') showBuy(UNSURE);
-    else { if (now.status === 'refunded') forgetPass(); showBuy(now.status === 'refunded' ? 'This purchase was refunded.' : notPaid); if (fromApp && now.status === 'created' && !now.started) pay(); }
+    else { if (now.status === 'refunded') forgetPass(); showBuy(now.status === 'refunded' ? 'This purchase was refunded.' : notPaid); if (fromApp && (now.status === 'none' || (now.status === 'created' && !now.started))) payNow(); }
   } catch (error) {
     if (error.status === 403) { forgetPass(); showBuy(); }
     else { show('paid'); $('#paid-title').textContent = 'We could not check your purchase'; $('#paid-status').textContent = 'Check your internet and refresh this page.'; }
