@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequest } from '../functions/api/[[path]].js';
-import { checkoutFields, passFromHash } from '../assets/pack.js';
+import { browserLink, checkoutFields, inApp, isAndroid, passFromHash } from '../assets/pack.js';
 import { OFFER, endsAt, offerOn, price, timeLeft } from '../assets/pack-offer.js';
 
 const realFetch = globalThis.fetch;
@@ -112,4 +112,13 @@ test('the offer ends at midnight in India and the server then charges the regula
     pay(late); assert.equal((await call(env, 'pack/status', late)).status, 409); // ₹99 does not open a ₹299 order
     pay(early); assert.equal((await data(call(env, 'pack/status', early))).status, 'paid'); // Razorpay page opened during the offer
   } finally { mock.timers.setTime(endsAt - 2 * 864e5); }
+});
+test('in-app browsers are told apart from normal ones, and Android gets a link to the phone browser', () => {
+  const chrome = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36';
+  const insta = 'Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0 Mobile Safari/537.36 Instagram 350.0.0.0 Android';
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ';
+  assert.equal(inApp(chrome), false); assert.equal(inApp(iphone + 'Version/18.0 Mobile/15E148 Safari/604.1'), false); assert.equal(inApp('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/130.0.0.0 Safari/537.36'), false);
+  assert.equal(inApp(insta), true); assert.equal(isAndroid(insta), true);
+  assert.equal(inApp(iphone + 'Mobile/15E148 Instagram 350.0.0.0'), true); assert.equal(isAndroid(iphone + 'Instagram'), false);
+  assert.match(browserLink('store.test'), /^intent:\/\/store\.test\/pack\.html\?buy=1#Intent;.*scheme=https;end$/);
 });

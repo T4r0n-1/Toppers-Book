@@ -31,9 +31,35 @@ export async function waitUntilPaid(order, tries = 20) {
   }
   return false;
 }
-// One tap: makes the order, then moves the whole page to Razorpay. Razorpay's pop-up does not open inside
-// the Instagram and Facebook browsers, so it is not used. Razorpay sends the buyer back to /pack.html:
-// paid through /api/pack/return, cancelled with ?pay=cancelled.
+// Three ways to pay, by browser:
+// - normal browsers: Razorpay's own window, with PhonePe/GPay/Paytm on phones and a UPI QR code on computers;
+// - Instagram, Facebook and other in-app browsers on Android: the pack page opens in the phone's browser first
+//   and Razorpay's window starts there (?buy=1), because it does not open inside those apps;
+// - in-app browsers on iPhone, which cannot be left from a web page, or if Android stays put: Razorpay's older
+//   full page. It always opens but has no UPI app buttons or QR code. It comes back to /pack.html: paid through
+//   /api/pack/return, cancelled with ?pay=cancelled.
+export const inApp = (ua = navigator.userAgent) => /Instagram|FBAN|FBAV|FB_IAB|Snapchat|LinkedInApp|\bLine\/|; wv\)/.test(ua);
+export const isAndroid = (ua = navigator.userAgent) => /Android/.test(ua);
+export const browserLink = host => `intent://${host}${PAGE}?buy=1#Intent;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;scheme=https;end`;
+const STAYED = 'tb-pack-stayed'; // this app did not let the page go to the browser, so do not try again
+const stayed = value => { try { return value === undefined ? sessionStorage.getItem(STAYED) : value ? sessionStorage.setItem(STAYED, '1') : sessionStorage.removeItem(STAYED); } catch { return '1'; } };
+// Resolves true when the phone's browser came to the front.
+function leaveApp() {
+  stayed(true); // kept if the app shows an error page instead
+  return new Promise(done => {
+    const left = () => { if (document.hidden) { stayed(false); finish(true); } };
+    const finish = ok => { clearTimeout(timer); document.removeEventListener('visibilitychange', left); done(ok); };
+    const timer = setTimeout(() => finish(document.hidden), 2500);
+    document.addEventListener('visibilitychange', left);
+    location.href = browserLink(location.host);
+  });
+}
+let razorpay;
+const loadCheckout = () => razorpay ||= new Promise((resolve, reject) => {
+  if (window.Razorpay) return resolve();
+  const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = resolve;
+  s.onerror = () => { razorpay = null; s.remove(); reject(new Error('Razorpay did not load')); }; document.head.append(s);
+});
 export function checkoutFields(order, origin) {
   return {
     key_id: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
@@ -41,21 +67,50 @@ export function checkoutFields(order, origin) {
     callback_url: origin + '/api/pack/return', cancel_url: origin + PAGE + '?pay=cancelled'
   };
 }
+function fullPage(order) {
+  // Coming back with the phone's Back button restores this page as it was left: check the payment afresh.
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+  const form = document.createElement('form'); form.method = 'POST'; form.action = 'https://api.razorpay.com/v1/checkout/embedded';
+  for (const [name, value] of Object.entries(checkoutFields(order, location.origin))) { const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = value; form.append(i); }
+  document.body.append(form); form.submit();
+}
+const open = pass => { savePass(pass); location.assign(passLink(pass)); if (location.pathname.startsWith('/pack')) location.reload(); };
+export const UNSURE = 'Your payment is not confirmed yet. If money was deducted, do not pay again: open this page in a few minutes and your pack will be here.';
+function razorpayWindow(order, pass, { say, busy }) {
+  let paid = false, closed = false;
+  const checkout = new window.Razorpay({
+    key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
+    name: 'Toppers Books', description: 'Maths + Science Revision Pack (PDF)', theme: { color: '#6458A4' },
+    handler: async () => { paid = true; busy(true); say('Payment received. Opening your pack…'); if (await waitUntilPaid(pass)) open(pass); else { busy(false); say(UNSURE); } },
+    modal: { ondismiss: async () => {
+      if (paid || closed) return; closed = true; say('Checking your payment…');
+      // Closed by hand, or came back from the UPI app after paying.
+      const now = await api('status', pass).catch(() => ({ started: true }));
+      if (now.status === 'paid') return open(pass);
+      if (now.status === 'pending') { if (await waitUntilPaid(pass)) return open(pass); busy(false); return say(UNSURE); }
+      busy(false); say(now.started ? UNSURE : 'Payment was not completed. You can try again.');
+    } }
+  });
+  checkout.open(); say('');
+}
 let shown = 0;
 export async function buy({ say, busy }) {
-  busy(true); say('Opening Razorpay…');
+  busy(true);
+  const inside = inApp();
+  if (inside && isAndroid() && !stayed()) {
+    say('Opening your browser…');
+    if (await leaveApp()) { busy(false); return say('Continue in your browser. To pay here, press the button again.'); }
+  }
+  say('Opening Razorpay…');
   try {
-    const order = await api('order', unpaidOrder() || {}), pass = { orderId: order.orderId, key: order.key };
-    if (order.paid) { savePass(pass); location.assign(passLink(pass)); if (location.pathname.startsWith('/pack')) location.reload(); return; }
+    const [order, ready] = await Promise.all([api('order', unpaidOrder() || {}), inside ? false : loadCheckout().then(() => true, () => false)]);
+    const pass = { orderId: order.orderId, key: order.key };
+    if (order.paid) return open(pass);
     write(ORDER, pass);
     shown = Math.max(shown, price() * 100);
     // Never send someone to pay more than the page showed.
     if (order.amount > shown) { shown = order.amount; busy(false); say(`The offer has ended. The price is now ₹${order.amount / 100}. Press the button again to continue.`); return; }
-    // Coming back with the phone's Back button restores this page as it was left: check the payment afresh.
-    addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
-    const form = document.createElement('form'); form.method = 'POST'; form.action = 'https://api.razorpay.com/v1/checkout/embedded';
-    for (const [name, value] of Object.entries(checkoutFields(order, location.origin))) { const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = value; form.append(i); }
-    document.body.append(form); form.submit();
+    ready ? razorpayWindow(order, pass, { say, busy }) : fullPage(order);
   } catch (error) { busy(false); say(error.message); }
 }
 
