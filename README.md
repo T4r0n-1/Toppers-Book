@@ -268,6 +268,7 @@ public: never put the paid book, its pages or other private files there.
 ## Maths + Science Revision Pack (₹99, paid PDF)
 
 `/pack.html` and the pop-up on the home and Free PDFs pages sell two PDFs together without sign-in.
+The pop-up button opens `/pack.html`; Razorpay opens only from the buy buttons on that page.
 Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `assets/pack-page.js`.
 
 - The PDFs are private: upload both from `/admin.html` ("₹99 pack PDFs"). They go to the `BOOKS` R2
