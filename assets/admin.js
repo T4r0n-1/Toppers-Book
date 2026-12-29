@@ -2,6 +2,7 @@
 // checks the signed-in Google account against ADMIN_EMAILS; this page only shows
 // or hides the form.
 import { downloads, DOWNLOAD_CATEGORIES, DOWNLOAD_SUBJECTS, orderedValues, normalizeSubject } from './downloads-data.js';
+import { tests } from './tests-data.js';
 
 const $ = s => document.querySelector(s);
 const NEW_SUBJECT = '__new__';
@@ -53,11 +54,32 @@ async function onSignedIn() {
     $('#admin-who').textContent = me.email; $('#admin-who').hidden = false; $('#sign-out').hidden = false;
     $('#setup-warning').hidden = me.uploadReady;
     $('#upload-button').disabled = !me.uploadReady;
-    showPack(me.pack);
+    showPack(me.pack); showReviews();
   } catch (error) {
     $('#sign-out').hidden = false;
     gate(error.status === 403 && !/ADMIN_EMAILS/.test(error.message) ? `${user.email} is not allowed in the admin panel. Sign out and use the owner account.` : error.message, false);
   }
+}
+
+// ---- Student reviews: students wrote these, so they are shown as plain text only ----
+async function showReviews() {
+  const state = $('#reviews-state'), make = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
+  try {
+    const { reviews } = await api('reviews');
+    const count = () => { const n = $('#reviews-list').children.length; state.textContent = n ? `${n} review${n === 1 ? '' : 's'}, newest first.` : 'No reviews yet. They appear here when students write them after a test.'; };
+    $('#reviews-list').replaceChildren(...reviews.map(r => {
+      const li = document.createElement('li'), stars = make('strong', '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating), 'review-rating'), remove = make('button', 'Delete', 'text-button');
+      stars.setAttribute('aria-label', r.rating + ' of 5 stars'); stars.setAttribute('role', 'img'); remove.type = 'button';
+      const test = r.testId === 'maths-practice' ? 'Maths practice' : tests.find(t => t.id === r.testId)?.title || r.testId;
+      const date = new Date(r.createdAt * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+      remove.addEventListener('click', async () => {
+        if (remove.dataset.sure !== '1') { remove.dataset.sure = '1'; remove.textContent = 'Press again to delete'; setTimeout(() => { remove.dataset.sure = ''; remove.textContent = 'Delete'; }, 4000); return; }
+        try { await api('reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: r.id }) }); li.remove(); count(); } catch (error) { state.textContent = error.message; }
+      });
+      li.append(stars, make('p', r.review), make('span', [r.name || 'No name', test, `${r.score}/${r.total} marks`, date].join(' · ')), remove); return li;
+    }));
+    count();
+  } catch (error) { state.dataset.kind = 'error'; state.textContent = error.message; }
 }
 
 // ---- Paid ₹99 pack: goes to private storage, never to GitHub ----

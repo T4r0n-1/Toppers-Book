@@ -299,6 +299,12 @@ show the same `.kind-switch` at the top. The home page opens with the ₹99 pack
 
 The Revision Batch pop-up is off (`showPopup: false` in `assets/promo.js`); its fee and offer date are there too.
 
+## Reviews after a test
+
+`assets/review.js` asks for stars and a few words on the results of MCQ Tests and Maths practice. A student can skip it, and is not
+asked again for 30 days after sending one (1 day after Skip). `functions/_lib/reviews.js` saves them in the D1 table
+`student_reviews`, made on first use. Only `/admin.html` lists them. **Nothing publishes a review by itself**: the owner picks the ones to show.
+
 ## Admin panel (owner only)
 
 `/admin.html` lets the owner add a free PDF to `/downloads.html` from the browser:
