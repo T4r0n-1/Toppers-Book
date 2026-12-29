@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-surface-area-and-volume-11-formule',
+    title: 'Surface Area and Volume 11 Formule',
+    classLevel: 'Class 10',
+    subject: 'Maths',
+    category: 'Important questions',
+    description: '1 circle se 11 formule, ek page par + 11 solved CBSE board questions.',
+    file: '/downloads/toppers-code-class10-surface-area-and-volume-11-formule.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-surface-area-and-volume-11-formule.webp',
+    pages: 8,
+    sizeMB: 0.2,
+    added: '2026-12-29',
+  },
+  {
     id: 'class10-roz-ki-life-ki-science',
     title: 'Roz ki Life ki Science',
     classLevel: 'Class 10',
