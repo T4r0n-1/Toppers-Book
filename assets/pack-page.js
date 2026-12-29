@@ -1,5 +1,5 @@
 // /pack.html: the sale page for new visitors; downloads and chapters for buyers.
-import { api, buy, fileUrl, forgetPass, passFromHash, passLink, priceBox, savePass, savedPass, unpaidOrder, waitUntilPaid } from './pack.js?v=10';
+import { api, buy, fileUrl, forgetPass, passFromHash, passLink, priceBox, savePass, savedPass, unpaidOrder, waitUntilPaid } from './pack.js?v=11';
 import { setNow, showPrice } from './pack-offer.js';
 import { chapters } from './pack-chapters.js?v=2';
 import { start } from './viewer.js?v=3';

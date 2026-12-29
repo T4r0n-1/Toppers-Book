@@ -21,6 +21,9 @@
 .pk-t{display:block;width:144px}.pk-t b{display:block;font:700 16px/1.25 Poppins,sans-serif;color:#F9C45C}.pk-t span{display:block;font-size:14px;line-height:1.35;white-space:nowrap}.pk-t .pk-new{animation:pk-line .35s ease-out}@keyframes pk-line{from{opacity:0;transform:translateY(8px)}}
 .pk-tag{flex:none;padding:6px 10px;border-radius:9px;background:#F9C45C;color:#2D2752;text-align:center;font-family:Poppins,sans-serif;animation:pk-ring 8s .5s infinite;transform-origin:top center}.pk-tag b{display:block;font-weight:800;font-size:18px;line-height:1.2}.pk-tag s{display:block;font-weight:600;font-size:13px;line-height:1.1;text-decoration-color:#D8342B;text-decoration-thickness:2px}
 @keyframes pk-ring{0%,16%,to{transform:none}2%{transform:rotate(-13deg)}5%{transform:rotate(11deg)}8%{transform:rotate(-8deg)}11%{transform:rotate(5deg)}14%{transform:rotate(-2deg)}}
+/* Phones: after his first round only the price stays, as a small strip on the left edge. */
+@media(max-width:760px){.pk-mini{left:0;animation:pk-mini .35s ease-out both}.pk-mini :is(.pk-me,.pk-hi,.pk-t){display:none}.pk-mini .pk-card{padding:6px 8px 6px 6px;border-radius:0 14px 14px 0}.pk-mini .pk-tag{display:flex;align-items:baseline;gap:6px;animation:none}}
+@keyframes pk-mini{from{opacity:0;transform:translateX(-60px)}}
 /* Out of the way while a test is running or someone is typing. */
 body:has(:is(#view-test,#practice-test):not([hidden])) .pk-pill,body:has(:is(input:not([type=checkbox],[type=radio]),textarea):focus) .pk-pill{display:none}
 .pk-pill:focus-visible{outline:0}

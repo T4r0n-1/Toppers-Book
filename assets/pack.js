@@ -79,7 +79,7 @@ const picture = (src, cls, w, h) => { const i = el('img', cls); i.src = '/assets
 const art = () => [picture('side-science.webp', 'pks-1', 300, 424), picture('side-maths.webp', 'pks-2', 300, 424), picture('tarun-small.webp', 'pks-me', 216, 342)];
 const inside = () => { const u = el('ul', 'pks-l'); for (const t of ['Important key lines', 'Easy tricks', 'PYQs with answers', 'Case based questions']) u.append(el('li', '', t)); return u; };
 
-const styles = () => { const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=6'; document.head.append(css); };
+const styles = () => { if (document.querySelector('link[href*="/pack.css"]')) return; const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=7'; document.head.append(css); };
 // Small moving card, same style as the earlier Revision Batch one: the teacher doodle rises behind it and nods.
 function movingCard() {
   const LINES = [...(offerOn() ? [OFFER.name] : []), 'Important questions', 'Easy tricks', 'PYQs with answers'];
@@ -89,17 +89,27 @@ function movingCard() {
   const tag = el('span', 'pk-tag'); if (offerOn()) tag.append(el('s', '', '₹' + OFFER.regular)); tag.append(el('b', '', '₹' + price()));
   text.append(el('b', '', 'Maths + Science'), line); card.append(text, tag); me.append(up);
   pill.append(me, el('span', 'pk-hi', 'See inside'), card); document.body.append(pill);
-  let turn, still;
+  let turn, still, small;
   // The picture loads only when the card is first shown, so it never slows the page's start.
-  const showPill = () => {
+  const show = () => {
     if (!up.firstChild) { const face = el('img'); face.src = '/assets/pack/tarun-small.webp'; face.alt = ''; face.width = 108; face.height = 171; up.append(face); }
-    pill.hidden = false; clearInterval(turn);
+    // On phones only a small price strip stays after his first round, so forms and buttons under the card can be used (.pk-mini).
+    pill.hidden = false; pill.classList.remove('pk-mini'); clearInterval(turn); clearTimeout(small); small = setTimeout(() => pill.classList.add('pk-mini'), 7200);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let i = 0; turn = setInterval(() => { i = (i + 1) % LINES.length; line.textContent = LINES[i]; line.classList.remove('pk-new'); void line.offsetWidth; line.classList.add('pk-new'); }, 3500);
   };
   // He ducks behind the card while the page scrolls, so the page stays readable.
   addEventListener('scroll', () => { pill.classList.add('pk-low'); clearTimeout(still); still = setTimeout(() => pill.classList.remove('pk-low'), 1200); }, { passive: true });
-  return { pill, showPill, rest: () => { pill.hidden = true; clearInterval(turn); } };
+  const rest = () => { pill.hidden = true; clearInterval(turn); clearTimeout(small); };
+  // Home already opens with the pack, so there he waits until that part has scrolled away.
+  let watch;
+  const showPill = () => {
+    const top = document.querySelector('[data-hero=pack]:not([hidden])');
+    if (!top) return show();
+    watch ||= new IntersectionObserver(e => e.at(-1).isIntersecting ? rest() : show(), { rootMargin: '-50% 0px 0px' }); // the lower half of the screen, where the card sits
+    watch.disconnect(); watch.observe(top);
+  };
+  return { pill, showPill, rest };
 }
 
 function popup() {
@@ -155,6 +165,12 @@ export function cardOnly() {
   api('config').then(c => { setNow(c.now); if (!c.open) return; styles(); movingCard().showPill(); }).catch(() => {});
 }
 
+// Home: the pack is the first thing on the page while its offer runs, then the book takes the place back.
+if (typeof document !== 'undefined' && document.getElementById('hero-price')) {
+  const hero = () => document.querySelectorAll('[data-hero]').forEach(e => { e.hidden = (e.dataset.hero === 'pack') !== offerOn(); });
+  hero(); document.getElementById('hero-price').replaceChildren(priceBox());
+  api('config').then(c => { setNow(c.now); hero(); }).catch(() => {});
+}
 if (typeof document !== 'undefined' && document.body?.dataset.packPopup !== undefined) {
   api('config').then(c => { setNow(c.now); if (c.open) popup(); }).catch(() => {});
 }
