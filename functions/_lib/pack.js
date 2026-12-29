@@ -5,11 +5,13 @@
 // Razorpay says is captured. Each order has a random access key that only the
 // buyer's browser receives; order id + key is the "pass" kept on their phone.
 export const PACK = Object.freeze({
-  id: 'board-pack-30',
-  title: '30 Day Board Pack',
+  id: 'board-pack-30', // unchanged, so anyone who bought the first pack also opens this one
+  title: 'Maths + Science Revision Pack',
   amount: 9900, // paise. The browser never decides the price.
-  object: 'packs/board-pack-30.pdf',
-  filename: 'Toppers-Code-30-Day-Board-Pack.pdf'
+  files: {
+    maths: { object: 'packs/revision-99-maths.pdf', filename: 'Toppers-Code-Class-10-Maths.pdf' },
+    science: { object: 'packs/revision-99-science.pdf', filename: 'Toppers-Code-Class-10-Science.pdf' }
+  }
 });
 export const MAX_PACK_BYTES = 50 * 1024 * 1024;
 const ORDER = /^order_[A-Za-z0-9]+$/, PAYMENT = /^pay_[A-Za-z0-9]+$/, KEY = /^[a-f0-9]{64}$/;
@@ -24,6 +26,9 @@ async function table(env) {
 }
 const find = async (env, id) => (await table(env)).prepare('SELECT * FROM pack_orders WHERE id = ?').bind(id).first();
 const randomKey = () => [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
+// On sale only when both PDFs are uploaded.
+const ready = async env => (await Promise.all(Object.values(PACK.files).map(f => env.BOOKS.head(f.object)))).every(Boolean);
+const fileFor = subject => Object.hasOwn(PACK.files, subject || '') ? PACK.files[subject] : null;
 const digits = value => String(value || '').replace(/\D/g, '').slice(-10);
 
 async function markPaid(env, order, payment, tools) {
@@ -51,13 +56,12 @@ async function refresh(env, order, tools) {
 }
 
 async function config(env, tools) {
-  const file = packConfigured(env) ? await env.BOOKS.head(PACK.object) : null;
-  return tools.json({ open: !!file, title: PACK.title, amount: PACK.amount });
+  return tools.json({ open: packConfigured(env) && await ready(env), title: PACK.title, amount: PACK.amount });
 }
 
 async function createOrder(env, body, tools) {
   if (!packConfigured(env)) tools.fail(503, 'Payment is not open yet. Please try again soon.');
-  if (!await env.BOOKS.head(PACK.object)) tools.fail(503, 'The pack is not ready yet. Please try again soon.');
+  if (!await ready(env)) tools.fail(503, 'The pack is not ready yet. Please try again soon.');
   // Pressing Buy again reuses the unpaid order, and never charges someone who already paid.
   if (ORDER.test(body.orderId || '') && KEY.test(body.key || '')) {
     const old = await find(env, body.orderId);
@@ -92,13 +96,14 @@ async function restore(env, body, tools) {
 
 async function file(env, url, tools) {
   if (!env.DB || !env.BOOKS) tools.fail(503, 'The PDF is temporarily unavailable.');
+  const item = fileFor(url.searchParams.get('subject')); if (!item) tools.fail(404, 'PDF not found.');
   const order = await ownOrder(env, url.searchParams.get('order'), url.searchParams.get('key'), tools);
   if (order.status !== 'paid') tools.fail(403, order.status === 'refunded' ? 'This purchase was refunded.' : 'Buy the pack to open this PDF.');
-  const object = await env.BOOKS.get(PACK.object);
+  const object = await env.BOOKS.get(item.object);
   if (!object) tools.fail(503, 'The PDF is temporarily unavailable. Please contact support.');
   return new Response(object.body, { headers: {
     'Content-Type': 'application/pdf', 'Content-Length': String(object.size),
-    'Content-Disposition': `${url.searchParams.has('download') ? 'attachment' : 'inline'}; filename="${PACK.filename}"`,
+    'Content-Disposition': `${url.searchParams.has('download') ? 'attachment' : 'inline'}; filename="${item.filename}"`,
     'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex'
   } });
 }
@@ -131,15 +136,16 @@ export async function packRefunded(env, payment) {
 // Owner upload from /admin.html. Replaces the old file; buyers get the new one at the same link.
 export async function uploadPack(request, env, fail) {
   if (!env.BOOKS) fail(503, 'Private storage is not connected: add the BOOKS R2 binding in Cloudflare Pages settings.');
+  const item = fileFor(new URL(request.url).searchParams.get('subject')); if (!item) fail(400, 'Choose Maths or Science.');
   const tooBig = 'The PDF is over 50 MB. Compress it first and try again.';
   if (Number(request.headers.get('Content-Length')) > MAX_PACK_BYTES) fail(413, tooBig);
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (bytes.length > MAX_PACK_BYTES) fail(413, tooBig);
   if (new TextDecoder().decode(bytes.subarray(0, 5)) !== '%PDF-') fail(400, 'That file is not a PDF.');
-  await env.BOOKS.put(PACK.object, bytes, { httpMetadata: { contentType: 'application/pdf' } });
+  await env.BOOKS.put(item.object, bytes, { httpMetadata: { contentType: 'application/pdf' } });
   return { ok: true, size: bytes.length };
 }
 export async function packStatus(env) {
-  const object = env.BOOKS ? await env.BOOKS.head(PACK.object) : null;
-  return { storage: !!env.BOOKS, database: !!env.DB, payments: /^rzp_live_/.test(env.RAZORPAY_KEY_ID || '') && !!env.RAZORPAY_KEY_SECRET, size: object ? object.size : 0 };
+  const size = async f => env.BOOKS ? (await env.BOOKS.head(f.object))?.size || 0 : 0;
+  return { storage: !!env.BOOKS, database: !!env.DB, payments: /^rzp_live_/.test(env.RAZORPAY_KEY_ID || '') && !!env.RAZORPAY_KEY_SECRET, maths: await size(PACK.files.maths), science: await size(PACK.files.science) };
 }
