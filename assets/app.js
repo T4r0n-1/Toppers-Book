@@ -36,8 +36,6 @@ function selectTab(key, focus = false) {
 }
 $('#chapter-list').replaceChildren(...chapters.map(title => { const li = document.createElement('li'); li.textContent = title; return li; }));
 $('#year').textContent = new Date().getFullYear();
-$('#menu-button').addEventListener('click', () => { const open = $('#nav-links').classList.toggle('open'); $('#menu-button').setAttribute('aria-expanded', String(open)); });
-$$('.nav-links a').forEach(link => link.addEventListener('click', () => { $('#nav-links').classList.remove('open'); $('#menu-button').setAttribute('aria-expanded', 'false'); }));
 $$('[data-tab]').forEach(button => button.addEventListener('click', () => selectTab(button.dataset.tab)));
 $('.detail-tabs').addEventListener('keydown', event => { const tabs = $$('[data-tab]'); const index = tabs.indexOf(document.activeElement); if (index < 0) return; let next = index; if (event.key === 'ArrowRight') next = (index + 1) % tabs.length; else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length; else if (event.key === 'Home') next = 0; else if (event.key === 'End') next = tabs.length - 1; else return; event.preventDefault(); selectTab(tabs[next].dataset.tab, true); });
 document.addEventListener('click', async event => {

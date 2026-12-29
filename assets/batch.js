@@ -1,7 +1,6 @@
 (() => {
   const C = window.TBBatch, $ = id => document.getElementById(id), n = C.daysLeft();
   $('year').textContent = new Date().getFullYear();
-  $('menu-button').onclick = () => $('menu-button').setAttribute('aria-expanded', String($('nav-links').classList.toggle('open')));
   if (n > 0) { const css = document.createElement('style'); css.textContent = C.calendarCss; document.head.append(css); $('count').append(C.calendar(n)); }
   else { $('count').hidden = true; $('hero-note').textContent = 'Boards have started. Message us for doubt support and the next batch.'; }
   const long = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

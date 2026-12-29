@@ -208,7 +208,6 @@ $('#retake-test').addEventListener('click', begin);
 $('#review-filter').addEventListener('change', renderReview);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 window.addEventListener('hashchange', route);
-$('#menu-button')?.addEventListener('click', () => { const open = $('#nav-links').classList.toggle('open'); $('#menu-button').setAttribute('aria-expanded', String(open)); });
 const year = $('#year'); if (year) year.textContent = new Date().getFullYear();
 
 $('#stat-tests').textContent = tests.length;

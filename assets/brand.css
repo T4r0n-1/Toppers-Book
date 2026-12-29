@@ -93,8 +93,6 @@ h1 em,h2 em,.downloads-hero h1 em,.practice-wrap h1 em{font-style:normal;font-we
 .journey article:nth-child(2) .journey-icon{color:var(--tb-teal-dark)}
 .journey article:nth-child(3) .journey-icon{color:var(--tb-orange)}
 .reading-notice{background:#E6F6F1;border-color:#CBEAE0}
-.faq-section{background:var(--tb-lilac);border-color:var(--tb-line)}
-.faq-list summary:after{color:var(--tb-orange)}
 .contact-card{background:linear-gradient(120deg,#FFF1D6,#FFE4D6);border-color:#F4D3B5}
 
 /* Footer */
@@ -225,3 +223,65 @@ html.tb-intro-on .tb-intro-skip{display:block;position:fixed;right:20px;bottom:2
   .tb-bg i.tb-bg-wide{display:none}
 }
 @media(prefers-reduced-motion:reduce){.tb-bg i,.tb-bg i svg{animation:none!important}}
+
+/* ---------- Tabs on every page ----------
+   Computers: one row in the header. Below 1270px: their own row under the logo that scrolls sideways,
+   so every tab stays visible without a menu button. .site-tabs is the same row on pages with their own header. */
+.site-header .nav{gap:20px;min-height:82px}
+.site-header .brand,.site-header .nav-actions{flex:none}
+.nav-links{position:relative;inset:auto;display:flex;align-items:center;gap:4px;font-size:14px}
+.site-header .nav-links{padding:0;background:none;border:0;box-shadow:none}
+.nav-links a{display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:12px;color:var(--tb-ink);font-weight:600;white-space:nowrap}
+.nav-links a:hover{background:var(--tb-lilac);color:var(--tb-purple-deep)}
+.nav-links a[aria-current=page]{background:var(--tb-purple);color:#fff;font-weight:600}
+.nav-links a.tab-pack{background:var(--tb-yellow);color:var(--tb-ink)}
+.nav-links a.tab-pack:hover{background:#FFD27A}
+.nav-links a.tab-pack[aria-current=page]{background:var(--tb-ink);color:#fff}
+.nav-actions .button,.library-button{white-space:nowrap}
+.site-tabs{justify-content:center;padding:8px 20px;background:#FFFDF8;border-bottom:1px solid var(--tb-line)}
+@media(max-width:1270px){
+  .site-header .nav{flex-wrap:wrap;gap:0 14px;min-height:0;padding-top:10px}
+  .site-header .nav-actions{margin-left:auto}
+  .site-header .nav-links{order:3;flex:0 0 100vw;margin-inline:calc(50% - 50vw);padding:8px max(18px,calc(50vw - 590px)) 10px}
+  .nav-links{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{flex:none}
+  html{scroll-padding-top:140px}
+}
+@media(max-width:760px){
+
+  .nav-links{gap:6px}
+  .nav-links a{min-height:40px;padding:0 13px;border-radius:10px;background:var(--tb-lilac)}
+  .site-tabs{padding:8px 18px}
+}
+
+/* ---------- Home: what to study today ---------- */
+.start-section{padding-block:64px 24px}
+.start-section h2{margin-bottom:28px;text-wrap:balance}
+.start-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:18px}
+.start-pack{grid-row:span 2;display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:var(--tb-ink);color:#fff}
+.start-pack img{width:100%}
+.start-pack-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:10px;padding:22px 26px 28px}
+.start-pack-copy>span:not(.button){color:#E9E5F6;font-size:16px;line-height:1.5}
+.start-pack .button{margin-top:auto}
+.start-pack strong,.start-card strong{font:600 21px/1.25 var(--display);letter-spacing:-.3px}
+.start-card{display:flex;flex-direction:column;gap:8px;padding:24px;border:1px solid var(--c);border-radius:18px;background:var(--b)}
+.start-card>span{color:#4b4568;font-size:15px;line-height:1.5}
+.start-card svg{width:44px;height:44px;padding:9px;margin-bottom:10px;border-radius:12px;background:#fff;fill:none;stroke:var(--i);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.start-pdf{--b:#FFF1DE;--c:#F5DDB8;--i:#C2411A}.start-test{--b:#E6F6F1;--c:#CBEAE0;--i:#1E6E5C}
+.start-maths{--b:#F0EEF7;--c:#DAD5EC;--i:#4E448A}.start-batch{--b:#FFE9E1;--c:#F6CFC1;--i:#C2411A}
+.start-pack,.start-card{transition:transform .18s,box-shadow .18s}
+.start-pack:hover,.start-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #2D27521F}
+@media(max-width:1000px){.start-grid{grid-template-columns:1fr 1fr}.start-pack{grid-column:1/-1;grid-row:auto}}
+@media(min-width:620px) and (max-width:1000px){.start-pack{flex-direction:row}.start-pack img{width:50%;object-fit:cover}}
+@media(max-width:760px){
+  .start-section{padding-block:40px 10px}.start-section h2{margin-bottom:20px}.start-grid{gap:12px}
+  .start-pack-copy{padding:18px 18px 22px}.start-pack .button{width:100%;justify-content:center;margin-top:6px}
+  .start-card{padding:16px;border-radius:14px}.start-card strong{font-size:17px}.start-card>span{font-size:14px}.start-card svg{width:38px;height:38px;padding:8px;margin-bottom:4px}
+}
+@media(prefers-reduced-motion:reduce){.start-pack,.start-card{transition:none}}
+/* Buying the book is the main action on its card; app.js adds that button when sales are open. */
+.product-actions #purchase-button{order:-1;flex-basis:100%;justify-content:center;background:var(--tb-yellow);border:0;box-shadow:0 3px 0 var(--tb-yellow-dark)}
+.product-actions:has(#purchase-button) .button:not(#purchase-button){flex:1;justify-content:center;background:#fff;border:1.5px solid #CFC9E6;box-shadow:none}
+.product-actions .coming-note{order:3}
+@media(max-width:760px){.product-actions .button{flex-basis:100%!important}}

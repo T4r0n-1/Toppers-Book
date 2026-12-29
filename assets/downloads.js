@@ -111,5 +111,4 @@ if (!items.length) {
   readHash(); renderTabs(); update();
 }
 
-$('#menu-button')?.addEventListener('click', () => { const open = $('#nav-links').classList.toggle('open'); $('#menu-button').setAttribute('aria-expanded', String(open)); });
 const year = $('#year'); if (year) year.textContent = new Date().getFullYear();

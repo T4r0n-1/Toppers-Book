@@ -57,9 +57,7 @@ export async function buy({ say, busy }) {
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 
 function popup() {
-  const nav = document.getElementById('nav-links');
-  const link = el('a', '', '₹99 Revision Pack'); link.href = PAGE; nav?.append(link);
-  if (savedPass()) { link.textContent = 'My Revision Pack'; return; }
+  if (savedPass()) return; // already bought: assets/nav.js names the tab "My Revision Pack"
   const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=1'; document.head.append(css);
 
   const d = el('dialog', 'pk'); d.setAttribute('aria-labelledby', 'pk-h');
