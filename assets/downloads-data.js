@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-carbon-compounds-24-naam',
+    title: 'Carbon Compounds 24 Naam',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Important questions',
+    description: 'Carbon compounds ke 24 naam ek page par, har naam ki structure, aur 13 CBSE board questions (2023 se 2026) answer ke saath.',
+    file: '/downloads/toppers-code-class10-carbon-compounds-24-naam.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-carbon-compounds-24-naam.webp',
+    pages: 10,
+    sizeMB: 0.5,
+    added: '2026-12-29',
+  },
+  {
     id: 'class10-surface-area-and-volume-11-formule',
     title: 'Surface Area and Volume 11 Formule',
     classLevel: 'Class 10',
