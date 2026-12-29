@@ -1,12 +1,13 @@
 // /pack.html: the sale page for new visitors; downloads and chapters for buyers.
-import { UNSURE, api, buy, continueOrder, fileUrl, forgetPass, inApp, passFromHash, passLink, priceBox, savePass, savedPass, startedHere, waitUntilPaid } from './pack.js?v=13';
+import { UNSURE, api, buy, continueOrder, fileUrl, forgetPass, inApp, isAndroid, passFromHash, passLink, priceBox, savePass, savedPass, startedHere, tried, waitUntilPaid } from './pack.js?v=14';
 import { setNow, showPrice } from './pack-offer.js';
 import { chapters } from './pack-chapters.js?v=2';
 import { start } from './viewer.js?v=3';
 const $ = s => document.querySelector(s);
 const NAMES = { maths: 'Maths', science: 'Science' };
 const payButtons = [...document.querySelectorAll('[data-pay]')];
-const lock = on => payButtons.forEach(b => { b.disabled = on; });
+const payHere = $('#pay-here');
+const lock = on => [...payButtons, payHere].forEach(b => { b.disabled = on; });
 const show = id => { for (const x of ['sale', 'paid', 'reader']) $('#' + x).hidden = x !== id; };
 
 function showBuy(message = '') {
@@ -45,8 +46,13 @@ async function read(pass, subject, name, page) {
 }
 $('#reader-back').onclick = () => { turn += 1; show('paid'); window.scrollTo({ top: 0, behavior: 'instant' }); };
 
-const pay = () => buy({ say: t => { $('#pack-note').textContent = t; if (t) $('#pack-note').scrollIntoView({ block: 'center' }); }, busy: lock });
-payButtons.forEach(b => { b.onclick = pay; });
+const offerHere = () => { payHere.hidden = false; };
+const pay = here => buy({ here, stayed: offerHere, say: t => { $('#pack-note').textContent = t; if (t) $('#pack-note').scrollIntoView({ block: 'center' }); }, busy: lock });
+payButtons.forEach(b => { b.onclick = () => pay(false); });
+payHere.onclick = () => pay(true);
+// Android phones can no longer pay by typing a UPI ID.
+payHere.textContent = isAndroid() ? 'Pay here with card or net banking' : 'Pay here with UPI ID, card or net banking';
+if (inApp() && tried()) offerHere();
 document.querySelectorAll('.inapp-tip').forEach(t => { t.hidden = !inApp(); });
 document.querySelectorAll('a[href="#restore"]').forEach(a => a.addEventListener('click', () => { $('#restore').open = true; }));
 const zoom = $('#ps-zoom');
@@ -69,7 +75,7 @@ const linked = passFromHash(location.hash), query = new URLSearchParams(location
 let pass = linked || savedPass() || startedHere();
 if (back || query.has('buy')) history.replaceState(null, '', location.pathname + location.hash);
 const notPaid = back ? 'Payment was not completed. You can try again.' : '';
-const payNow = () => { continueOrder(query.get('buy')); pay(); };
+const payNow = () => { continueOrder(query.get('buy')); pay(false); };
 if (!pass && query.get('buy')) { continueOrder(query.get('buy')); pass = startedHere(); }
 if (!pass) { showBuy(notPaid); if (fromApp) payNow(); } // sent here by the Buy button inside Instagram
 else {
