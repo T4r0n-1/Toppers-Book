@@ -53,11 +53,32 @@ async function onSignedIn() {
     $('#admin-who').textContent = me.email; $('#admin-who').hidden = false; $('#sign-out').hidden = false;
     $('#setup-warning').hidden = me.uploadReady;
     $('#upload-button').disabled = !me.uploadReady;
+    showPack(me.pack);
   } catch (error) {
     $('#sign-out').hidden = false;
     gate(error.status === 403 && !/ADMIN_EMAILS/.test(error.message) ? `${user.email} is not allowed in the admin panel. Sign out and use the owner account.` : error.message, false);
   }
 }
+
+// ---- Paid ₹99 pack: goes to private storage, never to GitHub ----
+function showPack(pack) {
+  const missing = [!pack.storage && 'BOOKS (R2 bucket)', !pack.database && 'DB (D1 database)', !pack.payments && 'live Razorpay keys'].filter(Boolean);
+  const node = $('#pack-state');
+  node.dataset.kind = missing.length ? 'error' : pack.size ? 'ok' : 'warn';
+  node.textContent = missing.length ? `Not ready. Missing in Cloudflare Pages settings: ${missing.join(', ')}.`
+    : pack.size ? `On sale now. The uploaded PDF is ${(pack.size / 1024 / 1024).toFixed(1)} MB. Uploading again replaces it.` : 'No PDF yet, so the pack is not on sale.';
+  $('#pack-button').disabled = !pack.storage;
+}
+$('#pack-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const file = $('#pack-input').files[0], node = $('#pack-state'); if (!file) return;
+  const say = (text, kind) => { node.textContent = text; node.dataset.kind = kind; };
+  if (file.size > 50 * 1024 * 1024) return say('This PDF is over 50 MB. Compress it first and choose it again.', 'error');
+  $('#pack-button').disabled = true; say('Uploading…', '');
+  try { await api('pack', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file }); $('#pack-form').reset(); showPack((await api('me')).pack); }
+  catch (error) { say(error.message, 'error'); }
+  finally { $('#pack-button').disabled = false; }
+});
 
 // ---- First-page preview with the bundled pdf.js (no outside servers) ----
 let pdfjs;

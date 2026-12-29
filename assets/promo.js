@@ -1,4 +1,5 @@
-// Toppers Books: revision batch promo. Adds the "Revision batch" tab, a pop-up and a small reminder button.
+// Toppers Books: revision batch promo. Adds the "Revision batch" tab and the banner beside free PDFs.
+// Its pop-up and small reminder button are switched off (showPopup), because the ₹99 pack has the pop-up now.
 // CHANGE SETTINGS HERE ONLY. batch.html reads the same values.
 // <script data-promo="...">: popup = tab + pop-up + reminder button, tab = menu tab only,
 // pdf = banner beside the PDF on computers; on phones the small card, plus the banner after the last page.
@@ -6,9 +7,10 @@ window.TBBatch = {
   examDate: '2027-02-16',        // first day of CBSE Class 10 boards
   batchStart: '2026-12-28',      // day 1 of the 50-day plan
   whatsapp: '918384871987',
-  regularFee: '₹4,000',          // shown on its own once the offer is over
+  showPopup: false,              // true brings back the batch pop-up and the small moving card
+  regularFee: '₹4,000',          // shown cut beside the offer fee, and on its own once the offer is over
   offerFee: '₹1,999',
-  offerTill: '2026-12-25',       // last day of the offer, until midnight in India. The offer then ends by itself
+  offerTill: null,               // no end date. A date like '2027-01-05' shows a countdown and ends the offer by itself at midnight
   feeFor: 'for the full 50-day batch',
   page: '/batch.html',
   popupAfterSeconds: 1.2         // counted after the book-opening intro finishes
@@ -19,7 +21,7 @@ window.TBBatch = {
   // Whole days left, counted on the Indian calendar whatever the phone's time zone is.
   C.today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   C.daysLeft = () => Math.round((Date.parse(C.examDate) - Date.parse(C.today())) / 864e5);
-  C.offerMs = () => Date.parse(C.offerTill + 'T23:59:59+05:30') - new Date().getTime();
+  C.offerMs = () => !C.offerTill ? Infinity : Date.parse(C.offerTill + 'T23:59:59+05:30') - new Date().getTime();
   C.offerOn = () => C.offerMs() > 0;
   C.fee = () => C.offerOn() ? C.offerFee : C.regularFee;
   C.offerDate = () => new Date(C.offerTill + 'T12:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -87,7 +89,7 @@ window.TBBatch = {
     if (C.daysLeft() <= 0) return;                       // boards have started: show nothing
     const nav = document.getElementById('nav-links');
     if (nav && !nav.querySelector(`[href="${C.page}"]`)) { const a = el('a', '', 'Revision batch'); a.href = C.page; nav.append(a); }
-    if (onPage || MODE === 'tab') return;
+    if (onPage || MODE === 'tab' || (MODE === 'popup' && !C.showPopup)) return;
 
     const css = el('style'); css.textContent = C.papersCss + C.calendarCss + `
 .tbp{border:0;padding:0;width:min(780px,calc(100vw - 28px));max-height:calc(100dvh - 24px);border-radius:22px;background:#FFFDF8;color:#2D2752;font-family:Inter,system-ui,sans-serif;box-shadow:0 24px 70px #1a143d80;overflow:auto}
@@ -151,7 +153,7 @@ window.TBBatch = {
       const price = () => {
         pr.replaceChildren(); if (C.offerOn()) { const s = el('s', '', C.regularFee); s.setAttribute('aria-label', 'Regular fee ' + C.regularFee); pr.append(s); }
         pr.append(el('b', '', C.fee()));
-        till.replaceChildren(); if (C.offerOn()) { const t = el('time', '', C.clock()); till.append(`Offer till ${C.offerDate()}. Ends in `, t); }
+        till.replaceChildren(); if (C.offerOn() && C.offerTill) { const t = el('time', '', C.clock()); till.append(`Offer till ${C.offerDate()}. Ends in `, t); }
       };
       price(); f.append(pr, el('p', '', C.feeFor), till);
       const tick = setInterval(() => { const t = till.querySelector('time'); if (t && C.offerOn()) t.textContent = C.clock(); else if (t) price(); }, 1000);
@@ -181,7 +183,7 @@ window.TBBatch = {
       const n = C.daysLeft(); if (n <= 0) return;
       const a = el('button', 'tbp-pill'), me = el('span', 'tbp-me'), body = el('span'), text = el('span', 'tbp-pt'), mini = el('span', 'tbp-mini'), line = el('span');
       a.type = 'button'; a.setAttribute('aria-haspopup', 'dialog'); a.setAttribute('aria-label', `Revision Batch, ${n} ${daysText(n)}. Enroll now`);
-      const lines = () => [`${n} ${daysText(n)}`, C.offerOn() ? `${C.fee()} till ${C.offerDate().slice(0, 6)}` : `${C.fee()} full batch`, 'Live class + PDFs'];
+      const lines = () => [`${n} ${daysText(n)}`, C.offerOn() && C.offerTill ? `${C.fee()} till ${C.offerDate().slice(0, 6)}` : `${C.fee()} full batch`, 'Live class + PDFs'];
       let i = 0; line.textContent = lines()[0];
       text.append(el('b', '', 'Revision Batch'), line); mini.append(el('i'), el('b', '', String(n))); const pic = el('img'); pic.src = '/assets/brand/tarun-gupta.webp'; pic.alt = ''; body.append(pic);
       const card = el('span', 'tbp-card'); card.append(text, mini); me.append(body);
@@ -193,7 +195,7 @@ window.TBBatch = {
       a.onclick = () => { clearTimeout(still); show(); };
       document.body.append(a);
     };
-    if (MODE === 'pdf') { side(); return pill(); }     // never open the big pop-up over a PDF by itself
+    if (MODE === 'pdf') { side(); if (C.showPopup) pill(); return; }     // never open the big pop-up over a PDF by itself
     // Every time the site is opened or reloaded. Moving between pages in the same visit shows only the button.
     const reload = performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
     try { if (sessionStorage.getItem(KEY) && !reload) return pill(); } catch {}

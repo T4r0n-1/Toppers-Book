@@ -28,6 +28,7 @@ test('batch page has no inline scripts, which the site security policy blocks', 
 });
 test('the offer price ends by itself at midnight in India on the last day', async () => {
   const last = await at('2026-12-25T18:29:00Z'), after = await at('2026-12-25T18:30:00Z');
+  last.offerTill = after.offerTill = '2026-12-25';
   assert.equal(last.fee(), '₹1,999'); assert.equal(last.clock(), '00:00:59');
   assert.equal(after.offerOn(), false); assert.equal(after.fee(), '₹4,000');
 });
@@ -46,5 +47,9 @@ test('the small card can open the pop-up on pages where the pop-up was already s
   assert.match(await read('assets/promo.js'), /function show\(\)/); // hoisted, because the card is drawn before this line runs
 });
 test('the PDF page shows the banner without opening the big pop-up by itself', async () => {
-  assert.match(await read('assets/promo.js'), /MODE === 'pdf'\) \{ side\(\); return pill\(\); \}/);
+  assert.match(await read('assets/promo.js'), /MODE === 'pdf'\) \{ side\(\); if \(C\.showPopup\) pill\(\); return; \}/);
+});
+test('the batch is ₹1,999 with ₹4,000 cut, has no end date, and its pop-up is off', async () => {
+  const C = await at('2027-01-20T10:00:00Z');
+  assert.equal(C.offerOn(), true); assert.equal(C.fee(), '₹1,999'); assert.equal(C.regularFee, '₹4,000'); assert.equal(C.showPopup, false);
 });
