@@ -34,7 +34,8 @@ export async function waitUntilPaid(order, tries = 20) {
 // - normal browsers: Razorpay's own window, with PhonePe/GPay/Paytm on phones and a UPI QR code on computers;
 // - Instagram and similar in-app browsers, where that window does not open: Buy first asks the app to open the
 //   pack page in the phone's browser (?buy=<key>), and Razorpay's window starts there;
-// - if the app stays put: Razorpay's older full page. It always opens but has no UPI app buttons or QR code.
+// - "pay here" inside the app, offered after that: Razorpay's older full page. It always opens, but UPI app buttons
+//   and QR codes cannot be added to it, and opening UPI apps from inside another app needs that app's support.
 //   It comes back to /pack.html: paid through /api/pack/return, cancelled with ?pay=cancelled.
 export const inApp = (ua = navigator.userAgent) => /Instagram|Barcelona|FBAN|FBAV|FB_IAB|Snapchat|LinkedInApp|\bLine\/|; wv\)/.test(ua);
 export const isAndroid = (ua = navigator.userAgent) => /Android/.test(ua);
@@ -47,8 +48,8 @@ export function browserLink(host, key, ua = navigator.userAgent) {
   if (app) return `${app}://extbrowser/?url=${encodeURIComponent('https://' + page)}`;
   return /FBAN|FBAV/.test(ua) ? 'x-safari-https://' + page : '';
 }
-const TRIED = 'tb-pack-tried'; // the browser was tried once in this visit: the next press pays right here
-const tried = set => { try { return set ? sessionStorage.setItem(TRIED, '1') : sessionStorage.getItem(TRIED); } catch { return '1'; } };
+const TRIED = 'tb-pack-tried'; // the browser was tried in this visit, so "pay here" is offered, also after an error page
+export const tried = set => { try { return set ? sessionStorage.setItem(TRIED, '1') : sessionStorage.getItem(TRIED); } catch { return '1'; } };
 // The purchase started here, even before its order exists. Both browsers use this key, so it can be paid only once.
 export const startedHere = () => { const p = read(ORDER); return valid(p) ? p : /^[a-f0-9]{64}$/.test(p?.key || '') ? { key: p.key } : null; };
 export const continueOrder = key => { if (/^[a-f0-9]{64}$/.test(key || '')) write(ORDER, { key }); };
@@ -106,18 +107,18 @@ function razorpayWindow(order, pass, { say, busy }) {
   checkout.open(); say('');
 }
 let shown = 0;
-export async function buy({ say, busy }) {
+// here: pay inside the app. stayed: called once the browser was tried, to offer that choice.
+export async function buy({ say, busy, here = false, stayed = () => {} }) {
   busy(true);
   const inside = inApp();
-  if (inside && !tried()) {
+  if (inside && !here) {
     if (!startedHere()) continueOrder([...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''));
     const mine = startedHere(), link = mine && browserLink(location.host, mine.key);
     if (link) {
-      say(isAndroid() ? 'Opening your browser…' : 'Opening your browser. If a message comes up, choose Open.');
+      say('Opening your browser. If a message comes up, choose Open.');
       const left = await leaveApp(link);
-      if (left) { busy(false); return say('Continue in your browser. To pay here instead, press the button again.'); }
-      // iPhone may still be showing its "open outside" message, so do not move the page under it.
-      if (!isAndroid()) { busy(false); return say('If your browser did not open, press the button again to pay here.'); }
+      busy(false); stayed();
+      return say(left ? 'Continue in your browser.' : 'If your browser did not open, press the button again, or pay here.');
     }
   }
   say('Opening Razorpay…');

@@ -285,7 +285,7 @@ Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `a
 - Payment: normal browsers get Razorpay's window (UPI apps on phones, QR code on computers). It does not open inside
   Instagram and Facebook, so there Buy first opens the page in the phone's browser (`intent://` on Android,
   `instagram://extbrowser` on iPhone, undocumented). `?buy=<key>` carries one order key across both browsers, so it can be paid only
-  once. If the app does not let go, Razorpay's older hosted page is used; it only takes a typed UPI ID and posts back to `/api/pack/return`.
+  once. After the first try a "Pay here" button offers Razorpay's older hosted page. UPI app buttons cannot be added to it; it posts back to `/api/pack/return`.
 - New phone: "Already paid?" asks for the Razorpay payment ID and the mobile number used to pay.
 - A buyer can share a downloaded PDF. There is no watermark or DRM on this pack.
 
