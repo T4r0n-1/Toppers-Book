@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequest } from '../functions/api/[[path]].js';
-import { passFromHash } from '../assets/pack.js';
+import { checkoutFields, passFromHash } from '../assets/pack.js';
 
 const realFetch = globalThis.fetch;
 let payments, orders, made;
@@ -79,4 +79,19 @@ test('other sites cannot start orders, and only the owner can upload the paid PD
   const env = setup();
   assert.equal((await call(env, 'pack/order', {}, { Origin: 'https://evil.test' })).status, 403);
   assert.equal((await call(env, 'admin/pack', '%PDF-x')).status, 401);
+});
+test('Razorpay sends the buyer back with the pass only when its signature is right', async () => {
+  const env = setup(), o = await data(call(env, 'pack/order', {}));
+  const back = (fields, at = env) => onRequest({ env: at, request: new Request('https://store.test/api/pack/return', { method: 'POST', headers: { Origin: 'https://api.razorpay.com' }, body: new URLSearchParams(fields) }) });
+  const signed = (id, secret = 's') => ({ razorpay_order_id: id, razorpay_payment_id: 'pay_1', razorpay_signature: createHmac('sha256', secret).update(id + '|pay_1').digest('hex') });
+  const ok = await back(signed(o.orderId)); assert.equal(ok.status, 303);
+  assert.equal(ok.headers.get('Location'), `https://store.test/pack.html#${o.orderId}.${o.key}`);
+  assert.equal((await open(env, o)).status, 403, 'still locked until the payment is captured');
+  for (const bad of [signed(o.orderId, 'wrong'), signed('order_unknown'), { ...signed(o.orderId), razorpay_signature: '' }, { 'error[code]': 'BAD_REQUEST_ERROR' }]) assert.equal((await back(bad)).headers.get('Location'), 'https://store.test/pack.html?pay=failed');
+  assert.equal((await back(signed(o.orderId, ''), { ...env, RAZORPAY_KEY_SECRET: '' })).headers.get('Location'), 'https://store.test/pack.html?pay=failed');
+});
+test('checkout opens as a full Razorpay page that the site policy allows', () => {
+  const f = checkoutFields({ keyId: 'rzp_live_x', orderId: 'order_1', amount: 9900 }, 'https://store.test');
+  assert.equal(f.callback_url, 'https://store.test/api/pack/return'); assert.equal(f.cancel_url, 'https://store.test/pack.html?pay=cancelled');
+  assert.match(readFileSync(new URL('../_headers', import.meta.url), 'utf8'), /form-action 'self' https:\/\/api\.razorpay\.com/);
 });

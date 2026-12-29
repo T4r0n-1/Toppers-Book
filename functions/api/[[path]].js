@@ -242,7 +242,7 @@ async function limitedText(request) {
   return new TextDecoder().decode(bytes);
 }
 async function bodyJson(request) { let body; try { body = JSON.parse(await limitedText(request)); } catch (error) { if (error instanceof HttpError) throw error; fail(400, 'Invalid request body.'); } if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'Invalid request body.'); return body; }
-const packTools = { fail, json, gateway, bodyJson, validatePayment };
+const packTools = { fail, json, gateway, bodyJson, validatePayment, checkSignature };
 // Owner-only admin panel (/admin.html). See functions/_lib/admin.js.
 async function admin(request, env, path) {
   const action = path[1]; const method = request.method;

@@ -1,5 +1,5 @@
 // /pack.html: the sale page for new visitors; downloads and chapters for buyers.
-import { api, buy, fileUrl, forgetPass, passFromHash, passLink, savePass, savedPass, unpaidOrder } from './pack.js?v=2';
+import { api, buy, fileUrl, forgetPass, passFromHash, passLink, savePass, savedPass, unpaidOrder, waitUntilPaid } from './pack.js?v=4';
 import { chapters } from './pack-chapters.js?v=2';
 import { start } from './viewer.js?v=3';
 const $ = s => document.querySelector(s);
@@ -61,15 +61,25 @@ $('#restore-form').onsubmit = async event => {
 };
 
 // The pass can come from the link (just paid), this browser, or an order paid while the page was closed.
-const pass = passFromHash(location.hash) || savedPass() || unpaidOrder();
-if (!pass) showBuy();
+const linked = passFromHash(location.hash), back = new URLSearchParams(location.search).get('pay');
+const pass = linked || savedPass() || unpaidOrder();
+const UNSURE = 'Your payment is not confirmed yet. If money was deducted, do not pay again: open this page in a few minutes and your pack will be here.';
+if (back) history.replaceState(null, '', location.pathname + location.hash);
+const notPaid = back ? 'Payment was not completed. You can try again.' : '';
+if (!pass) showBuy(notPaid);
 else {
   try {
-    const now = await api('status', pass);
+    let now = await api('status', pass);
+    // Just back from Razorpay: the bank can take a few seconds to confirm.
+    if (now.status === 'pending' || (now.status === 'created' && (linked || (back && now.started)))) {
+      show('paid'); $('#paid-body').hidden = true; $('#paid-title').textContent = 'Confirming your payment…'; $('#paid-status').textContent = 'Please keep this page open.';
+      if (await waitUntilPaid(pass, linked ? 20 : 4)) now = await api('status', pass);
+      else now = { status: 'unsure' };
+    }
     // The pass stays in the address, so "Open in browser" from Instagram keeps the purchase.
     if (now.status === 'paid') { savePass(pass); history.replaceState(null, '', passLink(pass)); showPaid(pass, now.paymentId); }
-    else if (now.status === 'pending') showBuy('Your payment is still being confirmed. Do not pay again. Refresh this page in a minute.');
-    else { if (now.status === 'refunded') forgetPass(); showBuy(now.status === 'refunded' ? 'This purchase was refunded.' : ''); }
+    else if (now.status === 'unsure') showBuy(UNSURE);
+    else { if (now.status === 'refunded') forgetPass(); showBuy(now.status === 'refunded' ? 'This purchase was refunded.' : notPaid); }
   } catch (error) {
     if (error.status === 403) { forgetPass(); showBuy(); }
     else { show('paid'); $('#paid-title').textContent = 'We could not check your purchase'; $('#paid-status').textContent = 'Check your internet and refresh this page.'; }

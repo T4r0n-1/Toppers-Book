@@ -108,12 +108,27 @@ async function file(env, url, tools) {
   } });
 }
 
+// Razorpay's own payment page sends the buyer back here with a form POST (callback_url), so this one
+// request comes from Razorpay's origin. Only a signature made with our key secret gets the pass.
+async function back(request, env, url, tools) {
+  const go = to => new Response(null, { status: 303, headers: { Location: url.origin + '/pack.html' + to, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+  let form; try { form = await request.formData(); } catch { return go('?pay=failed'); }
+  const orderId = String(form.get('razorpay_order_id') || ''), paymentId = String(form.get('razorpay_payment_id') || '');
+  if (!packConfigured(env) || !ORDER.test(orderId) || !PAYMENT.test(paymentId)
+    || !await tools.checkSignature(env.RAZORPAY_KEY_SECRET, orderId + '|' + paymentId, String(form.get('razorpay_signature') || ''))) return go('?pay=failed');
+  const order = await find(env, orderId);
+  if (!order || order.pack_id !== PACK.id) return go('?pay=failed');
+  // The PDFs stay locked until the page's own status check sees the payment captured.
+  return go('#' + order.id + '.' + order.access_key);
+}
+
 export async function packApi(request, env, path, tools) {
   const url = new URL(request.url), action = path[1], method = request.method;
-  if (path.length !== 2 || !['config', 'order', 'status', 'restore', 'file'].includes(action)) tools.fail(404, 'Endpoint not found.');
+  if (path.length !== 2 || !['config', 'order', 'status', 'restore', 'file', 'return'].includes(action)) tools.fail(404, 'Endpoint not found.');
   if (method !== (['config', 'file'].includes(action) ? 'GET' : 'POST')) tools.fail(405, 'Method not allowed.');
   if (action === 'config') return config(env, tools);
   if (action === 'file') return file(env, url, tools);
+  if (action === 'return') return back(request, env, url, tools);
   if (request.headers.get('Origin') !== url.origin) tools.fail(403, 'Open checkout from the Toppers Books website.');
   if (!packConfigured(env)) tools.fail(503, 'Payment is not open yet. Please try again soon.');
   const body = await tools.bodyJson(request);
