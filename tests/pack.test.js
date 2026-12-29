@@ -21,18 +21,18 @@ function setup({ uploaded = true, ...extra } = {}) {
   payments = new Map(); orders = new Map(); made = 0;
   const sql = new DatabaseSync(':memory:'); sql.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
   const DB = { prepare: q => ({ args: [], bind(...a) { this.args = a; return this; }, async first() { return sql.prepare(q).get(...this.args) ?? null; }, async run() { return sql.prepare(q).run(...this.args); } }), async batch(list) { for (const s of list) await s.run(); } };
-  const files = new Map(uploaded ? [['packs/board-pack-30.pdf', '%PDF-1.7 paid']] : []);
+  const files = new Map([['maths', '%PDF-1.7 paid'], ['science', '%PDF-1.7 science']].filter(([s]) => uploaded === true || uploaded === s).map(([s, v]) => [`packs/revision-99-${s}.pdf`, v]));
   const BOOKS = { head: async k => files.has(k) ? { size: files.get(k).length } : null, get: async k => files.has(k) ? { size: files.get(k).length, body: files.get(k) } : null, put: async (k, v) => { files.set(k, v); } };
   return { DB, BOOKS, RAZORPAY_KEY_ID: 'rzp_live_x', RAZORPAY_KEY_SECRET: 's', RAZORPAY_WEBHOOK_SECRET: 'w', ...extra };
 }
 const call = (env, path, body, headers = {}) => onRequest({ env, request: new Request('https://store.test/api/' + path, body === undefined ? { headers } : { method: 'POST', headers: { Origin: 'https://store.test', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) }) });
 const data = async r => (await r).json();
 const pay = (order, over = {}) => { const p = { id: 'pay_' + order.orderId.slice(6), order_id: order.orderId, status: 'captured', captured: true, amount: 9900, currency: 'INR', amount_refunded: 0, contact: '+918384871987', ...over }; payments.set(p.id, p); return p; };
-const open = (env, o, extra = '') => call(env, `pack/file?order=${o.orderId}&key=${o.key}${extra}`);
+const open = (env, o, extra = '') => call(env, `pack/file?subject=maths&order=${o.orderId}&key=${o.key}${extra}`);
 
 test('the pack is closed until live keys and the uploaded PDF are both there', async () => {
   assert.equal((await data(call(setup(), 'pack/config'))).open, true);
-  for (const env of [setup({ uploaded: false }), setup({ RAZORPAY_KEY_ID: 'rzp_test_x' }), setup({ DB: null }), setup({ BOOKS: null })]) {
+  for (const env of [setup({ uploaded: false }), setup({ uploaded: 'maths' }), setup({ RAZORPAY_KEY_ID: 'rzp_test_x' }), setup({ DB: null }), setup({ BOOKS: null })]) {
     assert.equal((await data(call(env, 'pack/config'))).open, false);
     assert.equal((await call(env, 'pack/order', {})).status, 503); assert.equal(made, 0);
   }
@@ -41,7 +41,7 @@ test('the price is ₹99 from the server and the PDF stays locked until Razorpay
   const env = setup(), o = await data(call(env, 'pack/order', { amount: 1 }));
   assert.equal(o.amount, 9900); assert.equal(orders.get(o.orderId).amount, 9900); assert.ok(passFromHash(`#${o.orderId}.${o.key}`));
   assert.equal((await open(env, o)).status, 403);
-  assert.equal((await call(env, 'pack/file')).status, 403);
+  assert.equal((await call(env, 'pack/file?subject=maths')).status, 403);
   for (const bad of [{ status: 'failed', captured: false }, { status: 'authorized', captured: false }]) { pay(o, bad); assert.notEqual((await data(call(env, 'pack/status', o))).status, 'paid'); assert.equal((await open(env, o)).status, 403); }
   pay(o, { amount: 100 }); assert.equal((await call(env, 'pack/status', o)).status, 409); assert.equal((await open(env, o)).status, 403);
   pay(o); assert.equal((await data(call(env, 'pack/status', o))).status, 'paid');
@@ -49,6 +49,9 @@ test('the price is ₹99 from the server and the PDF stays locked until Razorpay
   assert.match(file.headers.get('Cache-Control'), /no-store/); assert.match(file.headers.get('Content-Disposition'), /^inline/);
   assert.match((await open(env, o, '&download=1')).headers.get('Content-Disposition'), /^attachment/);
   assert.equal((await open(env, { ...o, key: 'a'.repeat(64) })).status, 403);
+  const science = await call(env, `pack/file?subject=science&order=${o.orderId}&key=${o.key}`);
+  assert.equal(await science.text(), '%PDF-1.7 science'); assert.match(science.headers.get('Content-Disposition'), /Science\.pdf/);
+  assert.equal((await call(env, `pack/file?subject=toString&order=${o.orderId}&key=${o.key}`)).status, 404);
 });
 test('buying again reuses the unpaid order and never charges a buyer twice', async () => {
   const env = setup(), o = await data(call(env, 'pack/order', {}));
