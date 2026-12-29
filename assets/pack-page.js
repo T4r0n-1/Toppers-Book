@@ -1,5 +1,6 @@
 // /pack.html: the sale page for new visitors; downloads and chapters for buyers.
-import { api, buy, fileUrl, forgetPass, passFromHash, passLink, savePass, savedPass, unpaidOrder, waitUntilPaid } from './pack.js?v=8';
+import { api, buy, fileUrl, forgetPass, passFromHash, passLink, priceBox, savePass, savedPass, unpaidOrder, waitUntilPaid } from './pack.js?v=9';
+import { setNow, showPrice } from './pack-offer.js';
 import { chapters } from './pack-chapters.js?v=2';
 import { start } from './viewer.js?v=3';
 const $ = s => document.querySelector(s);
@@ -11,7 +12,8 @@ const show = id => { for (const x of ['sale', 'paid', 'reader']) $('#' + x).hidd
 function showBuy(message = '') {
   show('sale'); $('#pack-note').textContent = message;
   if (location.hash === '#restore') { $('#restore').open = true; $('#restore').scrollIntoView(); }
-  api('config').then(c => { if (!c.open) { lock(true); $('#pack-note').textContent = 'The pack is coming soon. Please check again later.'; } }).catch(() => {});
+  const draw = () => { $('#price-box').replaceChildren(priceBox()); showPrice(); }; draw();
+  api('config').then(c => { setNow(c.now); draw(); if (!c.open) { lock(true); $('#pack-note').textContent = 'The pack is coming soon. Please check again later.'; } }).catch(() => {});
 }
 function showPaid(pass, paymentId) {
   show('paid'); $('#paid-title').textContent = 'Your pack is ready'; $('#paid-status').textContent = ''; $('#paid-body').hidden = false;

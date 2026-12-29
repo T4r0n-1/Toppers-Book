@@ -1,13 +1,17 @@
-import test, { before, after } from 'node:test';
+import test, { before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequest } from '../functions/api/[[path]].js';
 import { checkoutFields, passFromHash } from '../assets/pack.js';
+import { OFFER, endsAt, offerOn, price, timeLeft } from '../assets/pack-offer.js';
 
 const realFetch = globalThis.fetch;
 let payments, orders, made;
+// These tests run during the offer, whatever today's date is.
+before(() => mock.timers.enable({ apis: ['Date'], now: endsAt - 2 * 864e5 }));
+after(() => mock.timers.reset());
 before(() => { globalThis.fetch = async (url, options = {}) => {
   const path = String(url).replace('https://api.razorpay.com/v1/', '');
   if (path === 'orders') { const o = JSON.parse(options.body); made += 1; const id = 'order_T' + made; orders.set(id, o); return Response.json({ id, ...o }); }
@@ -94,4 +98,18 @@ test('checkout opens as a full Razorpay page that the site policy allows', () =>
   const f = checkoutFields({ keyId: 'rzp_live_x', orderId: 'order_1', amount: 9900 }, 'https://store.test');
   assert.equal(f.callback_url, 'https://store.test/api/pack/return'); assert.equal(f.cancel_url, 'https://store.test/pack.html?pay=cancelled');
   assert.match(readFileSync(new URL('../_headers', import.meta.url), 'utf8'), /form-action 'self' https:\/\/api\.razorpay\.com/);
+});
+test('the offer ends at midnight in India and the server then charges the regular price', async () => {
+  assert.equal(new Date(endsAt).toISOString(), new Date(Date.parse(OFFER.till + 'T18:30:00Z')).toISOString());
+  assert.equal(offerOn(endsAt - 1), true); assert.equal(offerOn(endsAt), false);
+  assert.equal(price(endsAt - 1), 99); assert.equal(price(endsAt), 299);
+  assert.deepEqual(timeLeft(endsAt - 90061e3).map(([n]) => n), [1, 1, 1, 1]); assert.deepEqual(timeLeft(endsAt + 5e3).map(([n]) => n), [0, 0, 0, 0]);
+  const env = setup(), early = await data(call(env, 'pack/order', {})); assert.equal(early.amount, 9900);
+  mock.timers.setTime(endsAt);
+  try {
+    assert.equal((await data(call(env, 'pack/config'))).amount, 29900);
+    const late = await data(call(env, 'pack/order', early)); assert.notEqual(late.orderId, early.orderId); assert.equal(late.amount, 29900); assert.equal(orders.get(late.orderId).amount, 29900);
+    pay(late); assert.equal((await call(env, 'pack/status', late)).status, 409); // ₹99 does not open a ₹299 order
+    pay(early); assert.equal((await data(call(env, 'pack/status', early))).status, 'paid'); // Razorpay page opened during the offer
+  } finally { mock.timers.setTime(endsAt - 2 * 864e5); }
 });

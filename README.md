@@ -276,6 +276,8 @@ Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `a
   bucket as `packs/revision-99-maths.pdf` and `packs/revision-99-science.pdf`. Never commit them. Uploading again replaces that file for all buyers.
 - The pack goes on sale by itself once both PDFs, `DB`, `BOOKS` and live Razorpay keys exist. It does
   not depend on `SALES_OPEN`, which is only for the Maths book.
+- Price and offer: change only `assets/pack-offer.js`. `till` is the last day of the offer (ends at midnight in India); to extend it,
+  change that date. After it, the server charges `regular` and every page shows it by itself.
 - The price is set on the server. `/api/pack/file` sends the PDF only for an order Razorpay reports as
   captured, with that order's random access key. Table `pack_orders` is created on first use.
 - The existing webhook also handles pack orders; a full refund locks the PDF again.

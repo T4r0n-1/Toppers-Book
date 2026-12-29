@@ -2,10 +2,10 @@
 .pk{border:0;padding:0;width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 24px);border-radius:20px;background:#FFFDF8;color:#2D2752;font-family:Inter,system-ui,sans-serif;box-shadow:0 24px 70px #1a143d80;overflow:auto}
 .pk[open]{animation:pk-in .35s cubic-bezier(.2,.8,.3,1)}@keyframes pk-in{from{opacity:0;transform:translateY(24px)}}
 .pk::backdrop{background:#1f1942b8}
-.pk-pic{display:block;width:100%;height:auto}
 .pk-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:#2D2752;color:#fff;font-size:26px;line-height:1;cursor:pointer}
-.pk-b{padding:22px 24px 14px}.pk-b h2{margin:0 0 8px;font:700 24px/1.25 Poppins,sans-serif;letter-spacing:-.4px;color:#2D2752;text-wrap:balance}
-.pk-l{margin:0 0 18px;font-size:16px;line-height:1.5;color:#4b4568}
+.pk{width:min(680px,calc(100vw - 28px))}.pk .pks-t{height:216px;padding:24px 28px}.pk .pks-t h2{max-width:240px;font-size:42px;letter-spacing:-1.2px}.pk .pks-t p{font-size:18px}
+.pk .pks-1,.pk .pks-2{width:150px}.pk .pks-2{left:auto;right:226px;top:38px}.pk .pks-1{left:auto;right:158px;top:52px}.pk .pks-me{right:26px;top:26px;width:150px}
+.pk-b{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:center;padding:22px 28px 10px}.pk .pks-l{gap:15px;margin:0 0 12px}.pk .pks-l li{font-size:17px}
 .pk-go{display:block;box-sizing:border-box;text-align:center;text-decoration:none;width:100%;min-height:56px;padding:14px;border:0;border-radius:12px;background:#1C7A4A;color:#fff;font:600 18px/1.3 Poppins,sans-serif;cursor:pointer}.pk-go:hover{background:#166440}
 .pk-more{display:flex;justify-content:center;margin:6px 0 0}.pk-more a{padding:12px 0;font-size:15px;font-weight:600;color:#4E448A}
 /* Small card at the bottom left. One 8 second round: he rises from behind it, nods as "See inside" pops up, then goes down. */
@@ -19,20 +19,24 @@
 @keyframes pk-say{0%,11%,72%,to{transform:scale(0);opacity:0}15%{transform:scale(1.12);opacity:1}18%,68%{transform:none;opacity:1}}
 .pk-low .pk-me img{translate:0 165px}.pk-low .pk-hi{visibility:hidden}
 .pk-t{display:block;width:144px}.pk-t b{display:block;font:700 16px/1.25 Poppins,sans-serif;color:#F9C45C}.pk-t span{display:block;font-size:14px;line-height:1.35;white-space:nowrap}.pk-t .pk-new{animation:pk-line .35s ease-out}@keyframes pk-line{from{opacity:0;transform:translateY(8px)}}
-.pk-tag{flex:none;padding:9px 10px;border-radius:9px;background:#F9C45C;color:#2D2752;font:800 18px/1.2 Poppins,sans-serif;animation:pk-ring 8s .5s infinite;transform-origin:top center}
+.pk-tag{flex:none;padding:6px 10px;border-radius:9px;background:#F9C45C;color:#2D2752;text-align:center;font-family:Poppins,sans-serif;animation:pk-ring 8s .5s infinite;transform-origin:top center}.pk-tag b{display:block;font-weight:800;font-size:18px;line-height:1.2}.pk-tag s{display:block;font-weight:600;font-size:13px;line-height:1.1;text-decoration-color:#D8342B;text-decoration-thickness:2px}
 @keyframes pk-ring{0%,16%,to{transform:none}2%{transform:rotate(-13deg)}5%{transform:rotate(11deg)}8%{transform:rotate(-8deg)}11%{transform:rotate(5deg)}14%{transform:rotate(-2deg)}}
 .pk-pill:focus-visible{outline:0}
 .pks{position:relative;max-width:420px;margin:28px auto 0;border-radius:20px;overflow:hidden;background:#FFFDF8;color:#2D2752;font-family:Inter,system-ui,sans-serif;box-shadow:0 14px 40px #1a143d80}
-.pks-t{position:relative;height:228px;padding:18px;box-sizing:border-box;background:#6458A4;color:#fff;overflow:hidden}.pks-t h2{margin:0;font:800 27px/1.15 Poppins,sans-serif;letter-spacing:-.7px;color:#F9C45C}.pks-t p{margin:3px 0 0;font-size:15px;line-height:1.35;color:#fff}
+.pks-t{position:relative;height:220px;padding:18px;box-sizing:border-box;background:#6458A4;color:#fff;overflow:hidden}.pks-t h2{margin:0;font:800 27px/1.15 Poppins,sans-serif;letter-spacing:-.7px;color:#F9C45C}.pks-t p{margin:3px 0 0;font-size:15px;line-height:1.35;color:#fff}
 .pks-t img{position:absolute;height:auto}.pks-1,.pks-2{width:112px;border-radius:4px;box-shadow:0 8px 20px #1a143d80}.pks-1{left:62px;top:96px;transform:rotate(7deg)}.pks-2{left:16px;top:92px;transform:rotate(-6deg)}.pks-me{right:6px;top:82px;width:112px}
 .pks-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff;font-size:24px;line-height:1;cursor:pointer;display:none}.pks-x:hover{background:#2D2752}
-.pks-b{padding:16px 18px 18px}.pks ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:9px}.pks li{display:flex;align-items:center;gap:10px;font:600 15px/1.3 Poppins,sans-serif}.pks li::before{content:"";flex:none;width:6px;height:11px;margin:-3px 3px 0 4px;border:solid #1C7A4A;border-width:0 3px 3px 0;transform:rotate(45deg)}
-.pks-p{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#FFF1D0}.pks-p b{font:800 34px/1.1 Poppins,sans-serif}.pks-p span{font-size:15px;color:#4b4568}
+.pks-b{padding:16px 18px 18px}.pks-l{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:9px}.pks-l li{display:flex;align-items:center;gap:10px;font:600 15px/1.3 Poppins,sans-serif}.pks-l li::before{content:"";flex:none;width:6px;height:11px;margin:-3px 3px 0 4px;border:solid #1C7A4A;border-width:0 3px 3px 0;transform:rotate(45deg)}
+/* price, cut price and countdown */
+.pkp{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#FFF1D0;color:#2D2752;font-family:Inter,system-ui,sans-serif}.pkp .pkp-l{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;margin:0}.pkp-l s{font:600 21px/1.2 Poppins,sans-serif;color:#6b6480;text-decoration-color:#D8342B;text-decoration-thickness:3px}.pkp-l b{font:800 36px/1.1 Poppins,sans-serif}.pkp-l span{font-size:15px;color:#4b4568}
+.pkp-t{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.pkp-t p{grid-column:1/-1;margin:0;font:600 15px/1.3 Poppins,sans-serif;color:#B3261E}.pkp-t span{padding:6px 2px 5px;border-radius:9px;background:#2D2752;color:#fff;text-align:center}.pkp-t b{display:block;font:700 21px/1.15 Poppins,sans-serif;font-variant-numeric:tabular-nums}.pkp-t i{display:block;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#E9E5F6}
 @media(min-width:1100px){.pks-on .viewer-main{padding-right:324px}.pks-on .pks{position:fixed;right:22px;top:132px;width:280px;margin:0;max-height:calc(100dvh - 148px);overflow:auto;animation:pks-in .6s .3s cubic-bezier(.2,1.1,.4,1) both}.pks-x{display:block}.pk-read{display:none}}
 @keyframes pks-in{from{transform:translateX(320px)}}
 /* While reading he comes up three times, then only the card stays. */
 .pk-read .pk-me span,.pk-read .pk-me img,.pk-read .pk-hi,.pk-read .pk-tag{animation-iteration-count:3}.pk-end{visibility:hidden}
 .pk :focus-visible,.pks :focus-visible,.pk-pill:focus-visible .pk-card,.pack-buy :focus-visible{outline:3px solid #ED5B2C;outline-offset:2px}
+@media(max-width:640px){.pk .pks-t{height:206px;padding:16px 18px}.pk .pks-t h2{max-width:none;font-size:27px;letter-spacing:-.7px}.pk .pks-t p{font-size:15px}.pk .pks-1,.pk .pks-2{width:112px}.pk .pks-2{left:16px;right:auto;top:82px}.pk .pks-1{left:74px;right:auto;top:88px}.pk .pks-me{right:12px;top:58px;width:118px}
+.pk-b{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px 18px 4px}.pk .pks-l{grid-template-columns:1fr 1fr;gap:9px 6px;margin:0}.pk .pks-l li{gap:7px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.pk[open],.pks,.pk-pill,.pk-pill *{animation:none!important}}
 @media print{.pk,.pks,.pk-pill{display:none}}
 

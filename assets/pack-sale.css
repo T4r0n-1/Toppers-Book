@@ -14,6 +14,7 @@ html{scroll-behavior:smooth}body{margin:0}
 .ps-copy{padding:36px 0 56px}.ps-hero h1{font-size:clamp(34px,4.6vw,54px);line-height:1.08;font-weight:800;letter-spacing:-1.2px}
 .ps-copy>p:not([class]){margin:18px 0 26px;font-size:19px;max-width:34em}
 .ps .ps-years{margin:18px 0 -8px;font:700 clamp(19px,2vw,23px)/1.35 Poppins,sans-serif;text-wrap:balance}
+.ps-price{max-width:380px;min-height:138px;margin:18px 0 14px}.ps-price .pkp{margin:0}.ps-price .pkp{background:#FFFDF8}
 .ps-go{display:inline-block;min-height:56px;padding:14px 28px;border:0;border-radius:12px;background:#2D2752;color:#fff;font:700 18px/1.3 Poppins,sans-serif;cursor:pointer}
 .ps-go:hover{background:#4E448A}.ps-go:disabled{opacity:.6;cursor:not-allowed}
 .ps-note:not(:empty){margin-top:12px;font-weight:600}.ps .ps-small{margin-top:12px;font-size:15px}
