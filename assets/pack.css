@@ -8,10 +8,22 @@
 .pk-l{margin:0 0 18px;font-size:16px;line-height:1.5;color:#4b4568}
 .pk-go{display:block;box-sizing:border-box;text-align:center;text-decoration:none;width:100%;min-height:56px;padding:14px;border:0;border-radius:12px;background:#1C7A4A;color:#fff;font:600 18px/1.3 Poppins,sans-serif;cursor:pointer}.pk-go:hover{background:#166440}
 .pk-more{display:flex;justify-content:center;margin:6px 0 0}.pk-more a{padding:12px 0;font-size:15px;font-weight:600;color:#4E448A}
-.pk-pill{position:fixed;left:14px;bottom:14px;z-index:15;display:flex;align-items:center;gap:10px;min-height:52px;padding:7px 18px 7px 7px;border:0;border-radius:14px;background:#2D2752;color:#fff;font:600 15px/1.2 Poppins,sans-serif;cursor:pointer;box-shadow:0 10px 28px #1a143d73}.pk-pill[hidden]{display:none}
-.pk-pill b{padding:9px 10px;border-radius:9px;background:#F9C45C;color:#2D2752;font-weight:800;font-size:18px}
-.pk :focus-visible,.pk-pill:focus-visible,.pack-buy :focus-visible{outline:3px solid #ED5B2C;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.pk[open]{animation:none}}
+/* Small card at the bottom left. One 8 second round: he rises from behind it, nods as "See inside" pops up, then goes down. */
+.pk-pill{position:fixed;left:14px;bottom:14px;z-index:15;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font-family:Inter,system-ui,sans-serif;animation:pk-land .6s cubic-bezier(.2,1.3,.4,1) both}.pk-pill[hidden]{display:none}
+@keyframes pk-land{from{opacity:0;transform:translateY(90px) scale(.7)}}
+.pk-card{position:relative;display:flex;align-items:center;gap:10px;box-sizing:border-box;padding:10px 12px 10px 16px;border-radius:18px;background:#2D2752;box-shadow:0 10px 28px #1a143d73}.pk-pill:hover .pk-card{background:#3A3368}
+.pk-me{position:absolute;left:8px;bottom:100%;width:108px;height:150px;clip-path:inset(-30px -30px 0 -30px);pointer-events:none}.pk-me span{position:absolute;inset:0;animation:pk-rise 8s .5s infinite both}.pk-me img{position:absolute;left:0;top:0;width:108px;height:171px;max-width:none;transform-origin:50% 90%;animation:pk-nod 8s .5s infinite;transition:translate .35s}
+@keyframes pk-rise{0%{transform:translateY(160px);animation-timing-function:cubic-bezier(.2,1.2,.4,1)}9%,74%{transform:none;animation-timing-function:ease-in}81%,to{transform:translateY(160px)}}
+@keyframes pk-nod{0%,12%,27%,45%,60%,to{transform:none}16%{transform:rotate(4deg) scale(1.03)}21%{transform:rotate(-2deg)}49%{transform:rotate(-4deg) scale(1.03)}54%{transform:rotate(2deg)}}
+.pk-hi{position:absolute;left:126px;bottom:calc(100% + 44px);padding:9px 15px;border-radius:14px 14px 14px 3px;background:#F9C45C;color:#2D2752;font:700 17px/1.2 Poppins,sans-serif;white-space:nowrap;box-shadow:0 6px 16px #1a143d40;pointer-events:none;transform-origin:left bottom;animation:pk-say 8s .5s infinite both}
+@keyframes pk-say{0%,11%,72%,to{transform:scale(0);opacity:0}15%{transform:scale(1.12);opacity:1}18%,68%{transform:none;opacity:1}}
+.pk-low .pk-me img{translate:0 165px}.pk-low .pk-hi{visibility:hidden}
+.pk-t{display:block;width:144px}.pk-t b{display:block;font:700 16px/1.25 Poppins,sans-serif;color:#F9C45C}.pk-t span{display:block;font-size:14px;line-height:1.35;white-space:nowrap}.pk-t .pk-new{animation:pk-line .35s ease-out}@keyframes pk-line{from{opacity:0;transform:translateY(8px)}}
+.pk-tag{flex:none;padding:9px 10px;border-radius:9px;background:#F9C45C;color:#2D2752;font:800 18px/1.2 Poppins,sans-serif;animation:pk-ring 8s .5s infinite;transform-origin:top center}
+@keyframes pk-ring{0%,16%,to{transform:none}2%{transform:rotate(-13deg)}5%{transform:rotate(11deg)}8%{transform:rotate(-8deg)}11%{transform:rotate(5deg)}14%{transform:rotate(-2deg)}}
+.pk-pill:focus-visible{outline:0}
+.pk :focus-visible,.pk-pill:focus-visible .pk-card,.pack-buy :focus-visible{outline:3px solid #ED5B2C;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.pk[open],.pk-pill,.pk-pill *{animation:none!important}}
 @media print{.pk,.pk-pill{display:none}}
 
 .pack-buy{max-width:560px;margin:14px auto 0;border-radius:20px;overflow:hidden;background:#FFFDF8;color:#2D2752}.pack-buy[hidden],.pack-paid[hidden]{display:none}

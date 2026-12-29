@@ -58,7 +58,7 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 
 function popup() {
   if (savedPass()) return; // already bought: assets/nav.js names the tab "My Revision Pack"
-  const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=2'; document.head.append(css);
+  const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=3'; document.head.append(css);
 
   const d = el('dialog', 'pk'); d.setAttribute('aria-labelledby', 'pk-h');
   const x = el('button', 'pk-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
@@ -72,14 +72,30 @@ function popup() {
   b.append(h, el('p', 'pk-l', 'Class 10 Maths and Science. Important questions of every chapter that can come in your board exam. Plus case based and assertion reason questions.'), go, more);
   d.append(pic, b, x); document.body.append(d);
 
-  const pill = el('button', 'pk-pill'); pill.type = 'button'; pill.append(el('b', '', '₹99'), el('span', '', 'Maths + Science')); pill.hidden = true; document.body.append(pill);
-  const open = () => { pill.hidden = true; if (!d.open) d.showModal(); go.focus({ preventScroll: true }); };
-  d.onclose = () => { pill.hidden = false; };
+  // Small moving card, same style as the earlier Revision Batch one: the teacher doodle rises behind it and nods.
+  const LINES = ['Important questions', 'Easy tricks', 'PYQs with answers'];
+  const pill = el('button', 'pk-pill'); pill.type = 'button'; pill.hidden = true; pill.setAttribute('aria-haspopup', 'dialog');
+  pill.setAttribute('aria-label', 'Maths + Science Revision Pack, ₹99. See what is inside');
+  const me = el('span', 'pk-me'), up = el('span'), card = el('span', 'pk-card'), text = el('span', 'pk-t'), line = el('span', '', LINES[0]);
+  text.append(el('b', '', 'Maths + Science'), line); card.append(text, el('b', 'pk-tag', '₹99')); me.append(up);
+  pill.append(me, el('span', 'pk-hi', 'See inside'), card); document.body.append(pill);
+  let turn, still;
+  // The picture loads only when the card is first shown, so it never slows the page's start.
+  const showPill = () => {
+    if (!up.firstChild) { const face = el('img'); face.src = '/assets/pack/tarun-small.webp'; face.alt = ''; face.width = 108; face.height = 171; up.append(face); }
+    pill.hidden = false; clearInterval(turn);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let i = 0; turn = setInterval(() => { i = (i + 1) % LINES.length; line.textContent = LINES[i]; line.classList.remove('pk-new'); void line.offsetWidth; line.classList.add('pk-new'); }, 3500);
+  };
+  // He ducks behind the card while the page scrolls, so the page stays readable.
+  addEventListener('scroll', () => { pill.classList.add('pk-low'); clearTimeout(still); still = setTimeout(() => pill.classList.remove('pk-low'), 1200); }, { passive: true });
+  const open = () => { pill.hidden = true; clearInterval(turn); if (!d.open) d.showModal(); go.focus({ preventScroll: true }); };
+  d.onclose = showPill;
   x.onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); }; pill.onclick = open;
 
   const reload = performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
   let seen = false; try { seen = !!sessionStorage.getItem(SEEN); } catch { /* show it */ }
-  if (seen && !reload) { pill.hidden = false; return; }
+  if (seen && !reload) return showPill();
   // Wait for the book intro, and never cover a sign-in, payment or reader window.
   const first = () => {
     if (document.documentElement.classList.contains('tb-intro-on') || document.querySelector('dialog[open]') || document.hidden) return setTimeout(first, 1000);
