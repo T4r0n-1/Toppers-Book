@@ -3,7 +3,7 @@
   // The small ₹99 pack card on every page that does not already have the pack's own pop-up, banner or sale page.
   const data = document.body.dataset;
   if (!('pack' in data || 'packPopup' in data || 'packBanner' in data)) {
-    const card = () => setTimeout(() => import('/assets/pack.js?v=10').then(m => m.cardOnly()).catch(() => {}), 1200); // after the page itself is ready
+    const card = () => setTimeout(() => import('/assets/pack.js?v=11').then(m => m.cardOnly()).catch(() => {}), 1200); // after the page itself is ready
     document.readyState === 'complete' ? card() : addEventListener('load', card);
   }
   import('/assets/pack-offer.js').then(o => o.showPrice()).catch(() => {}); // the ₹99 pack's price after the offer

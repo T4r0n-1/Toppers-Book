@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 
 const read = p => readFile(new URL('../' + p, import.meta.url), 'utf8');
 const pages = ['index', 'batch', 'downloads', 'tests', 'practice', 'pack', 'corrections', 'terms', 'privacy', 'refunds', 'digital-access', 'view'];
-const links = ['/#collection', '/pack.html', '/downloads.html', '/tests.html', '/practice.html', '/batch.html'];
+const links = ['/#collection', '/pack.html', '/downloads.html', '/tests.html', '/batch.html'];
 
 test('every public page has the same tabs, and marks its own', async () => {
   for (const page of pages) {
@@ -12,7 +12,23 @@ test('every public page has the same tabs, and marks its own', async () => {
     const row = html.match(/<(div|nav) class="nav-links[^>]*>(.*?)<\/\1>/)?.[2];
     assert.ok(row, page + ' has tabs');
     assert.deepEqual([...row.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/^#/, '/#')), links, page);
-    assert.deepEqual([...row.matchAll(/href="([^"]+)"[^>]*aria-current="page"/g)].map(m => m[1]), links.filter(l => l === `/${page}.html`), page);
+    const own = page === 'practice' ? '/tests.html' : `/${page}.html`; // Maths practice is inside the MCQ Tests tab
+    assert.deepEqual([...row.matchAll(/href="([^"]+)"[^>]*aria-current=/g)].map(m => m[1]), links.filter(l => l === own), page);
     assert.match(html, /assets\/nav\.js/); assert.match(html, /assets\/promo\.js/); // promo.js removes the batch tab after the boards start
   }
+});
+
+test('MCQ Tests and Maths practice share one tab, with a switch between them', async () => {
+  for (const page of ['tests', 'practice']) {
+    const row = (await read(page + '.html')).match(/<div class="kind-switch".*?<\/div>/)?.[0];
+    assert.ok(row, page);
+    assert.deepEqual([...row.matchAll(/href="([^"]+)"/g)].map(m => m[1]), ['/tests.html', '/practice.html']);
+    assert.match(row, new RegExp(`href="/${page}\\.html" aria-current="page"`));
+  }
+});
+
+test('home opens with the pack, and the book hero is ready for when the offer ends', async () => {
+  const html = await read('index.html');
+  assert.match(html, /data-hero="pack">/); assert.match(html, /data-hero="book" hidden/);
+  assert.match(await read('assets/pack.js'), /dataset\.hero === 'pack'\) !== offerOn\(\)/);
 });

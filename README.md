@@ -293,6 +293,10 @@ Every public page has the same `.nav-links` row, written in its HTML and styled 
 To add or rename a tab, change it in all pages; `tests/nav.test.js` checks they match. `assets/nav.js` shows
 "My Revision Pack" to buyers and scrolls the open tab into view on phones. `assets/promo.js` removes the batch tab once the boards start.
 
+MCQ Tests and Maths practice share the MCQ Tests tab: `/tests.html` and `/practice.html` keep their own addresses and
+show the same `.kind-switch` at the top. The home page opens with the ₹99 pack while its offer runs (`data-hero="pack"`);
+`assets/pack.js` puts the book back (`data-hero="book"`) once `assets/pack-offer.js` says the offer is over.
+
 The Revision Batch pop-up is off (`showPopup: false` in `assets/promo.js`); its fee and offer date are there too.
 
 ## Admin panel (owner only)
