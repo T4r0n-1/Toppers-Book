@@ -79,11 +79,11 @@ const picture = (src, cls, w, h) => { const i = el('img', cls); i.src = '/assets
 const art = () => [picture('side-science.webp', 'pks-1', 300, 424), picture('side-maths.webp', 'pks-2', 300, 424), picture('tarun-small.webp', 'pks-me', 216, 342)];
 const inside = () => { const u = el('ul', 'pks-l'); for (const t of ['Important key lines', 'Easy tricks', 'PYQs with answers', 'Case based questions']) u.append(el('li', '', t)); return u; };
 
-const styles = () => { const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=5'; document.head.append(css); };
+const styles = () => { const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=6'; document.head.append(css); };
 // Small moving card, same style as the earlier Revision Batch one: the teacher doodle rises behind it and nods.
 function movingCard() {
   const LINES = [...(offerOn() ? [OFFER.name] : []), 'Important questions', 'Easy tricks', 'PYQs with answers'];
-  const pill = el('button', 'pk-pill'); pill.type = 'button'; pill.hidden = true;
+  const pill = el('a', 'pk-pill'); pill.href = PAGE; pill.hidden = true;
   pill.setAttribute('aria-label', 'Maths + Science Revision Pack, ₹' + price() + '. See what is inside');
   const me = el('span', 'pk-me'), up = el('span'), card = el('span', 'pk-card'), text = el('span', 'pk-t'), line = el('span', '', LINES[0]);
   const tag = el('span', 'pk-tag'); if (offerOn()) tag.append(el('s', '', '₹' + OFFER.regular)); tag.append(el('b', '', '₹' + price()));
@@ -117,10 +117,10 @@ function popup() {
   pay.append(priceBox(), go, more); b.append(inside(), pay);
   d.append(top, b, x); document.body.append(d);
 
-  const { pill, showPill, rest } = movingCard();
+  const { showPill, rest } = movingCard();
   const open = () => { rest(); if (!d.open) d.showModal(); go.focus({ preventScroll: true }); };
   d.onclose = showPill;
-  x.onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); }; pill.setAttribute('aria-haspopup', 'dialog'); pill.onclick = open;
+  x.onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); };
 
   const reload = performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
   let seen = false; try { seen = !!sessionStorage.getItem(SEEN); } catch { /* show it */ }
@@ -145,8 +145,14 @@ function banner() {
   const go = el('a', 'pk-go', 'See what is inside'); go.href = PAGE;
   b.append(inside(), priceBox(), go); a.append(top, b); document.getElementById('main').append(a);
   root.classList.add('pks-on'); x.onclick = () => { root.classList.remove('pks-on'); a.remove(); };
-  const { pill, showPill } = movingCard(); pill.classList.add('pk-read'); pill.onclick = () => location.assign(PAGE); showPill();
+  const { pill, showPill } = movingCard(); pill.classList.add('pk-read'); showPill();
   new IntersectionObserver(e => pill.classList.toggle('pk-end', e[0].isIntersecting)).observe(a);
+}
+
+// Every other page: only the moving card. assets/nav.js calls this.
+export function cardOnly() {
+  if (savedPass()) return;
+  api('config').then(c => { setNow(c.now); if (!c.open) return; styles(); movingCard().showPill(); }).catch(() => {});
 }
 
 if (typeof document !== 'undefined' && document.body?.dataset.packPopup !== undefined) {
