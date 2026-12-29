@@ -9,7 +9,7 @@
 .pk-go{display:block;box-sizing:border-box;text-align:center;text-decoration:none;width:100%;min-height:56px;padding:14px;border:0;border-radius:12px;background:#1C7A4A;color:#fff;font:600 18px/1.3 Poppins,sans-serif;cursor:pointer}.pk-go:hover{background:#166440}
 .pk-more{display:flex;justify-content:center;margin:6px 0 0}.pk-more a{padding:12px 0;font-size:15px;font-weight:600;color:#4E448A}
 /* Small card at the bottom left. One 8 second round: he rises from behind it, nods as "See inside" pops up, then goes down. */
-.pk-pill{position:fixed;left:14px;bottom:14px;z-index:15;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font-family:Inter,system-ui,sans-serif;animation:pk-land .6s cubic-bezier(.2,1.3,.4,1) both}.pk-pill[hidden]{display:none}
+.pk-pill{position:fixed;left:14px;bottom:14px;z-index:15;padding:0;border:0;background:none;color:#fff;text-align:left;text-decoration:none;cursor:pointer;font-family:Inter,system-ui,sans-serif;animation:pk-land .6s cubic-bezier(.2,1.3,.4,1) both}.pk-pill[hidden]{display:none}
 @keyframes pk-land{from{opacity:0;transform:translateY(90px) scale(.7)}}
 .pk-card{position:relative;display:flex;align-items:center;gap:10px;box-sizing:border-box;padding:10px 12px 10px 16px;border-radius:18px;background:#2D2752;box-shadow:0 10px 28px #1a143d73}.pk-pill:hover .pk-card{background:#3A3368}
 .pk-me{position:absolute;left:8px;bottom:100%;width:108px;height:150px;clip-path:inset(-30px -30px 0 -30px);pointer-events:none}.pk-me span{position:absolute;inset:0;animation:pk-rise 8s .5s infinite both}.pk-me img{position:absolute;left:0;top:0;width:108px;height:171px;max-width:none;transform-origin:50% 90%;animation:pk-nod 8s .5s infinite;transition:translate .35s}
@@ -21,6 +21,8 @@
 .pk-t{display:block;width:144px}.pk-t b{display:block;font:700 16px/1.25 Poppins,sans-serif;color:#F9C45C}.pk-t span{display:block;font-size:14px;line-height:1.35;white-space:nowrap}.pk-t .pk-new{animation:pk-line .35s ease-out}@keyframes pk-line{from{opacity:0;transform:translateY(8px)}}
 .pk-tag{flex:none;padding:6px 10px;border-radius:9px;background:#F9C45C;color:#2D2752;text-align:center;font-family:Poppins,sans-serif;animation:pk-ring 8s .5s infinite;transform-origin:top center}.pk-tag b{display:block;font-weight:800;font-size:18px;line-height:1.2}.pk-tag s{display:block;font-weight:600;font-size:13px;line-height:1.1;text-decoration-color:#D8342B;text-decoration-thickness:2px}
 @keyframes pk-ring{0%,16%,to{transform:none}2%{transform:rotate(-13deg)}5%{transform:rotate(11deg)}8%{transform:rotate(-8deg)}11%{transform:rotate(5deg)}14%{transform:rotate(-2deg)}}
+/* Out of the way while a test is running or someone is typing. */
+body:has(:is(#view-test,#practice-test):not([hidden])) .pk-pill,body:has(:is(input:not([type=checkbox],[type=radio]),textarea):focus) .pk-pill{display:none}
 .pk-pill:focus-visible{outline:0}
 .pks{position:relative;max-width:420px;margin:28px auto 0;border-radius:20px;overflow:hidden;background:#FFFDF8;color:#2D2752;font-family:Inter,system-ui,sans-serif;box-shadow:0 14px 40px #1a143d80}
 .pks-t{position:relative;height:220px;padding:18px;box-sizing:border-box;background:#6458A4;color:#fff;overflow:hidden}.pks-t h2{margin:0;font:800 27px/1.15 Poppins,sans-serif;letter-spacing:-.7px;color:#F9C45C}.pks-t p{margin:3px 0 0;font-size:15px;line-height:1.35;color:#fff}
