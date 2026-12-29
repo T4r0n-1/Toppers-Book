@@ -78,8 +78,8 @@ function popup() {
   const b = el('div', 'pk-b'), h = el('h2', '', 'A new page of board questions every day'); h.id = 'pk-h';
   const go = el('button', 'pk-go', 'Pay ₹99 and open the PDF'); go.type = 'button';
   const note = el('p', 'pk-note'); note.setAttribute('role', 'status');
-  const more = el('p', 'pk-more'), sample = el('a', '', 'See a free sample'), mine = el('a', '', 'Already paid?');
-  sample.href = '/view?f=toppers-code-class10-30-day-board-pack-free-sample.pdf'; mine.href = PAGE + '#restore'; more.append(sample, mine);
+  const more = el('p', 'pk-more'), mine = el('a', '', 'Already paid?');
+  mine.href = PAGE + '#restore'; more.append(mine);
   b.append(h, el('p', 'pk-l', '120 new questions with full answers for Class 10 Maths, Science and SST. Read it here or download it.'), go, note, more);
   d.append(pic, b, x); document.body.append(d);
 

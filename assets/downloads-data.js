@@ -45,19 +45,6 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
-    id: 'class10-30-day-board-pack-free-sample',
-    title: '30 Day Board Pack Free Sample',
-    classLevel: 'Class 10',
-    subject: 'General',
-    category: 'Worksheet',
-    description: 'Free sample of the 30 Day Board Pack: Day 1 questions (Maths, Science, SST) with full answers.',
-    file: '/downloads/toppers-code-class10-30-day-board-pack-free-sample.pdf',
-    preview: '/assets/download-previews/toppers-code-class10-30-day-board-pack-free-sample.webp',
-    pages: 3,
-    sizeMB: 0.2,
-    added: '2026-12-29',
-  },
-  {
     id: 'class10-surface-area-and-volume-11-formule',
     title: 'Surface Area and Volume 11 Formule',
     classLevel: 'Class 10',
