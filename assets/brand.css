@@ -22,7 +22,7 @@ h1 em,h2 em,.downloads-hero h1 em,.practice-wrap h1 em{font-style:normal;font-we
 /* Header + logo */
 .announcement{background:var(--tb-ink);color:#F4F1FF}
 .announcement .status-dot{background:var(--tb-yellow)}
-.site-header{background:#FFFDF8F2;border-bottom-color:var(--tb-line)}
+.site-header{background:#FFFDF8;border-bottom-color:var(--tb-line);backdrop-filter:none} /* no blur: it was redrawn on every frame of the moving background */
 .brand{gap:12px;line-height:1;align-items:center}
 .brand img{width:56px;height:56px;display:block;border-radius:50%}
 .brand-name{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.4px;color:var(--tb-purple)}
@@ -109,7 +109,7 @@ h1 em,h2 em,.downloads-hero h1 em,.practice-wrap h1 em{font-style:normal;font-we
 .login-mark{color:var(--tb-orange)}
 .detail-tabs button[aria-selected=true]{color:var(--tb-purple);box-shadow:0 2px var(--tb-purple)}
 .chapter-list li:before{color:var(--tb-orange);font-weight:600}
-dialog::backdrop{background:#2D2752D9}
+dialog::backdrop{background:#2D2752D9;backdrop-filter:none}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:var(--tb-orange)}
 
 @media(max-width:760px){
@@ -127,12 +127,20 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:var(--t
    Timeline (2.7s): 0-0.6s book rises in, 0.6-1.5s cover opens and the spread slides to centre,
    1.6-2.7s zoom into the page. Desktop: the page has the screen's shape.
    Phones: a portrait A4 page (1 : 1.414) that grows to the screen's height as it zooms. */
-html.tb-intro-on{--s:.38;--s0:.31;--ph:100vh;--hy:50vh;--dx:calc(var(--s) * 50vw);--clip0:calc(100% - 100vh);
+html.tb-intro-on{--s:.38;--s0:.31;--ph:100vh;--hy:50vh;--dx:calc(var(--s) * 50vw);
   background:radial-gradient(ellipse at 50% 42%,#7A6EBB 0,transparent 62%),radial-gradient(circle at 85% 12%,#F9C45C40 0,transparent 22%),radial-gradient(circle at 10% 88%,#63C2AC40 0,transparent 24%),linear-gradient(160deg,#6458A4,#3F3678) fixed;
   overflow:hidden;scroll-behavior:auto}
-@media(max-aspect-ratio:4/5){html.tb-intro-on{--s:.72;--s0:.6;--ph:141.4vw;--hy:70.7vw;--dx:0px;--clip0:calc(100% - 141.4vw)}}
-html.tb-intro-on body{overflow:hidden;position:relative;z-index:2;transform-origin:0 0;
-  clip-path:inset(0 0 var(--clip0) 0);opacity:0;
+@media(max-aspect-ratio:4/5){html.tb-intro-on{--s:.72;--s0:.6;--ph:141.4vw;--hy:70.7vw;--dx:0px}
+  /* Phones: the small page is A4, shorter than the screen, and grows to the full screen as it zooms. */
+  html.tb-intro-on body{clip-path:inset(0 0 calc(100% - 141.4vw) 0)}
+  html.tb-intro-on.tb-intro-run body{animation:tbBody 2.7s both,tbClip 2.7s both}
+  @keyframes tbClip{0%,59%{clip-path:inset(0 0 calc(100% - 141.4vw) 0);animation-timing-function:cubic-bezier(.7,0,.25,1)}100%{clip-path:inset(0)}}
+}
+/* The background holds still during the intro and behind an open window (pop-up, reader, sign-in). */
+html.tb-intro-on .tb-bg i,html.tb-intro-on .tb-bg svg,body:has(dialog[open]) .tb-bg i,body:has(dialog[open]) .tb-bg svg{animation-play-state:paused!important}
+/* The page is cut to one screen while it moves, so the browser draws only that part, once, and the
+   animation is only transform + opacity. Animating clip-path on the whole page made it stutter. */
+html.tb-intro-on body{height:100vh;overflow:hidden;position:relative;z-index:2;transform-origin:0 0;opacity:0;
   transform:translate(calc(50vw - var(--s0) * 50vw),calc(50vh - var(--s0) * var(--hy) + 12vh)) scale(var(--s0))}
 html.tb-intro-run body{animation:tbBody 2.7s both}
 .tb-intro-under,.tb-intro-over{position:fixed;left:0;top:0;width:100vw;height:var(--ph);pointer-events:none}
@@ -159,13 +167,13 @@ html.tb-intro-run .tb-cover{animation:tbOpen .95s cubic-bezier(.65,0,.3,1) .6s b
   .tb-cover-back img{height:24vw}.tb-cover-back span{font-size:4.4vw}
 }
 .tb-intro-skip{display:none}
-html.tb-intro-on .tb-intro-skip{display:block;position:fixed;right:20px;bottom:20px;z-index:4;background:#2D2752B3;color:#fff;border:1px solid #FFFFFF40;border-radius:999px;padding:9px 16px;font:600 12px var(--display);backdrop-filter:blur(6px);cursor:pointer}
+html.tb-intro-on .tb-intro-skip{display:block;position:fixed;right:20px;bottom:20px;z-index:4;background:#2D2752B3;color:#fff;border:1px solid #FFFFFF40;border-radius:999px;padding:9px 16px;font:600 12px var(--display);cursor:pointer}
 @keyframes tbBody{
-  0%{opacity:0;transform:translate(calc(50vw - var(--s0) * 50vw),calc(50vh - var(--s0) * var(--hy) + 12vh)) scale(var(--s0));clip-path:inset(0 0 var(--clip0) 0)}
+  0%{opacity:0;transform:translate(calc(50vw - var(--s0) * 50vw),calc(50vh - var(--s0) * var(--hy) + 12vh)) scale(var(--s0))}
   21%{opacity:0}
   22%{opacity:1;transform:translate(calc(50vw - var(--s) * 50vw),calc(50vh - var(--s) * var(--hy))) scale(var(--s));animation-timing-function:cubic-bezier(.65,0,.3,1)}
-  56%,59%{opacity:1;transform:translate(calc(50vw + var(--dx) - var(--s) * 50vw),calc(50vh - var(--s) * var(--hy))) scale(var(--s));clip-path:inset(0 0 var(--clip0) 0);animation-timing-function:cubic-bezier(.7,0,.25,1)}
-  100%{opacity:1;transform:translate(0,0) scale(1);clip-path:inset(0 0 calc(100% - 100vh) 0)}
+  56%,59%{opacity:1;transform:translate(calc(50vw + var(--dx) - var(--s) * 50vw),calc(50vh - var(--s) * var(--hy))) scale(var(--s));animation-timing-function:cubic-bezier(.7,0,.25,1)}
+  100%{opacity:1;transform:translate(0,0) scale(1)}
 }
 @keyframes tbBook{
   0%{opacity:0;transform:translate(calc(50vw - var(--s0) * 50vw),calc(50vh - var(--s0) * var(--hy) + 12vh)) scale(var(--s0))}
@@ -201,8 +209,7 @@ html.tb-intro-on .tb-intro-skip{display:block;position:fixed;right:20px;bottom:2
    a faint graph-paper grid plus slowly floating formulas and science icons in logo colours.
    Height is one screen, so it also sits correctly inside the shrunk page of the book intro. */
 .tb-bg{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;
-  background-image:linear-gradient(#6458A40D 1px,transparent 1px),linear-gradient(90deg,#6458A40D 1px,transparent 1px);background-size:32px 32px;
-  -webkit-mask-image:radial-gradient(ellipse 90% 80% at 50% 50%,#000 40%,#0008 100%);mask-image:radial-gradient(ellipse 90% 80% at 50% 50%,#000 40%,#0008 100%)}
+  background-image:linear-gradient(#6458A40D 1px,transparent 1px),linear-gradient(90deg,#6458A40D 1px,transparent 1px);background-size:32px 32px}
 .tb-bg{--k:1}
 .tb-bg i{--s:calc(var(--z) * var(--k));position:absolute;display:block;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);opacity:.2;
   font:700 var(--s)/1 var(--display);font-style:normal;white-space:nowrap;

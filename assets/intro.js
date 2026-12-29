@@ -66,11 +66,20 @@
   document.addEventListener('keydown', event => { if (['Escape', 'Enter', ' '].includes(event.key)) end(); }, { once: true });
   setTimeout(end, 5000);
 
-  const start = () => requestAnimationFrame(() => {
+  // Fonts and the first pictures are made ready before the book moves (0.8s at most on slow internet),
+  // because loading them in the middle of the zoom made it stutter.
+  const ready = () => {
+    const seen = [...root.querySelectorAll('img')].filter(i => i.loading !== 'lazy' && i.getBoundingClientRect().top < innerHeight);
+    return Promise.race([
+      Promise.all([document.fonts && document.fonts.ready, ...seen.map(i => i.decode().catch(() => {}))]),
+      new Promise(r => setTimeout(r, 800))
+    ]);
+  };
+  const start = () => ready().then(() => requestAnimationFrame(() => {
     if (done) return;
     root.classList.add('tb-intro-run');
-    document.body.addEventListener('animationend', event => { if (event.target === document.body) end(); });
-  });
+    document.body.addEventListener('animationend', event => { if (event.target === document.body && event.animationName === 'tbBody') end(); });
+  }));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();
 
