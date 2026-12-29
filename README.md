@@ -280,6 +280,12 @@ Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `a
 - New phone: "Already paid?" asks for the Razorpay payment ID and the mobile number used to pay.
 - A buyer can share a downloaded PDF. There is no watermark or DRM on this pack.
 
+## Tabs at the top
+
+Every public page has the same `.nav-links` row, written in its HTML and styled at the end of `assets/brand.css`.
+To add or rename a tab, change it in all pages; `tests/nav.test.js` checks they match. `assets/nav.js` shows
+"My Revision Pack" to buyers and scrolls the open tab into view on phones. `assets/promo.js` removes the batch tab once the boards start.
+
 The Revision Batch pop-up is off (`showPopup: false` in `assets/promo.js`); its fee and offer date are there too.
 
 ## Admin panel (owner only)

@@ -1,7 +1,7 @@
-// Toppers Books: revision batch promo. Adds the "Revision batch" tab and the banner beside free PDFs.
+// Toppers Books: revision batch promo. Shows the banner beside free PDFs, and removes the "Revision batch" tab once the boards start.
 // Its pop-up and small reminder button are switched off (showPopup), because the ₹99 pack has the pop-up now.
 // CHANGE SETTINGS HERE ONLY. batch.html reads the same values.
-// <script data-promo="...">: popup = tab + pop-up + reminder button, tab = menu tab only,
+// <script data-promo="...">: popup = pop-up + reminder button, tab = only the menu tab (written in each page),
 // pdf = banner beside the PDF on computers; on phones the small card, plus the banner after the last page.
 window.TBBatch = {
   examDate: '2027-02-16',        // first day of CBSE Class 10 boards
@@ -86,9 +86,9 @@ window.TBBatch = {
 
   function start() {
     const onPage = document.body.classList.contains('batch-body');
-    if (C.daysLeft() <= 0) return;                       // boards have started: show nothing
-    const nav = document.getElementById('nav-links');
-    if (nav && !nav.querySelector(`[href="${C.page}"]`)) { const a = el('a', '', 'Revision batch'); a.href = C.page; nav.append(a); }
+    if (C.daysLeft() <= 0) {                             // boards have started: take the batch tab and cards away
+      document.querySelectorAll(`.nav-links a[href="${C.page}"], [data-batch]`).forEach(a => a.remove()); return;
+    }
     if (onPage || MODE === 'tab' || (MODE === 'popup' && !C.showPopup)) return;
 
     const css = el('style'); css.textContent = C.papersCss + C.calendarCss + `
