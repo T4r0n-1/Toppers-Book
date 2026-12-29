@@ -265,14 +265,14 @@ shows a "coming soon" state. To add a PDF:
 `.gitignore` blocks PDFs everywhere except `downloads/`. Everything in `downloads/` is
 public: never put the paid book, its pages or other private files there.
 
-## 30 Day Board Pack (₹99, paid PDF)
+## Maths + Science Revision Pack (₹99, paid PDF)
 
-`/pack.html` and the pop-up on the home and Free PDFs pages sell one PDF without sign-in.
+`/pack.html` and the pop-up on the home and Free PDFs pages sell two PDFs together without sign-in.
 Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `assets/pack-page.js`.
 
-- The PDF is private: upload it from `/admin.html` ("₹99 pack PDF"). It goes to the `BOOKS` R2
-  bucket as `packs/board-pack-30.pdf`. Never commit it. Uploading again replaces it for all buyers.
-- The pack goes on sale by itself once that PDF, `DB`, `BOOKS` and live Razorpay keys exist. It does
+- The PDFs are private: upload both from `/admin.html` ("₹99 pack PDFs"). They go to the `BOOKS` R2
+  bucket as `packs/revision-99-maths.pdf` and `packs/revision-99-science.pdf`. Never commit them. Uploading again replaces that file for all buyers.
+- The pack goes on sale by itself once both PDFs, `DB`, `BOOKS` and live Razorpay keys exist. It does
   not depend on `SALES_OPEN`, which is only for the Maths book.
 - The price is set on the server. `/api/pack/file` sends the PDF only for an order Razorpay reports as
   captured, with that order's random access key. Table `pack_orders` is created on first use.

@@ -1,24 +1,58 @@
-// /pack.html: the buy card for new visitors, the full PDF for buyers.
-import { api, buy, fileUrl, forgetPass, passFromHash, passLink, savePass, savedPass, unpaidOrder } from './pack.js?v=1';
-import { start } from './viewer.js?v=2';
+// /pack.html: the sale page for new visitors; downloads and chapters for buyers.
+import { api, buy, fileUrl, forgetPass, passFromHash, passLink, savePass, savedPass, unpaidOrder } from './pack.js?v=2';
+import { chapters } from './pack-chapters.js?v=2';
+import { start } from './viewer.js?v=3';
 const $ = s => document.querySelector(s);
+const NAMES = { maths: 'Maths', science: 'Science' };
+const payButtons = [...document.querySelectorAll('[data-pay]')];
+const lock = on => payButtons.forEach(b => { b.disabled = on; });
+const show = id => { for (const x of ['sale', 'paid', 'reader']) $('#' + x).hidden = x !== id; };
 
 function showBuy(message = '') {
-  $('#viewer-status').hidden = true; $('#pack-buy').hidden = false; $('#pack-note').textContent = message;
+  show('sale'); $('#pack-note').textContent = message;
   if (location.hash === '#restore') { $('#restore').open = true; $('#restore').scrollIntoView(); }
-  api('config').then(c => { if (!c.open) { $('#pack-pay').disabled = true; $('#pack-note').textContent = 'The pack is coming soon. Please check again later.'; } }).catch(() => {});
+  api('config').then(c => { if (!c.open) { lock(true); $('#pack-note').textContent = 'The pack is coming soon. Please check again later.'; } }).catch(() => {});
 }
-async function showPdf(pass, paymentId) {
-  $('#pack-buy').hidden = true; $('#viewer-status').hidden = false; $('#viewer-status').textContent = 'Opening your PDF…';
-  $('#viewer-download').href = fileUrl(pass, true); $('#viewer-actions').hidden = false;
+function showPaid(pass, paymentId) {
+  show('paid'); $('#paid-title').textContent = 'Your pack is ready'; $('#paid-status').textContent = ''; $('#paid-body').hidden = false;
+  for (const subject of Object.keys(NAMES)) {
+    $('#dl-' + subject).href = fileUrl(pass, subject, true);
+    $('#list-' + subject).replaceChildren(...chapters[subject].map(([name, page], i) => {
+      const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('span');
+      b.type = 'button'; n.textContent = i + 1; b.append(n, name); b.onclick = () => read(pass, subject, name, page); li.append(b); return li;
+    }));
+  }
   if (paymentId) {
     const id = document.createElement('b'); id.textContent = paymentId;
     $('#pack-paid').replaceChildren('Payment ID: ', id, '. Save it to open the pack on another phone.'); $('#pack-paid').hidden = false;
   }
-  await start(fileUrl(pass), () => { $('#viewer-status').textContent = 'The PDF could not be opened here. Use the Download button, or refresh the page.'; });
 }
+let loaded = '', turn = 0;
+async function read(pass, subject, name, page) {
+  const mine = ++turn, status = $('#viewer-status'); show('reader'); window.scrollTo({ top: 0, behavior: 'instant' });
+  $('#viewer-title').textContent = NAMES[subject] + ': ' + name;
+  if (loaded !== subject) {
+    loaded = ''; $('#viewer-pages').replaceChildren(); status.hidden = false; status.textContent = 'Opening ' + NAMES[subject] + '…';
+    let failed = false;
+    await start(fileUrl(pass, subject), () => { failed = true; });
+    if (mine !== turn) return;
+    if (failed) { status.textContent = 'This PDF could not be opened here. Go back and use the Download button.'; return; }
+    loaded = subject;
+  }
+  document.querySelector(`.viewer-page[data-page="${page}"]`)?.scrollIntoView({ behavior: 'instant' });
+}
+$('#reader-back').onclick = () => { turn += 1; show('paid'); window.scrollTo({ top: 0, behavior: 'instant' }); };
 
-$('#pack-pay').onclick = () => buy({ say: t => { $('#pack-note').textContent = t; }, busy: on => { $('#pack-pay').disabled = on; } });
+payButtons.forEach(b => { b.onclick = () => buy({ say: t => { $('#pack-note').textContent = t; if (t) $('#pack-note').scrollIntoView({ block: 'center' }); }, busy: lock }); });
+document.querySelectorAll('a[href="#restore"]').forEach(a => a.addEventListener('click', () => { $('#restore').open = true; }));
+const zoom = $('#ps-zoom');
+document.querySelectorAll('.ps-shot').forEach(b => { b.onclick = () => { zoom.querySelector('img').src = b.dataset.full; zoom.showModal(); zoom.scrollTop = 0; }; });
+zoom.onclick = e => { if (e.target.tagName !== 'IMG') zoom.close(); };
+// The phone buy bar hides while a big buy button is already on screen.
+const seen = new Set(), bar = $('#ps-bar');
+const watch = new IntersectionObserver(list => { list.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); bar.classList.toggle('off', seen.size > 0); });
+payButtons.filter(b => !bar.contains(b)).forEach(b => watch.observe(b));
+
 $('#restore-form').onsubmit = async event => {
   event.preventDefault(); const f = new FormData(event.target), note = $('#restore-note'), button = event.target.querySelector('button');
   button.disabled = true; note.textContent = 'Checking…';
@@ -32,11 +66,12 @@ if (!pass) showBuy();
 else {
   try {
     const now = await api('status', pass);
-    if (now.status === 'paid') { savePass(pass); if (passFromHash(location.hash)) history.replaceState(null, '', location.pathname); showPdf(pass, now.paymentId); }
+    // The pass stays in the address, so "Open in browser" from Instagram keeps the purchase.
+    if (now.status === 'paid') { savePass(pass); history.replaceState(null, '', passLink(pass)); showPaid(pass, now.paymentId); }
     else if (now.status === 'pending') showBuy('Your payment is still being confirmed. Do not pay again. Refresh this page in a minute.');
     else { if (now.status === 'refunded') forgetPass(); showBuy(now.status === 'refunded' ? 'This purchase was refunded.' : ''); }
   } catch (error) {
     if (error.status === 403) { forgetPass(); showBuy(); }
-    else { $('#viewer-status').textContent = 'Your purchase could not be checked. Check your internet and refresh this page.'; }
+    else { show('paid'); $('#paid-title').textContent = 'We could not check your purchase'; $('#paid-status').textContent = 'Check your internet and refresh this page.'; }
   }
 }
