@@ -30,38 +30,28 @@ export async function waitUntilPaid(order, tries = 20) {
   }
   return false;
 }
-let razorpay;
-const loadCheckout = () => razorpay ||= new Promise((resolve, reject) => {
-  if (window.Razorpay) return resolve();
-  const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = resolve;
-  s.onerror = () => { razorpay = null; s.remove(); reject(new Error('Razorpay could not load. Check your internet and try again.')); }; document.head.append(s);
-});
-
-// One tap: makes the order, opens Razorpay, then goes to the PDF.
-export async function buy({ say, busy, onOpen = () => {}, onReturn = () => {} }) {
-  const open = p => { savePass(p); location.assign(passLink(p)); if (location.pathname.startsWith('/pack')) location.reload(); };
-  const unsure = 'Your payment is not confirmed yet. If money was deducted, do not pay again: open this page in a few minutes and your pack will be here.';
+// One tap: makes the order, then moves the whole page to Razorpay. Razorpay's pop-up does not open inside
+// the Instagram and Facebook browsers, so it is not used. Razorpay sends the buyer back to /pack.html:
+// paid through /api/pack/return, cancelled with ?pay=cancelled.
+export function checkoutFields(order, origin) {
+  return {
+    key_id: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
+    name: 'Toppers Books', description: 'Maths + Science Revision Pack (PDF)',
+    callback_url: origin + '/api/pack/return', cancel_url: origin + PAGE + '?pay=cancelled'
+  };
+}
+export async function buy({ say, busy }) {
   busy(true); say('Opening Razorpay…');
   try {
-    const [order] = await Promise.all([api('order', unpaidOrder() || {}), loadCheckout()]);
-    if (order.paid) return open(order);
-    const pass = { orderId: order.orderId, key: order.key }; write(ORDER, pass);
-    let paid = false;
-    const checkout = new window.Razorpay({
-      key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-      name: 'Toppers Books', description: 'Maths + Science Revision Pack (PDF)', theme: { color: '#6458A4' },
-      handler: async () => { paid = true; onReturn(); busy(true); say('Payment received. Opening your pack…'); if (await waitUntilPaid(pass)) open(pass); else { busy(false); say(unsure); } },
-      modal: { ondismiss: async () => {
-        if (paid) return; onReturn(); say('Checking your payment…');
-        // Closed by hand, or came back from the UPI app after paying.
-        const now = await api('status', pass).catch(() => ({}));
-        if (now.status === 'paid') return open(pass);
-        if (now.status === 'pending') { if (await waitUntilPaid(pass)) return open(pass); busy(false); return say(unsure); }
-        busy(false); say(now.started ? unsure : 'Payment was not completed. You can try again.');
-      } }
-    });
-    onOpen(); checkout.open();
-  } catch (error) { onReturn(); busy(false); say(error.message); }
+    const order = await api('order', unpaidOrder() || {}), pass = { orderId: order.orderId, key: order.key };
+    if (order.paid) { savePass(pass); location.assign(passLink(pass)); if (location.pathname.startsWith('/pack')) location.reload(); return; }
+    write(ORDER, pass);
+    // Coming back with the phone's Back button restores this page as it was left: check the payment afresh.
+    addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+    const form = document.createElement('form'); form.method = 'POST'; form.action = 'https://api.razorpay.com/v1/checkout/embedded';
+    for (const [name, value] of Object.entries(checkoutFields(order, location.origin))) { const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = value; form.append(i); }
+    document.body.append(form); form.submit();
+  } catch (error) { busy(false); say(error.message); }
 }
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
@@ -84,11 +74,9 @@ function popup() {
 
   const pill = el('button', 'pk-pill'); pill.type = 'button'; pill.append(el('b', '', '₹99'), el('span', '', 'Maths + Science')); pill.hidden = true; document.body.append(pill);
   const open = () => { pill.hidden = true; if (!d.open) d.showModal(); go.focus({ preventScroll: true }); };
-  let paying = false;
-  d.onclose = () => { if (!paying) pill.hidden = false; };
+  d.onclose = () => { pill.hidden = false; };
   x.onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); }; pill.onclick = open;
-  // The pop-up closes while Razorpay is open: a modal dialog would sit on top of it.
-  go.onclick = () => buy({ say: t => { note.textContent = t; }, busy: on => { go.disabled = on; }, onOpen: () => { paying = true; d.close(); }, onReturn: () => { paying = false; open(); } });
+  go.onclick = () => buy({ say: t => { note.textContent = t; }, busy: on => { go.disabled = on; } });
 
   const reload = performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
   let seen = false; try { seen = !!sessionStorage.getItem(SEEN); } catch { /* show it */ }
