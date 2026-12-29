@@ -1,6 +1,7 @@
 import { practiceQuestions, practiceChapters } from './practice-bank.js';
 import { buildPractice, analysePractice } from './practice-engine.js';
 import { askReview } from './review.js?v=1';
+import { showAccount, signedIn } from './test-login.js?v=1';
 const $ = selector => document.querySelector(selector);
 const KEY = 'toppers-maths-practice-v1';
 let session = null, position = 0, timer, result = null;
@@ -111,8 +112,9 @@ function renderReview() {
 }
 $('#test-chapter').replaceChildren(...practiceChapters.map(c => { const option = element('option', `${String(c.id).padStart(2,'0')} · ${c.title}`); option.value = c.id; return option; }));
 $('#test-mode').addEventListener('change', () => { $('#chapter-choice').hidden = $('#test-mode').value !== 'chapter'; });
-$('#practice-config').addEventListener('submit', event => {
+$('#practice-config').addEventListener('submit', async event => {
   event.preventDefault(); $('#setup-error').hidden = true;
+  if (!await signedIn(event.submitter || event.target.querySelector('[type=submit]'))) return;
   try {
     const mode = $('#test-mode').value, chapter = Number($('#test-chapter').value), test = buildPractice(mode, chapter), started = Date.now();
     session = { mode, chapter, title: test.title, ids: test.questions.map(q => q.id), answers: {}, flags: [], started, deadline: $('#timed-test').checked ? started + test.minutes * 60000 : null, submitted: false, position: 0 };
@@ -130,7 +132,8 @@ $('#confirm-submit').addEventListener('click', () => finish());
 $('#pause-practice').addEventListener('click', () => { save(); view('setup'); showSaved(); window.scrollTo(0,0); });
 $('#new-practice').addEventListener('click', () => { view('setup'); showSaved(); window.scrollTo(0,0); });
 $('#review-filter').addEventListener('change', renderReview);
-$('#resume-practice').addEventListener('click', () => { session = savedAttempt(); if (!session) { showSaved(); return; } position = Number.isInteger(session.position) ? session.position : 0; if (session.submitted) showResults(); else { view('test'); renderQuestion(); startClock(); } });
+$('#resume-practice').addEventListener('click', async event => { const saved = savedAttempt(); if (saved && !saved.submitted && !await signedIn(event.currentTarget)) return; session = savedAttempt(); if (!session) { showSaved(); return; } position = Number.isInteger(session.position) ? session.position : 0; if (session.submitted) showResults(); else { view('test'); renderQuestion(); startClock(); } });
 $('#clear-practice').addEventListener('click', () => { clearInterval(timer); session = null; try { localStorage.removeItem(KEY); } catch { /* No stored attempt is available. */ } showSaved(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 showSaved();
+showAccount($('#account-line'));

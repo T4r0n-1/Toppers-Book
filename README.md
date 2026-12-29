@@ -300,6 +300,13 @@ show the same `.kind-switch` at the top. The home page opens with the ₹99 pack
 
 The Revision Batch pop-up is off (`showPopup: false` in `assets/promo.js`); its fee and offer date are there too.
 
+## Sign-in before a test
+
+Starting or resuming an MCQ test or Maths practice asks for sign-in (`assets/test-login.js`), with the same Firebase project as My Books.
+One email form signs in or makes the account. Google is hidden inside the Instagram and Facebook browsers, where Google blocks its sign-in.
+Instagram itself cannot sign students in: Meta has no login for personal accounts. This is a doorstep, not a lock: questions are in public
+files, and if Firebase cannot load or its free daily limit (3,000 people a day) is reached, the test opens without it.
+
 ## Reviews after a test
 
 `assets/review.js` asks for stars and a few words on the results of MCQ Tests and Maths practice. A student can skip it, and is not
