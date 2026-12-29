@@ -61,12 +61,13 @@ async function onSignedIn() {
 }
 
 // ---- Paid ₹99 pack: goes to private storage, never to GitHub ----
+const mb = size => size ? (size / 1024 / 1024).toFixed(1) + ' MB' : 'not uploaded';
 function showPack(pack) {
   const missing = [!pack.storage && 'BOOKS (R2 bucket)', !pack.database && 'DB (D1 database)', !pack.payments && 'live Razorpay keys'].filter(Boolean);
   const node = $('#pack-state');
-  node.dataset.kind = missing.length ? 'error' : pack.size ? 'ok' : 'warn';
+  node.dataset.kind = missing.length ? 'error' : pack.maths && pack.science ? 'ok' : 'warn';
   node.textContent = missing.length ? `Not ready. Missing in Cloudflare Pages settings: ${missing.join(', ')}.`
-    : pack.size ? `On sale now. The uploaded PDF is ${(pack.size / 1024 / 1024).toFixed(1)} MB. Uploading again replaces it.` : 'No PDF yet, so the pack is not on sale.';
+    : `${pack.maths && pack.science ? 'On sale now.' : 'Not on sale until both PDFs are uploaded.'} Maths: ${mb(pack.maths)}. Science: ${mb(pack.science)}. Uploading again replaces that PDF.`;
   $('#pack-button').disabled = !pack.storage;
 }
 $('#pack-form').addEventListener('submit', async event => {
@@ -75,7 +76,7 @@ $('#pack-form').addEventListener('submit', async event => {
   const say = (text, kind) => { node.textContent = text; node.dataset.kind = kind; };
   if (file.size > 50 * 1024 * 1024) return say('This PDF is over 50 MB. Compress it first and choose it again.', 'error');
   $('#pack-button').disabled = true; say('Uploading…', '');
-  try { await api('pack', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file }); $('#pack-form').reset(); showPack((await api('me')).pack); }
+  try { await api('pack?subject=' + $('#pack-subject').value, { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file }); $('#pack-form').reset(); showPack((await api('me')).pack); }
   catch (error) { say(error.message, 'error'); }
   finally { $('#pack-button').disabled = false; }
 });

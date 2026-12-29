@@ -10,6 +10,7 @@ const ZOOMS = [0.6, 0.8, 1, 1.25, 1.5, 2];
 let zoomIndex = 2;
 let doc = null;
 let observer = null;
+let wired = false;
 
 function fail(message, path) {
   $('#viewer-title').textContent = 'PDF not found';
@@ -52,6 +53,8 @@ export async function start(src, onFail = () => fail('Sorry, this PDF could not 
   }
   status.hidden = true;
   await layout();
+  if (wired) return; // the pack page opens a second PDF in the same viewer
+  wired = true;
   $('#zoom-in').addEventListener('click', () => setZoom(1));
   $('#zoom-out').addEventListener('click', () => setZoom(-1));
   let timer;

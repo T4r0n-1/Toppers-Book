@@ -11,7 +11,7 @@ export const savedPass = () => { const p = read(PASS); return valid(p) ? p : nul
 export const unpaidOrder = () => { const p = read(ORDER); return valid(p) ? p : null; };
 export const savePass = p => { write(PASS, { orderId: p.orderId, key: p.key }); write(ORDER, null); };
 export const forgetPass = () => { write(PASS, null); write(ORDER, null); };
-export const fileUrl = (p, download) => `/api/pack/file?order=${p.orderId}&key=${p.key}${download ? '&download=1' : ''}`;
+export const fileUrl = (p, subject, download) => `/api/pack/file?subject=${subject}&order=${p.orderId}&key=${p.key}${download ? '&download=1' : ''}`;
 export const passLink = p => `${PAGE}#${p.orderId}.${p.key}`;
 export function passFromHash(hash) { const [orderId, key] = String(hash || '').replace(/^#/, '').split('.'); const p = { orderId, key }; return valid(p) ? p : null; }
 
@@ -40,7 +40,7 @@ const loadCheckout = () => razorpay ||= new Promise((resolve, reject) => {
 // One tap: makes the order, opens Razorpay, then goes to the PDF.
 export async function buy({ say, busy, onOpen = () => {}, onReturn = () => {} }) {
   const open = p => { savePass(p); location.assign(passLink(p)); if (location.pathname.startsWith('/pack')) location.reload(); };
-  const unsure = 'Your payment is not confirmed yet. If money was deducted, do not pay again: open this page in a few minutes and your PDF will be here.';
+  const unsure = 'Your payment is not confirmed yet. If money was deducted, do not pay again: open this page in a few minutes and your pack will be here.';
   busy(true); say('Opening Razorpay…');
   try {
     const [order] = await Promise.all([api('order', unpaidOrder() || {}), loadCheckout()]);
@@ -49,8 +49,8 @@ export async function buy({ say, busy, onOpen = () => {}, onReturn = () => {} })
     let paid = false;
     const checkout = new window.Razorpay({
       key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-      name: 'Toppers Books', description: '30 Day Board Pack (PDF)', theme: { color: '#6458A4' },
-      handler: async () => { paid = true; onReturn(); busy(true); say('Payment received. Opening your PDF…'); if (await waitUntilPaid(pass)) open(pass); else { busy(false); say(unsure); } },
+      name: 'Toppers Books', description: 'Maths + Science Revision Pack (PDF)', theme: { color: '#6458A4' },
+      handler: async () => { paid = true; onReturn(); busy(true); say('Payment received. Opening your pack…'); if (await waitUntilPaid(pass)) open(pass); else { busy(false); say(unsure); } },
       modal: { ondismiss: async () => {
         if (paid) return; onReturn(); say('Checking your payment…');
         // Closed by hand, or came back from the UPI app after paying.
@@ -68,22 +68,23 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 
 function popup() {
   const nav = document.getElementById('nav-links');
-  const link = el('a', '', '₹99 Board Pack'); link.href = PAGE; nav?.append(link);
-  if (savedPass()) { link.textContent = 'My Board Pack'; return; }
+  const link = el('a', '', '₹99 Revision Pack'); link.href = PAGE; nav?.append(link);
+  if (savedPass()) { link.textContent = 'My Revision Pack'; return; }
   const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=1'; document.head.append(css);
 
   const d = el('dialog', 'pk'); d.setAttribute('aria-labelledby', 'pk-h');
   const x = el('button', 'pk-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
-  const pic = el('img', 'pk-pic'); pic.src = '/assets/pack/board-pack-thumb.webp'; pic.alt = ''; pic.width = 1200; pic.height = 630;
-  const b = el('div', 'pk-b'), h = el('h2', '', 'A new page of board questions every day'); h.id = 'pk-h';
-  const go = el('button', 'pk-go', 'Pay ₹99 and open the PDF'); go.type = 'button';
+  const pic = el('img', 'pk-pic'); pic.src = '/assets/pack/revision-pack-thumb.webp'; pic.alt = ''; pic.width = 1200; pic.height = 630;
+  const b = el('div', 'pk-b'), h = el('h2', '', 'Important key lines, easy tricks and PYQs'); h.id = 'pk-h';
+  const go = el('button', 'pk-go', 'Pay ₹99 and get both PDFs'); go.type = 'button';
   const note = el('p', 'pk-note'); note.setAttribute('role', 'status');
   const more = el('p', 'pk-more'), mine = el('a', '', 'Already paid?');
-  mine.href = PAGE + '#restore'; more.append(mine);
-  b.append(h, el('p', 'pk-l', '120 new questions with full answers for Class 10 Maths, Science and SST. Read it here or download it.'), go, note, more);
+  mine.href = PAGE + '#restore';
+  const look = el('a', '', 'See real pages'); look.href = PAGE + '#pages'; more.append(look, mine);
+  b.append(h, el('p', 'pk-l', 'Class 10 Maths and Science. Important questions of every chapter that can come in your board exam. Plus case based and assertion reason questions.'), go, note, more);
   d.append(pic, b, x); document.body.append(d);
 
-  const pill = el('button', 'pk-pill'); pill.type = 'button'; pill.append(el('b', '', '₹99'), el('span', '', '30 Day Board Pack')); pill.hidden = true; document.body.append(pill);
+  const pill = el('button', 'pk-pill'); pill.type = 'button'; pill.append(el('b', '', '₹99'), el('span', '', 'Maths + Science')); pill.hidden = true; document.body.append(pill);
   const open = () => { pill.hidden = true; if (!d.open) d.showModal(); go.focus({ preventScroll: true }); };
   let paying = false;
   d.onclose = () => { if (!paying) pill.hidden = false; };
