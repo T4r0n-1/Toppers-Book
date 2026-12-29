@@ -20,7 +20,7 @@ test('countdown changes at midnight in India and reaches zero on exam day', asyn
 });
 test('the pop-up never runs on test, payment or reader pages', async () => {
   assert.match(await read('tests.html'), /data-promo="tab"/);
-  assert.match(await read('view.html'), /data-promo="pdf"/);
+  assert.match(await read('view.html'), /data-promo="tab"/);
   assert.match(await read('assets/promo.js'), /dialog\[open\]/);
 });
 test('batch page has no inline scripts, which the site security policy blocks', async () => {
@@ -46,7 +46,9 @@ test('the reminder card pictures exist and motion stops for people who ask for l
 test('the small card can open the pop-up on pages where the pop-up was already seen', async () => {
   assert.match(await read('assets/promo.js'), /function show\(\)/); // hoisted, because the card is drawn before this line runs
 });
-test('the PDF page shows the banner without opening the big pop-up by itself', async () => {
+test('the PDF page shows the ₹99 pack banner, not the batch banner or a pop-up', async () => {
+  const html = await read('view.html');
+  assert.match(html, /data-pack-banner/); assert.doesNotMatch(html, /data-pack-popup|data-promo="(pdf|popup)"/);
   assert.match(await read('assets/promo.js'), /MODE === 'pdf'\) \{ side\(\); if \(C\.showPopup\) pill\(\); return; \}/);
 });
 test('the batch is ₹1,999 with ₹4,000 cut, has no end date, and its pop-up is off', async () => {

@@ -56,25 +56,11 @@ export async function buy({ say, busy }) {
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 
-function popup() {
-  if (savedPass()) return; // already bought: assets/nav.js names the tab "My Revision Pack"
-  const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=3'; document.head.append(css);
-
-  const d = el('dialog', 'pk'); d.setAttribute('aria-labelledby', 'pk-h');
-  const x = el('button', 'pk-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
-  const pic = el('img', 'pk-pic'); pic.src = '/assets/pack/revision-pack-thumb.webp'; pic.alt = ''; pic.width = 1200; pic.height = 630;
-  const b = el('div', 'pk-b'), h = el('h2', '', 'Important key lines, easy tricks and PYQs'); h.id = 'pk-h';
-  // Opens the pack page, never Razorpay: visitors see what is inside first and pay from there.
-  const go = el('a', 'pk-go', 'See what is inside'); go.href = PAGE;
-  const more = el('p', 'pk-more'), mine = el('a', '', 'Already paid?');
-  mine.href = PAGE + '#restore';
-  more.append(mine);
-  b.append(h, el('p', 'pk-l', 'Class 10 Maths and Science. Important questions of every chapter that can come in your board exam. Plus case based and assertion reason questions.'), go, more);
-  d.append(pic, b, x); document.body.append(d);
-
-  // Small moving card, same style as the earlier Revision Batch one: the teacher doodle rises behind it and nods.
+const styles = () => { const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=4'; document.head.append(css); };
+// Small moving card, same style as the earlier Revision Batch one: the teacher doodle rises behind it and nods.
+function movingCard() {
   const LINES = ['Important questions', 'Easy tricks', 'PYQs with answers'];
-  const pill = el('button', 'pk-pill'); pill.type = 'button'; pill.hidden = true; pill.setAttribute('aria-haspopup', 'dialog');
+  const pill = el('button', 'pk-pill'); pill.type = 'button'; pill.hidden = true;
   pill.setAttribute('aria-label', 'Maths + Science Revision Pack, ₹99. See what is inside');
   const me = el('span', 'pk-me'), up = el('span'), card = el('span', 'pk-card'), text = el('span', 'pk-t'), line = el('span', '', LINES[0]);
   text.append(el('b', '', 'Maths + Science'), line); card.append(text, el('b', 'pk-tag', '₹99')); me.append(up);
@@ -89,9 +75,29 @@ function popup() {
   };
   // He ducks behind the card while the page scrolls, so the page stays readable.
   addEventListener('scroll', () => { pill.classList.add('pk-low'); clearTimeout(still); still = setTimeout(() => pill.classList.remove('pk-low'), 1200); }, { passive: true });
-  const open = () => { pill.hidden = true; clearInterval(turn); if (!d.open) d.showModal(); go.focus({ preventScroll: true }); };
+  return { pill, showPill, rest: () => { pill.hidden = true; clearInterval(turn); } };
+}
+
+function popup() {
+  if (savedPass()) return; // already bought: assets/nav.js names the tab "My Revision Pack"
+  styles();
+
+  const d = el('dialog', 'pk'); d.setAttribute('aria-labelledby', 'pk-h');
+  const x = el('button', 'pk-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+  const pic = el('img', 'pk-pic'); pic.src = '/assets/pack/revision-pack-thumb.webp'; pic.alt = ''; pic.width = 1200; pic.height = 630;
+  const b = el('div', 'pk-b'), h = el('h2', '', 'Important key lines, easy tricks and PYQs'); h.id = 'pk-h';
+  // Opens the pack page, never Razorpay: visitors see what is inside first and pay from there.
+  const go = el('a', 'pk-go', 'See what is inside'); go.href = PAGE;
+  const more = el('p', 'pk-more'), mine = el('a', '', 'Already paid?');
+  mine.href = PAGE + '#restore';
+  more.append(mine);
+  b.append(h, el('p', 'pk-l', 'Class 10 Maths and Science. Important questions of every chapter that can come in your board exam. Plus case based and assertion reason questions.'), go, more);
+  d.append(pic, b, x); document.body.append(d);
+
+  const { pill, showPill, rest } = movingCard();
+  const open = () => { rest(); if (!d.open) d.showModal(); go.focus({ preventScroll: true }); };
   d.onclose = showPill;
-  x.onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); }; pill.onclick = open;
+  x.onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); }; pill.setAttribute('aria-haspopup', 'dialog'); pill.onclick = open;
 
   const reload = performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
   let seen = false; try { seen = !!sessionStorage.getItem(SEEN); } catch { /* show it */ }
@@ -105,6 +111,27 @@ function popup() {
   setTimeout(first, 1200);
 }
 
+// Banner beside an open free PDF: at the side on computers, after the last page on phones,
+// where the moving card also leads to the pack page.
+function banner() {
+  if (savedPass()) return;
+  styles();
+  const root = document.documentElement, a = el('aside', 'pks'), top = el('div', 'pks-t'), b = el('div', 'pks-b'), list = el('ul'), x = el('button', 'pks-x', '×');
+  a.setAttribute('aria-label', 'Maths + Science Revision Pack'); x.type = 'button'; x.setAttribute('aria-label', 'Close banner');
+  const img = (src, cls, w, h) => { const i = el('img', cls); i.src = '/assets/pack/' + src; i.alt = ''; i.width = w; i.height = h; return i; };
+  top.append(el('h2', '', 'Maths + Science'), el('p', '', 'Class 10 Revision Pack'), img('side-science.webp', 'pks-1', 300, 424), img('side-maths.webp', 'pks-2', 300, 424), img('tarun-small.webp', 'pks-me', 216, 342), x);
+  for (const t of ['Important key lines', 'Easy tricks', 'PYQs with answers', 'Case based questions']) list.append(el('li', '', t));
+  const price = el('p', 'pks-p'); price.append(el('b', '', '₹99'), el('span', '', 'for both PDFs'));
+  const go = el('a', 'pk-go', 'See what is inside'); go.href = PAGE;
+  b.append(list, price, go); a.append(top, b); document.getElementById('main').append(a);
+  root.classList.add('pks-on'); x.onclick = () => { root.classList.remove('pks-on'); a.remove(); };
+  const { pill, showPill } = movingCard(); pill.classList.add('pk-read'); pill.onclick = () => location.assign(PAGE); showPill();
+  new IntersectionObserver(e => pill.classList.toggle('pk-end', e[0].isIntersecting)).observe(a);
+}
+
 if (typeof document !== 'undefined' && document.body?.dataset.packPopup !== undefined) {
   api('config').then(c => { if (c.open) popup(); }).catch(() => {});
+}
+if (typeof document !== 'undefined' && document.body?.dataset.packBanner !== undefined) {
+  api('config').then(c => { if (c.open) banner(); }).catch(() => {});
 }
