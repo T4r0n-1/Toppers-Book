@@ -120,5 +120,20 @@ test('in-app browsers are told apart from normal ones, and Android gets a link t
   assert.equal(inApp(chrome), false); assert.equal(inApp(iphone + 'Version/18.0 Mobile/15E148 Safari/604.1'), false); assert.equal(inApp('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/130.0.0.0 Safari/537.36'), false);
   assert.equal(inApp(insta), true); assert.equal(isAndroid(insta), true);
   assert.equal(inApp(iphone + 'Mobile/15E148 Instagram 350.0.0.0'), true); assert.equal(isAndroid(iphone + 'Instagram'), false);
-  assert.match(browserLink('store.test'), /^intent:\/\/store\.test\/pack\.html\?buy=1#Intent;.*scheme=https;end$/);
+  const k = 'a'.repeat(64), ig = iphone + 'Mobile/15E148 Instagram 350.0.0.0';
+  assert.match(browserLink('store.test', k, insta), /^intent:\/\/store\.test\/pack\.html\?buy=a{64}#Intent;.*scheme=https;end$/);
+  assert.equal(browserLink('store.test', k, ig), 'instagram://extbrowser/?url=' + encodeURIComponent('https://store.test/pack.html?buy=' + k));
+  assert.match(browserLink('store.test', k, iphone + 'Barcelona 300.0'), /^barcelona:/); assert.equal(browserLink('store.test', k, iphone + 'Snapchat'), '');
+});
+test('Instagram and the phone browser share one order, so the second one never charges again', async () => {
+  const env = setup(), key = 'b'.repeat(64);
+  assert.deepEqual(await data(call(env, 'pack/status', { key })), { status: 'none' }); assert.equal(made, 0);
+  const o = await data(call(env, 'pack/order', { key })); assert.equal(o.key, key);
+  assert.equal((await data(call(env, 'pack/order', { key }))).orderId, o.orderId); assert.equal(made, 1);
+  assert.equal((await data(call(env, 'pack/status', { key }))).status, 'created');
+  const p = pay(o); assert.deepEqual(await data(call(env, 'pack/status', { key })), { orderId: o.orderId, status: 'paid', paymentId: p.id });
+  assert.deepEqual(await data(call(env, 'pack/order', { key })), { paid: true, orderId: o.orderId, key }); assert.equal(made, 1);
+  assert.equal((await call(env, 'pack/status', { key: 'short' })).status, 403);
+  // Paid on Razorpay's full page or in its window: "Already paid?" needs only the payment ID and mobile number.
+  assert.equal((await data(call(env, 'pack/restore', { paymentId: p.id, phone: '8384871987' }))).key, key);
 });
