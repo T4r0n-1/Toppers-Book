@@ -26,7 +26,9 @@ function fail(message, path) {
 }
 
 const path = pdfPathFromParam(new URLSearchParams(location.search).get('f'));
-if (!path) {
+if (document.body.dataset.pack !== undefined) {
+  // /pack.html opens the paid PDF itself, after checking the purchase.
+} else if (!path) {
   fail('This PDF link is not valid.');
 } else {
   const item = downloads.find(d => d.file === path);
@@ -38,14 +40,14 @@ if (!path) {
   start(path);
 }
 
-async function start(src) {
+export async function start(src, onFail = () => fail('Sorry, this PDF could not be opened here.', src)) {
   try {
     const pdfjs = await import('./vendor/pdfjs/pdf.min.mjs');
     pdfjs.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdfjs/pdf.worker.min.mjs';
     doc = await pdfjs.getDocument({ url: src, isEvalSupported: false }).promise;
   } catch (err) {
     console.error(err);
-    fail('Sorry, this PDF could not be opened here.', src);
+    onFail(err);
     return;
   }
   status.hidden = true;

@@ -1,6 +1,7 @@
 import { recordVerifiedSubscriber, practiceMailer, practiceUnsubscribe } from '../_lib/practice-mailer.js';
 import firebaseConfig from '../../assets/firebase-config.js';
 import { AdminError, adminEmails, isAdmin, uploadPdf } from '../_lib/admin.js';
+import { packApi, packCaptured, packRefunded, packStatus, uploadPack } from '../_lib/pack.js';
 // Cloudflare Pages Functions. Paid assets are NEVER stored in the public checkout.
 const BOOK_ID = 'cbse10-maths-standard';
 const BOOK_TITLE = 'CBSE Class 10 Mathematics Standard (041)';
@@ -191,6 +192,7 @@ async function webhook(request, env) {
     const entity = event.payload?.payment?.entity; if (!entity || !/^pay_[A-Za-z0-9]+$/.test(entity.id || '')) fail(400, 'Missing payment reference.');
     const order = await db(env).prepare('SELECT * FROM orders WHERE id = ?').bind(entity.order_id).first();
     if (order && order.status !== 'refunded') { const payment = await gateway(env, 'payments/' + entity.id); await grant(env, order, payment); }
+    if (!order) await packCaptured(env, entity.order_id, entity.id, packTools);
   }
   if (event.event === 'refund.processed') {
     const refund = event.payload?.refund?.entity;
@@ -201,6 +203,7 @@ async function webhook(request, env) {
           db(env).prepare("UPDATE orders SET status = 'refunded' WHERE id = ? AND payment_id = ?").bind(payment.order_id, payment.id),
           db(env).prepare('UPDATE entitlements SET revoked = 1 WHERE order_id = ?').bind(payment.order_id)
         ]);
+        await packRefunded(env, payment);
       }
     }
   }
@@ -239,16 +242,18 @@ async function limitedText(request) {
   return new TextDecoder().decode(bytes);
 }
 async function bodyJson(request) { let body; try { body = JSON.parse(await limitedText(request)); } catch (error) { if (error instanceof HttpError) throw error; fail(400, 'Invalid request body.'); } if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'Invalid request body.'); return body; }
+const packTools = { fail, json, gateway, bodyJson, validatePayment };
 // Owner-only admin panel (/admin.html). See functions/_lib/admin.js.
 async function admin(request, env, path) {
   const action = path[1]; const method = request.method;
-  if (path.length !== 2 || !['me', 'pdf'].includes(action)) fail(404, 'Endpoint not found.');
-  if ((action === 'me' && method !== 'GET') || (action === 'pdf' && method !== 'POST')) fail(405, 'Method not allowed.');
+  if (path.length !== 2 || !['me', 'pdf', 'pack'].includes(action)) fail(404, 'Endpoint not found.');
+  if ((action === 'me' && method !== 'GET') || (action !== 'me' && method !== 'POST')) fail(405, 'Method not allowed.');
   if (method === 'POST' && request.headers.get('Origin') !== new URL(request.url).origin) fail(403, 'Open the admin panel from the Toppers Books website.');
   const user = await authenticate(request, env, true);
   if (!adminEmails(env).length) fail(403, 'ADMIN_EMAILS is not set on this deployment yet. In Cloudflare Pages add it for Production, then press Retry deployment.');
   if (!isAdmin(env, user)) fail(403, 'This account is not allowed in the admin panel.');
-  if (action === 'me') return json({ admin: true, email: user.email, uploadReady: !!env.GITHUB_TOKEN });
+  if (action === 'me') return json({ admin: true, email: user.email, uploadReady: !!env.GITHUB_TOKEN, pack: await packStatus(env) });
+  if (action === 'pack') return json(await uploadPack(request, env, fail));
   try { return json(await uploadPdf(request, env)); }
   catch (error) { if (error instanceof AdminError) fail(error.status, error.message); throw error; }
 }
@@ -260,6 +265,7 @@ export async function onRequest({ request, env }) {
     if (route === 'practice-unsubscribe' && path.length === 1) return await practiceUnsubscribe(request, env);
     if (route === 'config' && path.length === 1 && method === 'GET') return await publicConfig(env, request);
     if (route === 'webhook' && path.length === 1 && method === 'POST') return await webhook(request, env);
+    if (route === 'pack') return await packApi(request, env, path, packTools);
     if (route === 'admin') return await admin(request, env, path);
     if (!['orders', 'verify', 'library', 'read', 'profile'].includes(route)) fail(404, 'Endpoint not found.');
     if ((['orders', 'verify'].includes(route) && method !== 'POST') || (['library', 'read'].includes(route) && method !== 'GET')) fail(405, 'Method not allowed.');

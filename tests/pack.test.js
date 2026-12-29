@@ -1,0 +1,79 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { onRequest } from '../functions/api/[[path]].js';
+import { passFromHash } from '../assets/pack.js';
+
+const realFetch = globalThis.fetch;
+let payments, orders, made;
+before(() => { globalThis.fetch = async (url, options = {}) => {
+  const path = String(url).replace('https://api.razorpay.com/v1/', '');
+  if (path === 'orders') { const o = JSON.parse(options.body); made += 1; const id = 'order_T' + made; orders.set(id, o); return Response.json({ id, ...o }); }
+  let m = path.match(/^orders\/(\w+)\/payments$/); if (m) { const items = [...payments.values()].filter(p => p.order_id === m[1]); return Response.json({ count: items.length, items }); }
+  m = path.match(/^payments\/(\w+)$/); if (m) return payments.has(m[1]) ? Response.json(payments.get(m[1])) : new Response('{}', { status: 400 });
+  throw new Error('Unexpected request ' + url);
+}; });
+after(() => { globalThis.fetch = realFetch; });
+
+function setup({ uploaded = true, ...extra } = {}) {
+  payments = new Map(); orders = new Map(); made = 0;
+  const sql = new DatabaseSync(':memory:'); sql.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
+  const DB = { prepare: q => ({ args: [], bind(...a) { this.args = a; return this; }, async first() { return sql.prepare(q).get(...this.args) ?? null; }, async run() { return sql.prepare(q).run(...this.args); } }), async batch(list) { for (const s of list) await s.run(); } };
+  const files = new Map(uploaded ? [['packs/board-pack-30.pdf', '%PDF-1.7 paid']] : []);
+  const BOOKS = { head: async k => files.has(k) ? { size: files.get(k).length } : null, get: async k => files.has(k) ? { size: files.get(k).length, body: files.get(k) } : null, put: async (k, v) => { files.set(k, v); } };
+  return { DB, BOOKS, RAZORPAY_KEY_ID: 'rzp_live_x', RAZORPAY_KEY_SECRET: 's', RAZORPAY_WEBHOOK_SECRET: 'w', ...extra };
+}
+const call = (env, path, body, headers = {}) => onRequest({ env, request: new Request('https://store.test/api/' + path, body === undefined ? { headers } : { method: 'POST', headers: { Origin: 'https://store.test', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) }) });
+const data = async r => (await r).json();
+const pay = (order, over = {}) => { const p = { id: 'pay_' + order.orderId.slice(6), order_id: order.orderId, status: 'captured', captured: true, amount: 9900, currency: 'INR', amount_refunded: 0, contact: '+918384871987', ...over }; payments.set(p.id, p); return p; };
+const open = (env, o, extra = '') => call(env, `pack/file?order=${o.orderId}&key=${o.key}${extra}`);
+
+test('the pack is closed until live keys and the uploaded PDF are both there', async () => {
+  assert.equal((await data(call(setup(), 'pack/config'))).open, true);
+  for (const env of [setup({ uploaded: false }), setup({ RAZORPAY_KEY_ID: 'rzp_test_x' }), setup({ DB: null }), setup({ BOOKS: null })]) {
+    assert.equal((await data(call(env, 'pack/config'))).open, false);
+    assert.equal((await call(env, 'pack/order', {})).status, 503); assert.equal(made, 0);
+  }
+});
+test('the price is ₹99 from the server and the PDF stays locked until Razorpay captures it', async () => {
+  const env = setup(), o = await data(call(env, 'pack/order', { amount: 1 }));
+  assert.equal(o.amount, 9900); assert.equal(orders.get(o.orderId).amount, 9900); assert.ok(passFromHash(`#${o.orderId}.${o.key}`));
+  assert.equal((await open(env, o)).status, 403);
+  assert.equal((await call(env, 'pack/file')).status, 403);
+  for (const bad of [{ status: 'failed', captured: false }, { status: 'authorized', captured: false }]) { pay(o, bad); assert.notEqual((await data(call(env, 'pack/status', o))).status, 'paid'); assert.equal((await open(env, o)).status, 403); }
+  pay(o, { amount: 100 }); assert.equal((await call(env, 'pack/status', o)).status, 409); assert.equal((await open(env, o)).status, 403);
+  pay(o); assert.equal((await data(call(env, 'pack/status', o))).status, 'paid');
+  const file = await open(env, o); assert.equal(file.status, 200); assert.equal(await file.text(), '%PDF-1.7 paid');
+  assert.match(file.headers.get('Cache-Control'), /no-store/); assert.match(file.headers.get('Content-Disposition'), /^inline/);
+  assert.match((await open(env, o, '&download=1')).headers.get('Content-Disposition'), /^attachment/);
+  assert.equal((await open(env, { ...o, key: 'a'.repeat(64) })).status, 403);
+});
+test('buying again reuses the unpaid order and never charges a buyer twice', async () => {
+  const env = setup(), o = await data(call(env, 'pack/order', {}));
+  assert.equal((await data(call(env, 'pack/order', o))).orderId, o.orderId); assert.equal(made, 1);
+  pay(o, { status: 'authorized', captured: false }); assert.equal((await call(env, 'pack/order', o)).status, 409);
+  pay(o); assert.equal((await data(call(env, 'pack/order', o))).paid, true); assert.equal(made, 1);
+  assert.notEqual((await data(call(env, 'pack/order', { ...o, key: 'b'.repeat(64) }))).orderId, o.orderId);
+});
+test('restore needs both the payment ID and the mobile number used to pay', async () => {
+  const env = setup(), o = await data(call(env, 'pack/order', {})), p = pay(o);
+  assert.equal((await call(env, 'pack/restore', { paymentId: p.id, phone: '9999999999' })).status, 404);
+  assert.equal((await call(env, 'pack/restore', { paymentId: 'pay_nope', phone: '8384871987' })).status, 404);
+  assert.equal((await data(call(env, 'pack/restore', { paymentId: ' ' + p.id, phone: '83848 71987' }))).key, o.key);
+  payments.set('pay_book', { ...p, id: 'pay_book', order_id: 'order_book' });
+  assert.equal((await call(env, 'pack/restore', { paymentId: 'pay_book', phone: '8384871987' })).status, 404);
+});
+test('webhook unlocks a paid pack and a full refund locks it again', async () => {
+  const env = setup(), o = await data(call(env, 'pack/order', {})), p = pay(o);
+  const hook = (event, payload) => { const raw = JSON.stringify({ event, payload }); return call(env, 'webhook', raw, { 'X-Razorpay-Signature': createHmac('sha256', 'w').update(raw).digest('hex') }); };
+  assert.equal((await hook('payment.captured', { payment: { entity: p } })).status, 200); assert.equal((await open(env, o)).status, 200);
+  p.amount_refunded = 9900; assert.equal((await hook('refund.processed', { refund: { entity: { payment_id: p.id } } })).status, 200);
+  assert.equal((await open(env, o)).status, 403); assert.equal((await data(call(env, 'pack/status', o))).status, 'refunded');
+});
+test('other sites cannot start orders, and only the owner can upload the paid PDF', async () => {
+  const env = setup();
+  assert.equal((await call(env, 'pack/order', {}, { Origin: 'https://evil.test' })).status, 403);
+  assert.equal((await call(env, 'admin/pack', '%PDF-x')).status, 401);
+});

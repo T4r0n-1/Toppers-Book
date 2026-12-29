@@ -265,6 +265,23 @@ shows a "coming soon" state. To add a PDF:
 `.gitignore` blocks PDFs everywhere except `downloads/`. Everything in `downloads/` is
 public: never put the paid book, its pages or other private files there.
 
+## 30 Day Board Pack (₹99, paid PDF)
+
+`/pack.html` and the pop-up on the home and Free PDFs pages sell one PDF without sign-in.
+Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `assets/pack-page.js`.
+
+- The PDF is private: upload it from `/admin.html` ("₹99 pack PDF"). It goes to the `BOOKS` R2
+  bucket as `packs/board-pack-30.pdf`. Never commit it. Uploading again replaces it for all buyers.
+- The pack goes on sale by itself once that PDF, `DB`, `BOOKS` and live Razorpay keys exist. It does
+  not depend on `SALES_OPEN`, which is only for the Maths book.
+- The price is set on the server. `/api/pack/file` sends the PDF only for an order Razorpay reports as
+  captured, with that order's random access key. Table `pack_orders` is created on first use.
+- The existing webhook also handles pack orders; a full refund locks the PDF again.
+- New phone: "Already paid?" asks for the Razorpay payment ID and the mobile number used to pay.
+- A buyer can share a downloaded PDF. There is no watermark or DRM on this pack.
+
+The Revision Batch pop-up is off (`showPopup: false` in `assets/promo.js`); its fee and offer date are there too.
+
 ## Admin panel (owner only)
 
 `/admin.html` lets the owner add a free PDF to `/downloads.html` from the browser:

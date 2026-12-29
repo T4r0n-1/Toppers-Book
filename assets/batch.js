@@ -11,10 +11,10 @@
     const on = C.offerOn(), was = () => on ? [node('s', C.regularFee)] : [];
     $('price').replaceChildren(...was(), node('b', C.fee()), node('span', C.feeFor));
     $('fee').replaceChildren(...was(), `${C.fee()} ${C.feeFor}`);
-    $('till').hidden = !on; if (on) $('till').replaceChildren(`Offer till ${C.offerDate()}. Ends in `, node('time', C.clock()));
+    $('till').hidden = !on || !C.offerTill; if (on && C.offerTill) $('till').replaceChildren(`Offer till ${C.offerDate()}. Ends in `, node('time', C.clock()));
   };
   price();
-  const tick = setInterval(() => { if (C.offerOn()) $('till').querySelector('time').textContent = C.clock(); else { clearInterval(tick); price(); } }, 1000);
+  const tick = setInterval(() => { if (!C.offerTill) clearInterval(tick); else if (C.offerOn()) $('till').querySelector('time').textContent = C.clock(); else { clearInterval(tick); price(); } }, 1000);
   if (n <= 0) { $('price').hidden = $('till').hidden = true; clearInterval(tick); }
   // Mark the running week of the plan.
   const day = Math.round((Date.parse(C.today()) - Date.parse(C.batchStart)) / 864e5) + 1, weeks = [...document.querySelectorAll('.weeks li')];
