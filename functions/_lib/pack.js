@@ -4,15 +4,18 @@
 // never in this public repository. /api/pack/file sends it only for an order that
 // Razorpay says is captured. Each order has a random access key that only the
 // buyer's browser receives; order id + key is the "pass" kept on their phone.
+import { price } from '../../assets/pack-offer.js';
+
 export const PACK = Object.freeze({
   id: 'board-pack-30', // unchanged, so anyone who bought the first pack also opens this one
   title: 'Maths + Science Revision Pack',
-  amount: 9900, // paise. The browser never decides the price.
   files: {
     maths: { object: 'packs/revision-99-maths.pdf', filename: 'Toppers-Code-Class-10-Maths.pdf' },
     science: { object: 'packs/revision-99-science.pdf', filename: 'Toppers-Code-Class-10-Science.pdf' }
   }
 });
+// Paise. The browser never decides the price. An order keeps the price it was made with.
+export const packAmount = () => price(Date.now()) * 100;
 export const MAX_PACK_BYTES = 50 * 1024 * 1024;
 const ORDER = /^order_[A-Za-z0-9]+$/, PAYMENT = /^pay_[A-Za-z0-9]+$/, KEY = /^[a-f0-9]{64}$/;
 
@@ -56,10 +59,11 @@ async function refresh(env, order, tools) {
 }
 
 async function config(env, tools) {
-  return tools.json({ open: packConfigured(env) && await ready(env), title: PACK.title, amount: PACK.amount });
+  return tools.json({ open: packConfigured(env) && await ready(env), title: PACK.title, amount: packAmount(), now: Date.now() });
 }
 
 async function createOrder(env, body, tools) {
+  const amount = packAmount();
   if (!packConfigured(env)) tools.fail(503, 'Payment is not open yet. Please try again soon.');
   if (!await ready(env)) tools.fail(503, 'The pack is not ready yet. Please try again soon.');
   // Pressing Buy again reuses the unpaid order, and never charges someone who already paid.
@@ -69,15 +73,15 @@ async function createOrder(env, body, tools) {
       const now = await refresh(env, old, tools);
       if (now.status === 'paid') return tools.json({ paid: true, orderId: old.id, key: old.access_key });
       if (now.status === 'pending') tools.fail(409, 'Your last payment is still being confirmed. Please wait a minute and do not pay again.');
-      if (old.amount === PACK.amount) return tools.json({ orderId: old.id, key: old.access_key, keyId: env.RAZORPAY_KEY_ID, amount: old.amount });
+      if (old.amount === amount) return tools.json({ orderId: old.id, key: old.access_key, keyId: env.RAZORPAY_KEY_ID, amount: old.amount });
     }
   }
   const store = await table(env);
-  const order = await tools.gateway(env, 'orders', { method: 'POST', body: JSON.stringify({ amount: PACK.amount, currency: 'INR', receipt: 'pk_' + crypto.randomUUID().replace(/-/g, ''), notes: { pack_id: PACK.id } }) });
-  if (!ORDER.test(order.id || '') || order.amount !== PACK.amount || order.currency !== 'INR') tools.fail(502, 'The payment could not be started. Please try again.');
+  const order = await tools.gateway(env, 'orders', { method: 'POST', body: JSON.stringify({ amount, currency: 'INR', receipt: 'pk_' + crypto.randomUUID().replace(/-/g, ''), notes: { pack_id: PACK.id } }) });
+  if (!ORDER.test(order.id || '') || order.amount !== amount || order.currency !== 'INR') tools.fail(502, 'The payment could not be started. Please try again.');
   const key = randomKey();
-  await store.prepare("INSERT INTO pack_orders (id, pack_id, amount, access_key, status, created_at) VALUES (?, ?, ?, ?, 'created', ?)").bind(order.id, PACK.id, PACK.amount, key, Math.floor(Date.now() / 1000)).run();
-  return tools.json({ orderId: order.id, key, keyId: env.RAZORPAY_KEY_ID, amount: PACK.amount });
+  await store.prepare("INSERT INTO pack_orders (id, pack_id, amount, access_key, status, created_at) VALUES (?, ?, ?, ?, 'created', ?)").bind(order.id, PACK.id, amount, key, Math.floor(Date.now() / 1000)).run();
+  return tools.json({ orderId: order.id, key, keyId: env.RAZORPAY_KEY_ID, amount });
 }
 
 // New phone or cleared browser: payment ID (from Razorpay's SMS/email) + the mobile number used to pay.
