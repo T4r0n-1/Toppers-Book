@@ -282,8 +282,9 @@ Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `a
 - The price is set on the server. `/api/pack/file` sends the PDF only for an order Razorpay reports as
   captured, with that order's random access key. Table `pack_orders` is created on first use.
 - The existing webhook also handles pack orders; a full refund locks the PDF again.
-- Payment uses Razorpay's hosted page (full-page form POST), because its pop-up does not open inside the
-  Instagram and Facebook browsers. Razorpay posts back to `/api/pack/return`, which checks the signature.
+- Payment: normal browsers get Razorpay's window (UPI apps on phones, QR code on computers). It does not open inside
+  Instagram and Facebook, so on Android Buy first opens the page in the phone's browser (`intent://`, `?buy=1`). On iPhone, or if
+  that fails, Razorpay's older hosted page is used; it only takes a typed UPI ID. It posts back to `/api/pack/return`.
 - New phone: "Already paid?" asks for the Razorpay payment ID and the mobile number used to pay.
 - A buyer can share a downloaded PDF. There is no watermark or DRM on this pack.
 
