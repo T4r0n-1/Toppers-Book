@@ -37,3 +37,7 @@
 .admin-fields label[hidden]{display:none}
 .admin-fields{align-items:start}
 .admin-fields input,.admin-fields select,.admin-fields textarea{margin:0;min-height:44px}
+.admin-reviews{list-style:none;margin:0;padding:0;max-height:560px;overflow:auto}
+.admin-reviews li{padding:14px 0;border-top:1px solid var(--line,#E7E2F2)}.admin-reviews p{margin:4px 0;font-size:1rem;overflow-wrap:anywhere}
+.admin-reviews span{color:var(--muted,#5F5A7A);font-size:.9rem}.admin-reviews button{display:block;min-height:44px;padding:0;color:#B3261E;text-decoration:underline}
+.review-rating{color:#9A6A00;font-size:1.15rem;letter-spacing:2px}

@@ -1,4 +1,5 @@
 import { tests, LETTERS, isNew, filterTests, uniqueSubjects, scoreTest, resultMessage } from './tests-data.js';
+import { askReview } from './review.js?v=1';
 
 const $ = s => document.querySelector(s);
 const KEY = 'toppers-mcq-tests-v1';
@@ -163,6 +164,7 @@ function showResults() {
   $('#result-correct').textContent = report.correct; $('#result-wrong').textContent = report.wrong; $('#result-skipped').textContent = report.skipped;
   $('.score-hero').classList.toggle('great', report.percent >= 75);
   $('#review-filter').value = 'all'; renderReview();
+  askReview($('#review-ask'), { testId: test.id, score: report.correct, total: report.total });
   view('results'); $('#results-title').focus();
 }
 

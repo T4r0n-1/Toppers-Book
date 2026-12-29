@@ -1,5 +1,6 @@
 import { practiceQuestions, practiceChapters } from './practice-bank.js';
 import { buildPractice, analysePractice } from './practice-engine.js';
+import { askReview } from './review.js?v=1';
 const $ = selector => document.querySelector(selector);
 const KEY = 'toppers-maths-practice-v1';
 let session = null, position = 0, timer, result = null;
@@ -95,6 +96,7 @@ function showResults() {
     recommendations.append(element('p', 'Start with these chapters from this attempt. Review the explanation, revise the idea, then try the chapter quick check.'));
     const ul = element('ul'); revisit.slice(0,4).forEach(c => ul.append(element('li', `${c.title}: ${c.wrong} incorrect, ${c.unanswered} unanswered.`))); recommendations.append(ul);
   }
+  askReview($('#review-ask'), { testId: 'maths-practice', score: result.correct, total: result.total });
   $('#review-filter').value = 'all'; renderReview(); $('#results-title').focus(); window.scrollTo(0,0);
 }
 function renderReview() {

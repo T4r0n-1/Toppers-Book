@@ -1,6 +1,7 @@
 import { recordVerifiedSubscriber, practiceMailer, practiceUnsubscribe } from '../_lib/practice-mailer.js';
 import firebaseConfig from '../../assets/firebase-config.js';
 import { AdminError, adminEmails, isAdmin, uploadPdf } from '../_lib/admin.js';
+import { deleteReview, listReviews, saveReview } from '../_lib/reviews.js';
 import { packApi, packCaptured, packRefunded, packStatus, uploadPack } from '../_lib/pack.js';
 // Cloudflare Pages Functions. Paid assets are NEVER stored in the public checkout.
 const BOOK_ID = 'cbse10-maths-standard';
@@ -246,13 +247,14 @@ const packTools = { fail, json, gateway, bodyJson, validatePayment, checkSignatu
 // Owner-only admin panel (/admin.html). See functions/_lib/admin.js.
 async function admin(request, env, path) {
   const action = path[1]; const method = request.method;
-  if (path.length !== 2 || !['me', 'pdf', 'pack'].includes(action)) fail(404, 'Endpoint not found.');
-  if ((action === 'me' && method !== 'GET') || (action !== 'me' && method !== 'POST')) fail(405, 'Method not allowed.');
+  if (path.length !== 2 || !['me', 'pdf', 'pack', 'reviews'].includes(action)) fail(404, 'Endpoint not found.');
+  if ((action === 'me' && method !== 'GET') || (['pdf', 'pack'].includes(action) && method !== 'POST') || !['GET', 'POST'].includes(method)) fail(405, 'Method not allowed.');
   if (method === 'POST' && request.headers.get('Origin') !== new URL(request.url).origin) fail(403, 'Open the admin panel from the Toppers Books website.');
   const user = await authenticate(request, env, true);
   if (!adminEmails(env).length) fail(403, 'ADMIN_EMAILS is not set on this deployment yet. In Cloudflare Pages add it for Production, then press Retry deployment.');
   if (!isAdmin(env, user)) fail(403, 'This account is not allowed in the admin panel.');
   if (action === 'me') return json({ admin: true, email: user.email, uploadReady: !!env.GITHUB_TOKEN, pack: await packStatus(env) });
+  if (action === 'reviews') return json(method === 'GET' ? await listReviews(env, fail) : await deleteReview(await bodyJson(request), env, fail));
   if (action === 'pack') return json(await uploadPack(request, env, fail));
   try { return json(await uploadPdf(request, env)); }
   catch (error) { if (error instanceof AdminError) fail(error.status, error.message); throw error; }
@@ -266,6 +268,11 @@ export async function onRequest({ request, env }) {
     if (route === 'config' && path.length === 1 && method === 'GET') return await publicConfig(env, request);
     if (route === 'webhook' && path.length === 1 && method === 'POST') return await webhook(request, env);
     if (route === 'pack') return await packApi(request, env, path, packTools);
+    if (route === 'reviews' && path.length === 1) {
+      if (method !== 'POST') fail(405, 'Method not allowed.');
+      if (request.headers.get('Origin') !== new URL(request.url).origin) fail(403, 'Open this page from the Toppers Books website.');
+      return json(await saveReview(await bodyJson(request), env, fail));
+    }
     if (route === 'admin') return await admin(request, env, path);
     if (!['orders', 'verify', 'library', 'read', 'profile'].includes(route)) fail(404, 'Endpoint not found.');
     if ((['orders', 'verify'].includes(route) && method !== 'POST') || (['library', 'read'].includes(route) && method !== 'GET')) fail(405, 'Method not allowed.');

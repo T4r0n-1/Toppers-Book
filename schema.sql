@@ -66,3 +66,13 @@ CREATE TABLE IF NOT EXISTS practice_mail_deliveries (
   updated_at INTEGER NOT NULL,
   UNIQUE(paper_id,email)
 );
+CREATE TABLE IF NOT EXISTS student_reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  review TEXT NOT NULL,
+  first_name TEXT NOT NULL,
+  test_id TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  total INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
