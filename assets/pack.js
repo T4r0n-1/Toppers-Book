@@ -58,25 +58,24 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 
 function popup() {
   if (savedPass()) return; // already bought: assets/nav.js names the tab "My Revision Pack"
-  const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=1'; document.head.append(css);
+  const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=2'; document.head.append(css);
 
   const d = el('dialog', 'pk'); d.setAttribute('aria-labelledby', 'pk-h');
   const x = el('button', 'pk-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
   const pic = el('img', 'pk-pic'); pic.src = '/assets/pack/revision-pack-thumb.webp'; pic.alt = ''; pic.width = 1200; pic.height = 630;
   const b = el('div', 'pk-b'), h = el('h2', '', 'Important key lines, easy tricks and PYQs'); h.id = 'pk-h';
-  const go = el('button', 'pk-go', 'Pay ₹99 and get both PDFs'); go.type = 'button';
-  const note = el('p', 'pk-note'); note.setAttribute('role', 'status');
+  // Opens the pack page, never Razorpay: visitors see what is inside first and pay from there.
+  const go = el('a', 'pk-go', 'See what is inside'); go.href = PAGE;
   const more = el('p', 'pk-more'), mine = el('a', '', 'Already paid?');
   mine.href = PAGE + '#restore';
-  const look = el('a', '', 'See real pages'); look.href = PAGE + '#pages'; more.append(look, mine);
-  b.append(h, el('p', 'pk-l', 'Class 10 Maths and Science. Important questions of every chapter that can come in your board exam. Plus case based and assertion reason questions.'), go, note, more);
+  more.append(mine);
+  b.append(h, el('p', 'pk-l', 'Class 10 Maths and Science. Important questions of every chapter that can come in your board exam. Plus case based and assertion reason questions.'), go, more);
   d.append(pic, b, x); document.body.append(d);
 
   const pill = el('button', 'pk-pill'); pill.type = 'button'; pill.append(el('b', '', '₹99'), el('span', '', 'Maths + Science')); pill.hidden = true; document.body.append(pill);
   const open = () => { pill.hidden = true; if (!d.open) d.showModal(); go.focus({ preventScroll: true }); };
   d.onclose = () => { pill.hidden = false; };
   x.onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); }; pill.onclick = open;
-  go.onclick = () => buy({ say: t => { note.textContent = t; }, busy: on => { go.disabled = on; } });
 
   const reload = performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
   let seen = false; try { seen = !!sessionStorage.getItem(SEEN); } catch { /* show it */ }
