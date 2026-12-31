@@ -2,7 +2,7 @@
 // Index and Free PDFs load this with <body data-pack-popup>; /pack.html uses the same functions.
 // Nothing shows until the server says the pack is open (live Razorpay keys + PDF uploaded from /admin.html).
 import { OFFER, offerOn, price, setNow, showPrice, timeLeft } from './pack-offer.js';
-import { MAIN, PLANS } from './pack-plans.js';
+import { BOTH_PRICE, MAIN, PLANS } from './pack-plans.js';
 // /pack.html sells Maths + Science, /sst.html (<body data-pack="sst">) sells SST, and each also sells both packs together. SST keeps its own pass, so a student can own both packs.
 const SST = typeof document !== 'undefined' && document.body?.dataset.pack === 'sst';
 const PASS = SST ? 'tb-sst-pass' : 'tb-pack-pass', ORDER = SST ? 'tb-sst-order' : 'tb-pack-order', SEEN = 'tb-pack-popup';
@@ -151,35 +151,41 @@ export const showPlanPrices = () => document.querySelectorAll('[data-plan-price]
   const p = PLANS[e.dataset.planPrice], cut = el('s', '', '₹' + p.regular); cut.setAttribute('aria-label', 'Regular price ₹' + p.regular);
   e.replaceChildren(...(p.price() < p.regular ? [cut, ' '] : []), el('b', '', '₹' + p.price()));
 });
-// The price, with the regular one cut and a countdown while the offer is on.
-export function priceBox(id = MAIN) {
-  const p = PLANS[id];
-  const w = el('div', 'pkp'), line = el('p', 'pkp-l'), time = el('div', 'pkp-t');
-  const draw = () => {
-    const on = offerOn(), cut = el('s', '', '₹' + p.regular); cut.setAttribute('aria-label', 'Regular price ₹' + p.regular);
-    line.replaceChildren(...(on ? [cut] : []), el('b', '', '₹' + p.price()), el('span', '', p.label)); w.replaceChildren(line);
-    if (!on) return false;
-    time.replaceChildren(el('p', '', OFFER.name + ' ends in'), ...timeLeft().map(([, unit]) => { const c = el('span'); c.append(el('b'), el('i', '', unit)); return c; }));
-    w.append(time); return true;
-  };
+// Days, hours, minutes and seconds left in the offer. `ended` runs once, when it is over.
+function countdown(ended) {
+  const time = el('div', 'pkp-t');
+  time.append(el('p', '', OFFER.name + ' ends in'), ...timeLeft().map(([, unit]) => { const c = el('span'); c.append(el('b'), el('i', '', unit)); return c; }));
   const tick = () => { timeLeft().forEach(([n], i) => { const b = time.querySelectorAll('b')[i], t = String(n).padStart(2, '0'); if (b.textContent !== t) b.textContent = t; }); };
-  if (draw()) { tick(); const every = setInterval(() => { if (!w.isConnected) return clearInterval(every); if (offerOn()) return tick(); clearInterval(every); draw(); showPrice(); }, 1000); }
-  return w;
+  tick();
+  const every = setInterval(() => { if (!time.isConnected) return clearInterval(every); if (offerOn()) return tick(); clearInterval(every); ended(); showPrice(); showPlanPrices(); }, 1000);
+  return time;
+}
+// The price, with the regular one cut and a countdown while the offer is on.
+export function priceBox(id = MAIN, { label = PLANS[id].label, timer = true } = {}) {
+  const p = PLANS[id], w = el('div', 'pkp');
+  const draw = () => {
+    const on = offerOn(), line = el('p', 'pkp-l'), cut = el('s', '', '₹' + p.regular); cut.setAttribute('aria-label', 'Regular price ₹' + p.regular);
+    line.append(...(on ? [cut] : []), el('b', '', '₹' + p.price()), el('span', '', label)); w.replaceChildren(line);
+    if (on && timer) w.append(countdown(draw));
+  };
+  draw(); return w;
 }
 const picture = (src, cls, w, h) => { const i = el('img', cls); i.src = '/assets/pack/' + src; i.alt = ''; i.width = w; i.height = h; return i; };
-const art = () => [picture('side-science.webp', 'pks-1', 300, 424), picture('side-maths.webp', 'pks-2', 300, 424), picture('tarun-small.webp', 'pks-me', 216, 342)];
-const inside = () => { const u = el('ul', 'pks-l'); for (const t of ['Important key lines', 'Easy tricks', 'PYQs with answers', 'Case based questions']) u.append(el('li', '', t)); return u; };
+// The pop-up, the banner and the small card show both packs and open the page that sells both.
+const BOTH_PAGE = '/packs.html';
+const planPrice = id => { const e = el('span', 'pk-pr'); e.dataset.planPrice = id; return e; };
+const owned = () => savedPass() || ownsOther(); // has a pack: assets/nav.js names the tab "My Revision Pack"
 
-const styles = () => { if (document.querySelector('link[href*="/pack.css"]')) return; const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=7'; document.head.append(css); };
+const styles = () => { if (document.querySelector('link[href*="/pack.css"]')) return; const css = el('link'); css.rel = 'stylesheet'; css.href = '/assets/pack.css?v=8'; document.head.append(css); };
 // Small moving card, same style as the earlier Revision Batch one: the teacher doodle rises behind it and nods.
 function movingCard() {
-  const LINES = [...(offerOn() ? [OFFER.name] : []), 'Important questions', 'Easy tricks', 'PYQs with answers'];
-  const pill = el('a', 'pk-pill'); pill.href = PAGE; pill.hidden = true;
-  pill.setAttribute('aria-label', 'Maths + Science Revision Pack, ₹' + price() + '. See what is inside');
+  const LINES = [...(offerOn() ? [OFFER.name] : []), 'Maths + Science', 'SST', ...(offerOn() ? ['Both packs ₹' + BOTH_PRICE] : [])];
+  const pill = el('a', 'pk-pill'); pill.href = BOTH_PAGE; pill.hidden = true;
+  pill.setAttribute('aria-label', 'Revision Packs for Maths + Science and SST, ₹' + price() + ' each. See both packs');
   const me = el('span', 'pk-me'), up = el('span'), card = el('span', 'pk-card'), text = el('span', 'pk-t'), line = el('span', '', LINES[0]);
   const tag = el('span', 'pk-tag'); if (offerOn()) tag.append(el('s', '', '₹' + OFFER.regular)); tag.append(el('b', '', '₹' + price()));
-  text.append(el('b', '', 'Maths + Science'), line); card.append(text, tag); me.append(up);
-  pill.append(me, el('span', 'pk-hi', 'See inside'), card); document.body.append(pill);
+  text.append(el('b', '', 'Revision Packs'), line); card.append(text, tag); me.append(up);
+  pill.append(me, el('span', 'pk-hi', 'See both'), card); document.body.append(pill);
   let turn, still, small;
   // The picture loads only when the card is first shown, so it never slows the page's start.
   const show = () => {
@@ -204,19 +210,24 @@ function movingCard() {
 }
 
 function popup() {
-  if (savedPass()) return; // already bought: assets/nav.js names the tab "My Revision Pack"
+  if (owned()) return;
   styles();
 
   const d = el('dialog', 'pk'); d.setAttribute('aria-labelledby', 'pk-h');
   const x = el('button', 'pk-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
-  const top = el('div', 'pks-t'), h = el('h2', '', 'Maths + Science'); h.id = 'pk-h';
-  top.append(h, el('p', '', 'Class 10 Revision Pack'), ...art());
-  const b = el('div', 'pk-b'), pay = el('div');
-  // Opens the pack page, never Razorpay: visitors see what is inside first and pay from there.
-  const go = el('a', 'pk-go', 'See what is inside'); go.href = PAGE;
+  const top = el('a', 'pk-top'), h = el('h2', '', 'Class 10 Revision Packs'); h.id = 'pk-h';
+  const pack = (cls, name, sub, id, ...pages) => { const c = el('span', 'pk-pack ' + cls), pics = el('span', 'pk-pics'); pics.append(...pages.map(p => picture(p, '', 300, 424))); c.append(pics, el('strong', '', name), el('span', 'pk-sub', sub), planPrice(id)); return c; };
+  const pair = el('span', 'pk-pair');
+  pair.append(pack('pk-ms', 'Maths + Science', 'All 27 chapters', MAIN, 'side-science.webp', 'side-maths.webp'), picture('tarun-small.webp', 'pk-sir', 216, 342), pack('pk-sst', 'SST', 'All four books', 'sst-pack', 'side-sst-215.webp', 'side-sst-15.webp'));
+  top.append(h, pair);
+  // Everything opens the page with both packs, never Razorpay: visitors see what is inside first and pay from there.
+  const b = el('div', 'pk-b'), go = el('a', 'pk-go', 'See both packs'), offer = el('a', 'pk-offer');
+  for (const link of [top, offer, go]) link.href = BOTH_PAGE;
+  top.tabIndex = offer.tabIndex = -1; // the button is the one stop for the keyboard
+  offer.append(el('strong', '', 'Take both packs together'), priceBox('both-packs', { label: 'for all 3 PDFs' }));
   const more = el('p', 'pk-more'), mine = el('a', '', 'Already paid?'); mine.href = PAGE + '#restore'; more.append(mine);
-  pay.append(priceBox(), go, more); b.append(inside(), pay);
-  d.append(top, b, x); document.body.append(d);
+  b.append(...(offerOn() ? [offer] : []), go, more); // no both-packs price once it saves nothing
+  d.append(top, b, x); document.body.append(d); showPlanPrices();
 
   const { showPill, rest } = movingCard();
   const open = () => { rest(); if (!d.open) d.showModal(); go.focus({ preventScroll: true }); };
@@ -238,13 +249,15 @@ function popup() {
 // Banner beside an open free PDF: at the side on computers, after the last page on phones,
 // where the moving card also leads to the pack page.
 function banner() {
-  if (savedPass()) return;
+  if (owned()) return;
   styles();
   const root = document.documentElement, a = el('aside', 'pks'), top = el('div', 'pks-t'), b = el('div', 'pks-b'), x = el('button', 'pks-x', '×');
-  a.setAttribute('aria-label', 'Maths + Science Revision Pack'); x.type = 'button'; x.setAttribute('aria-label', 'Close banner');
-  top.append(el('h2', '', 'Maths + Science'), el('p', '', 'Class 10 Revision Pack'), ...art(), x);
-  const go = el('a', 'pk-go', 'See what is inside'); go.href = PAGE;
-  b.append(inside(), priceBox(), go); a.append(top, b); document.getElementById('main').append(a);
+  a.setAttribute('aria-label', 'Class 10 Revision Packs'); x.type = 'button'; x.setAttribute('aria-label', 'Close banner');
+  top.append(el('h2', '', 'Revision Packs'), el('p', '', 'Class 10 Maths, Science and SST'), picture('side-sst-15.webp', 'pks-1', 300, 424), picture('side-maths.webp', 'pks-2', 300, 424), picture('tarun-small.webp', 'pks-me', 216, 342), x);
+  const list = el('ul', 'pks-l'), row = (name, id) => { const li = el('li', '', name); li.append(planPrice(id)); return li; };
+  list.append(row('Maths + Science', MAIN), row('SST', 'sst-pack'));
+  const go = el('a', 'pk-go', 'See both packs'); go.href = BOTH_PAGE;
+  b.append(list, ...(offerOn() ? [priceBox('both-packs', { label: 'for both' })] : []), go); a.append(top, b); document.getElementById('main').append(a); showPlanPrices();
   root.classList.add('pks-on'); x.onclick = () => { root.classList.remove('pks-on'); a.remove(); };
   const { pill, showPill } = movingCard(); pill.classList.add('pk-read'); showPill();
   new IntersectionObserver(e => pill.classList.toggle('pk-end', e[0].isIntersecting)).observe(a);
@@ -252,7 +265,7 @@ function banner() {
 
 // Every other page: only the moving card. assets/nav.js calls this.
 export function cardOnly() {
-  if (savedPass()) return;
+  if (owned()) return;
   api('config').then(c => { setNow(c.now); if (!c.open) return; styles(); movingCard().showPill(); }).catch(() => {});
 }
 
@@ -260,10 +273,13 @@ export function cardOnly() {
 // /packs.html has the same block, always shown; after the offer its words and prices change.
 if (typeof document !== 'undefined' && document.getElementById('hero-price')) {
   const hero = () => document.querySelectorAll('[data-hero]').forEach(e => { e.hidden = (e.dataset.hero === 'pack') !== offerOn(); });
-  hero(); document.getElementById('hero-price').replaceChildren(priceBox('both-packs'));
-  const words = () => { showPlanPrices(); document.querySelectorAll('[data-offer-only]').forEach(e => { e.hidden = !offerOn(); }); };
+  // /packs.html has the countdown at its top (#offer-timer), home has it beside the both-packs price.
+  const clock = document.getElementById('offer-timer');
+  hero();
+  if (clock && offerOn()) clock.replaceChildren(countdown(() => { clock.replaceChildren(); words(); }));
+  const words = () => { showPlanPrices(); document.getElementById('hero-price').replaceChildren(priceBox('both-packs', { timer: !clock })); document.querySelectorAll('[data-offer-only]').forEach(e => { e.hidden = !offerOn(); }); };
   words();
-  api('config').then(c => { setNow(c.now); hero(); words(); }).catch(() => {});
+  api('config').then(c => { setNow(c.now); hero(); words(); if (clock && !offerOn()) clock.replaceChildren(); }).catch(() => {});
 }
 if (typeof document !== 'undefined' && document.body?.dataset.packPopup !== undefined) {
   api('config').then(c => { setNow(c.now); if (c.open) popup(); }).catch(() => {});

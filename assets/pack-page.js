@@ -1,5 +1,5 @@
 // /pack.html and /sst.html: the sale page for new visitors; downloads and chapters for buyers.
-import { UNSURE, api, buy, choose, continueOrder, ownsOther, shareBoth, fileUrl, forgetPass, inApp, isAndroid, passFromHash, passLink, priceBox, showPlanPrices, savePass, savedPass, startedHere, tried, waitUntilPaid } from './pack.js?v=17';
+import { UNSURE, api, buy, choose, continueOrder, ownsOther, shareBoth, fileUrl, forgetPass, inApp, isAndroid, passFromHash, passLink, priceBox, showPlanPrices, savePass, savedPass, startedHere, tried, waitUntilPaid } from './pack.js?v=18';
 import { setNow } from './pack-offer.js';
 import { chapters } from './pack-chapters.js?v=3';
 import { start } from './viewer.js?v=3';

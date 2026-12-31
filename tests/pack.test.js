@@ -184,3 +184,12 @@ test('both packs chosen on the Maths + Science page stay chosen in the phone bro
     assert.equal(checkoutFields({ keyId: 'x', orderId: 'order_1', amount: 18900 }, 'https://store.test').cancel_url, 'https://store.test/pack.html?pay=cancelled&plan=both-packs');
   } finally { choose('board-pack-30'); }
 });
+test('the pop-up, the PDF banner and the small card show both packs and open the page with both and its countdown', () => {
+  const html = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const js = html('assets/pack.js'), part = (from, to) => js.slice(js.indexOf(from), js.indexOf(to));
+  const popup = part('function popup()', 'function banner()'), banner = part('function banner()', 'export function cardOnly'), card = part('function movingCard()', 'function popup()');
+  assert.match(js, /BOTH_PAGE = '\/packs\.html'/);
+  for (const p of [popup, banner]) { assert.match(p, /MAIN/); assert.match(p, /'sst-pack'/); assert.match(p, /offerOn\(\) \?/); assert.match(p, /priceBox\('both-packs'/); assert.match(p, /BOTH_PAGE/); }
+  assert.match(card, /pill\.href = BOTH_PAGE/);
+  assert.match(html('packs.html'), /id="offer-timer"/);
+});
