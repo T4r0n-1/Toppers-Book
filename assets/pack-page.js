@@ -1,13 +1,13 @@
 // /pack.html and /sst.html: the sale page for new visitors; downloads and chapters for buyers.
-import { UNSURE, api, buy, choose, continueOrder, ownsMain, shareBoth, fileUrl, forgetPass, inApp, isAndroid, passFromHash, passLink, priceBox, savePass, savedPass, startedHere, tried, waitUntilPaid } from './pack.js?v=15';
-import { setNow, showPrice } from './pack-offer.js';
+import { UNSURE, api, buy, choose, continueOrder, ownsOther, shareBoth, fileUrl, forgetPass, inApp, isAndroid, passFromHash, passLink, priceBox, showPlanPrices, savePass, savedPass, startedHere, tried, waitUntilPaid } from './pack.js?v=16';
+import { setNow } from './pack-offer.js';
 import { chapters } from './pack-chapters.js?v=3';
 import { start } from './viewer.js?v=3';
-import { PLANS } from './pack-plans.js';
+import { MAIN, PLANS } from './pack-plans.js';
 const $ = s => document.querySelector(s);
 const NAMES = { maths: 'Maths', science: 'Science', sst: 'SST' };
 const SST = document.body.dataset.pack === 'sst';
-let plan = SST ? 'sst-pack' : '';
+let plan = SST ? 'sst-pack' : MAIN;
 const payButtons = [...document.querySelectorAll('[data-pay]')];
 const payHere = $('#pay-here');
 const lock = on => [...payButtons, payHere].forEach(b => { b.disabled = on; });
@@ -16,17 +16,17 @@ const show = id => { for (const x of ['sale', 'paid', 'reader']) $('#' + x).hidd
 function showBuy(message = '') {
   show('sale'); $('#pack-note').textContent = message;
   if (location.hash === '#restore') { $('#restore').open = true; $('#restore').scrollIntoView(); }
-  const draw = () => { if (SST) return pick(plan); for (const id of ['#price-box', '#price-end']) $(id).replaceChildren(priceBox()); showPrice(); }; draw();
-  api('config' + (SST ? '?pack=' + plan : '')).then(c => { setNow(c.now); draw(); if (!c.open) { lock(true); $('#pack-note').textContent = 'The pack is coming soon. Please check again later.'; } }).catch(() => {});
+  pick(plan);
+  api('config?pack=' + plan).then(c => { setNow(c.now); pick(plan); if (!c.open) { lock(true); $('#pack-note').textContent = 'The pack is coming soon. Please check again later.'; } }).catch(() => {});
 }
-// SST page: the student picks SST alone or both packs, and every price and button follows.
+// The student picks this page's pack alone or both packs, and every price and button follows.
 function pick(id) {
   plan = choose(id); const p = PLANS[plan], cost = '₹' + p.price();
   document.querySelectorAll('[name=plan]').forEach(i => { i.checked = i.value === plan; });
   for (const box of ['#price-box', '#price-end']) $(box).replaceChildren(priceBox(plan));
-  document.querySelectorAll('[data-plan-price]').forEach(e => { const x = PLANS[e.dataset.planPrice], now = document.createElement('b'), cut = document.createElement('s'); now.textContent = '₹' + x.price(); cut.textContent = '₹' + x.regular; e.replaceChildren(...(x.price() < x.regular ? [cut, ' '] : []), now); });
+  showPlanPrices();
   payButtons.forEach(b => { b.textContent = b.closest('#ps-bar') ? 'Buy now' : 'Buy now for ' + cost; });
-  $('#bar-price').textContent = cost; $('#bar-name').textContent = plan === 'both-packs' ? 'Both packs' : 'SST PDF';
+  $('#bar-price').textContent = cost; $('#bar-name').textContent = plan === 'both-packs' ? 'Both packs' : SST ? 'SST PDF' : 'Maths + Science';
 }
 // The subjects a buyer does not have yet, offered only while they are on sale.
 function offerMore(files) {
@@ -94,9 +94,9 @@ $('#restore-form').onsubmit = async event => {
 
 // The pass can come from the link (just paid), this browser, or an order paid while the page was closed.
 const linked = passFromHash(location.hash), query = new URLSearchParams(location.search), back = query.get('pay'), fromApp = query.has('buy') && !inApp();
-// Someone who already has Maths + Science is only offered SST, never both packs.
-if (SST && ownsMain()) $('#plan-both').remove();
-else if (SST && PLANS[query.get('plan')]) pick(query.get('plan'));
+// Someone who already has the other pack is never offered both.
+if (ownsOther()) $('#plan-both').remove();
+else if (PLANS[query.get('plan')]) pick(query.get('plan'));
 let pass = linked || savedPass() || startedHere();
 if (back || query.has('buy') || query.has('plan')) history.replaceState(null, '', location.pathname + location.hash);
 const notPaid = back ? 'Payment was not completed. You can try again.' : '';
@@ -114,7 +114,7 @@ else {
     }
     // The pass stays in the address, so "Open in browser" from Instagram keeps the purchase.
     if (now.orderId) pass = { orderId: now.orderId, key: pass.key };
-    if (now.status === 'paid') { savePass(pass); if (SST && now.files.includes('maths')) shareBoth(pass); history.replaceState(null, '', passLink(pass)); showPaid(pass, now.paymentId, now.files); }
+    if (now.status === 'paid') { savePass(pass); if (now.files.includes('maths') && now.files.includes('sst')) shareBoth(pass); history.replaceState(null, '', passLink(pass)); showPaid(pass, now.paymentId, now.files); }
     else if (now.status === 'unsure') showBuy(UNSURE);
     else { if (now.status === 'refunded') forgetPass(); showBuy(now.status === 'refunded' ? 'This purchase was refunded.' : notPaid); if (fromApp && (now.status === 'none' || (now.status === 'created' && !now.started))) payNow(); }
   } catch (error) {

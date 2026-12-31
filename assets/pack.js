@@ -3,13 +3,13 @@
 // Nothing shows until the server says the pack is open (live Razorpay keys + PDF uploaded from /admin.html).
 import { OFFER, offerOn, price, setNow, showPrice, timeLeft } from './pack-offer.js';
 import { MAIN, PLANS } from './pack-plans.js';
-// /sst.html (<body data-pack="sst">) sells the SST pack, or both packs together. It keeps its own pass, so a student can own both packs.
+// /pack.html sells Maths + Science, /sst.html (<body data-pack="sst">) sells SST, and each also sells both packs together. SST keeps its own pass, so a student can own both packs.
 const SST = typeof document !== 'undefined' && document.body?.dataset.pack === 'sst';
 const PASS = SST ? 'tb-sst-pass' : 'tb-pack-pass', ORDER = SST ? 'tb-sst-order' : 'tb-pack-order', SEEN = 'tb-pack-popup';
 const PAGE = SST ? '/sst.html' : '/pack.html';
 let shown = 0; // the highest price this visitor has seen for the chosen plan, in paise
 let plan = SST ? 'sst-pack' : MAIN;
-export const choose = id => { if (PLANS[id]?.page === PAGE) { plan = id; shown = 0; } return plan; };
+export const choose = id => { if (PLANS[id]?.page === PAGE || id === 'both-packs') { plan = id; shown = 0; } return plan; };
 const cost = () => PLANS[plan].price();
 const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 const write = (key, value) => { try { value ? localStorage.setItem(key, JSON.stringify(value)) : localStorage.removeItem(key); } catch { /* private mode: the link still carries the pass */ } };
@@ -17,10 +17,10 @@ const valid = p => !!p && /^order_[A-Za-z0-9]+$/.test(p.orderId || '') && /^[a-f
 
 export const savedPass = () => { const p = read(PASS); return valid(p) ? p : null; };
 export const savePass = p => { write(PASS, { orderId: p.orderId, key: p.key }); write(ORDER, null); };
-// Both packs bought together also open on /pack.html and count there as bought, unless that page has its own purchase.
-const MAIN_PASS = 'tb-pack-pass';
-export const ownsMain = () => valid(read(MAIN_PASS));
-export const shareBoth = p => { if (!ownsMain()) write(MAIN_PASS, { orderId: p.orderId, key: p.key }); };
+// Both packs bought together open on the other page too and count there as bought, unless that page has its own purchase.
+const OTHER_PASS = SST ? 'tb-pack-pass' : 'tb-sst-pass';
+export const ownsOther = () => valid(read(OTHER_PASS));
+export const shareBoth = p => { if (!ownsOther()) write(OTHER_PASS, { orderId: p.orderId, key: p.key }); };
 export const forgetPass = () => { write(PASS, null); write(ORDER, null); };
 export const fileUrl = (p, subject, download) => `/api/pack/file?subject=${subject}&order=${p.orderId}&key=${p.key}${download ? '&download=1' : ''}`;
 export const passLink = p => `${PAGE}#${p.orderId}.${p.key}`;
@@ -53,7 +53,7 @@ export const isAndroid = (ua = navigator.userAgent) => /Android/.test(ua);
 // iPhone: Instagram and Threads (Barcelona) have their own "external browser" link, undocumented, which asks the
 // student to confirm. It works only straight from a tap. Instagram blocks x-safari-https; Facebook allows it.
 export function browserLink(host, key, ua = navigator.userAgent) {
-  const page = `${host}${PAGE}?buy=${key}${SST ? '&plan=' + plan : ''}`;
+  const page = `${host}${PAGE}?buy=${key}${plan === MAIN ? '' : '&plan=' + plan}`;
   if (isAndroid(ua)) return `intent://${page}#Intent;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;scheme=https;end`;
   const app = /Barcelona/.test(ua) ? 'barcelona' : /Instagram/.test(ua) ? 'instagram' : '';
   if (app) return `${app}://extbrowser/?url=${encodeURIComponent('https://' + page)}`;
@@ -88,7 +88,7 @@ export function checkoutFields(order, origin) {
   return {
     key_id: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
     name: 'Toppers Books', description: PLANS[plan].title + ' (PDF)',
-    callback_url: origin + '/api/pack/return' + (SST ? '?from=sst' : ''), cancel_url: origin + PAGE + '?pay=cancelled'
+    callback_url: origin + '/api/pack/return' + (SST ? '?from=sst' : ''), cancel_url: origin + PAGE + '?pay=cancelled' + (plan === 'both-packs' ? '&plan=both-packs' : '')
   };
 }
 function fullPage(order) {
@@ -146,6 +146,11 @@ export async function buy({ say, busy, here = false, stayed = () => {} }) {
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 
+// Fills every <span data-plan-price="plan id"> from pack-plans.js.
+export const showPlanPrices = () => document.querySelectorAll('[data-plan-price]').forEach(e => {
+  const p = PLANS[e.dataset.planPrice], cut = el('s', '', '₹' + p.regular); cut.setAttribute('aria-label', 'Regular price ₹' + p.regular);
+  e.replaceChildren(...(p.price() < p.regular ? [cut, ' '] : []), el('b', '', '₹' + p.price()));
+});
 // The price, with the regular one cut and a countdown while the offer is on.
 export function priceBox(id = MAIN) {
   const p = PLANS[id];
@@ -254,7 +259,8 @@ export function cardOnly() {
 // Home: the pack is the first thing on the page while its offer runs, then the book takes the place back.
 if (typeof document !== 'undefined' && document.getElementById('hero-price')) {
   const hero = () => document.querySelectorAll('[data-hero]').forEach(e => { e.hidden = (e.dataset.hero === 'pack') !== offerOn(); });
-  hero(); document.getElementById('hero-price').replaceChildren(priceBox());
+  hero(); document.getElementById('hero-price').replaceChildren(priceBox('both-packs'));
+  showPlanPrices();
   api('config').then(c => { setNow(c.now); hero(); }).catch(() => {});
 }
 if (typeof document !== 'undefined' && document.body?.dataset.packPopup !== undefined) {

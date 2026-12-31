@@ -9,12 +9,12 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/tb-icon-32.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/tb-icon-192.png?v=3"><link rel="shortcut icon" href="/favicon.ico?v=3"><link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/assets/brand/tb-apple-touch-icon.png?v=3">
   <link rel="stylesheet" href="/assets/style.css?v=reader-native-zoom-2">
   <script src="/assets/app.js?v=tabs-1" type="module"></script>
-  <link rel="stylesheet" href="/assets/pack.css?v=7"><link rel="stylesheet" href="/assets/brand.css?v=11">
+  <link rel="stylesheet" href="/assets/pack.css?v=7"><link rel="stylesheet" href="/assets/brand.css?v=12">
   <script src="/assets/intro.js?v=5"></script>
   <script src="/assets/promo.js?v=6" data-promo="popup" defer></script>
-  <link rel="stylesheet" href="/assets/pack-slides.css?v=1">
-  <script type="module" src="/assets/pack.js?v=15"></script><script type="module" src="/assets/pack-slides.js?v=1"></script>
-<script src="/assets/nav.js?v=7" defer></script>
+  <link rel="stylesheet" href="/assets/pack-slides.css?v=2">
+  <script type="module" src="/assets/pack.js?v=16"></script><script type="module" src="/assets/pack-slides.js?v=2"></script>
+<script src="/assets/nav.js?v=8" defer></script>
 </head>
 <body data-pack-popup>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -29,13 +29,24 @@
 
   <main id="main">
     <div id="store-view">
-      <div id="pack-slides"></div>
       <section class="hero" id="home">
         <!-- The ₹99 pack while its offer runs. assets/pack.js swaps in the book hero below when the offer ends (assets/pack-offer.js). -->
-        <div class="hero-grid wrap hero-pack" data-hero="pack">
-          <div class="hero-pack-head"><p class="eyebrow">NEW YEAR OFFER · CLASS 10 BOARDS</p><h1>Maths + Science <em>Revision Pack</em></h1><p class="hero-description">Important questions, easy tricks and PYQs with answers for every chapter. Two PDFs, one price.</p></div>
-          <div class="hero-pack-art" aria-hidden="true"><img src="/assets/pack/small-science-184.webp" width="560" height="792" alt=""><img src="/assets/pack/small-maths-110.webp" width="560" height="792" alt=""><img src="/assets/pack/tarun-sir.webp" width="464" height="874" alt=""></div>
-          <div class="hero-pack-buy"><div id="hero-price"><div class="pkp"><p class="pkp-l"><b data-price>₹99</b><span>for both PDFs</span></p></div></div><a class="button" href="/pack.html">See what is inside <span aria-hidden="true">→</span></a></div>
+        <div class="wrap duo" data-hero="pack">
+          <div class="duo-head"><p class="eyebrow">NEW YEAR OFFER · CLASS 10 BOARDS</p><h1>Pick your <em>Revision Pack</em></h1></div>
+          <div class="duo-stage">
+            <a class="duo-card duo-ms" href="/pack.html">
+              <span class="duo-pages" aria-hidden="true"><img src="/assets/pack/small-science-184.webp" width="560" height="792" alt=""><img src="/assets/pack/small-maths-116.webp" width="560" height="792" alt=""></span>
+              <span class="duo-copy"><strong>Maths + Science</strong><span class="duo-sub">All 27 chapters in 2 PDFs</span><span class="duo-pts">Key lines, easy tricks and PYQs with answers</span></span>
+              <span class="duo-buy"><span class="duo-price" data-plan-price="board-pack-30"><s>₹299</s> <b>₹99</b></span><span class="duo-go">Buy now <span aria-hidden="true">→</span></span></span>
+            </a>
+            <div class="duo-me"><span class="duo-say" aria-hidden="true">Which one do you need?</span><img src="/assets/pack/tarun-sir.webp" width="464" height="874" alt="Cartoon of Tarun Sir standing between the two packs with his arms folded"></div>
+            <a class="duo-card duo-sst" href="/sst.html">
+              <span class="duo-pages" aria-hidden="true"><img src="/assets/pack/small-sst-215.webp" width="560" height="792" alt=""><img src="/assets/pack/small-sst-15.webp" width="560" height="792" alt=""></span>
+              <span class="duo-copy"><strong>SST</strong><span class="duo-sub">All four books in 1 PDF</span><span class="duo-pts">Key lines, easy tricks, PYQs and map work</span></span>
+              <span class="duo-buy"><span class="duo-price" data-plan-price="sst-pack"><s>₹299</s> <b>₹99</b></span><span class="duo-go">Buy now <span aria-hidden="true">→</span></span></span>
+            </a>
+          </div>
+          <a class="duo-both" href="/pack.html?plan=both-packs"><span class="duo-both-t"><strong>Take both packs together</strong><span>Maths, Science and SST</span></span><span id="hero-price"></span><span class="button">Get both <span aria-hidden="true">→</span></span></a>
         </div>
         <div class="hero-grid wrap" data-hero="book" hidden>
           <div class="hero-copy"><p class="eyebrow"><span class="tiny-line"></span> A LITTLE CLARITY. A LOT OF CONFIDENCE.</p><h1>Make every<br>chapter <em>count.</em></h1><p class="hero-description">Big goals start with the right preparation. Thoughtfully organised digital books to help you revise, practise and understand—one chapter at a time.</p><div class="hero-actions"><a class="button" href="#collection">Explore our first book <span aria-hidden="true">→</span></a><button class="button button-outline" data-action="preview"><span class="play-icon" aria-hidden="true">▷</span> Read Chapter 1 FREE</button></div><div class="hero-notes"><span><i aria-hidden="true">✓</i> Complete chapter coverage</span><span><i aria-hidden="true">✓</i> Read on your favourite screen</span></div></div>
@@ -56,6 +67,8 @@
           <a class="start-card start-batch" href="/batch.html" data-batch><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg><strong>Revision batch</strong><span>50-day live Maths and Science revision.</span></a>
         </div>
       </section>
+
+      <div id="pack-slides"></div>
 
       <section class="section wrap" id="collection">
         <div class="section-heading"><div><p class="eyebrow">THE TOPPERS BOOKS COLLECTION</p><h2>Your next study companion.</h2></div><span class="subtle-label">01 / OUR FIRST RELEASE</span></div>
