@@ -45,6 +45,19 @@ export function normalizeSubject(value) {
 
 export const downloads = [
   {
+    id: 'class10-metals-and-non-metals-full-notes',
+    title: 'Metals and Non-metals Full Notes',
+    classLevel: 'Class 10',
+    subject: 'Science',
+    category: 'Notes',
+    description: 'Poore chapter ke notes: reactivity series, 29 equations ek page par, diagrams, aur 14 CBSE board questions (2025 aur 2026) answer ke saath.',
+    file: '/downloads/toppers-code-class10-metals-and-non-metals-full-notes.pdf',
+    preview: '/assets/download-previews/toppers-code-class10-metals-and-non-metals-full-notes.webp',
+    pages: 16,
+    sizeMB: 0.2,
+    added: '2026-12-31',
+  },
+  {
     id: 'class10-carbon-compounds-24-naam',
     title: 'Carbon Compounds 24 Naam',
     classLevel: 'Class 10',
