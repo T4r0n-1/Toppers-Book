@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const read = p => readFile(new URL('../' + p, import.meta.url), 'utf8');
-const pages = ['index', 'batch', 'downloads', 'tests', 'practice', 'pack', 'sst', 'corrections', 'terms', 'privacy', 'refunds', 'digital-access', 'view', '404'];
-const links = ['/tests.html', '/pack.html', '/downloads.html', '/#collection', '/batch.html'];
+const pages = ['index', 'batch', 'downloads', 'tests', 'practice', 'pack', 'packs', 'sst', 'corrections', 'terms', 'privacy', 'refunds', 'digital-access', 'view', '404'];
+const links = ['/tests.html', '/packs.html', '/downloads.html', '/#collection', '/batch.html'];
 
 test('every public page has the same tabs, and marks its own', async () => {
   for (const page of pages) {
@@ -12,7 +12,7 @@ test('every public page has the same tabs, and marks its own', async () => {
     const row = html.match(/<(div|nav) class="nav-links[^>]*>(.*?)<\/\1>/)?.[2];
     assert.ok(row, page + ' has tabs');
     assert.deepEqual([...row.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/^#/, '/#')), links, page);
-    const own = page === 'practice' ? '/tests.html' : `/${page}.html`; // Maths practice is inside the MCQ Tests tab
+    const own = { practice: '/tests.html', pack: '/packs.html', sst: '/packs.html' }[page] || `/${page}.html`; // Maths practice is inside the MCQ Tests tab, and each buy page inside the Revision Pack tab
     assert.deepEqual([...row.matchAll(/href="([^"]+)"[^>]*aria-current=/g)].map(m => m[1]), links.filter(l => l === own), page);
     assert.match(html, /assets\/nav\.js/); assert.match(html, /assets\/promo\.js/); // promo.js removes the batch tab after the boards start
   }

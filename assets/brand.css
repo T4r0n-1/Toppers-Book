@@ -249,7 +249,7 @@ html.tb-intro-on .tb-intro-skip{display:block;position:fixed;right:20px;bottom:2
 .nav-links a[aria-current]{background:var(--tb-purple);color:#fff;font-weight:600}
 .nav-links a.tab-pack{background:var(--tb-yellow);color:var(--tb-ink)}
 .nav-links a.tab-pack:hover{background:#FFD27A}
-.nav-links a.tab-pack[aria-current=page]{background:var(--tb-ink);color:#fff}
+.nav-links a.tab-pack[aria-current]{background:var(--tb-ink);color:#fff}
 .nav-actions .button,.library-button{white-space:nowrap}
 .site-tabs{justify-content:center;padding:8px 20px;background:#FFFDF8;border-bottom:1px solid var(--tb-line)}
 @media(max-width:1270px){
@@ -345,6 +345,16 @@ html.tb-intro-on .tb-intro-skip{display:block;position:fixed;right:20px;bottom:2
   .duo-both{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px}.duo-both-t{text-align:center}.duo-both-t strong{font-size:20px}.duo-both .button{grid-column:auto}
 }
 @media(prefers-reduced-motion:reduce){.duo-card,.duo-pages img{transition:none}}
+
+/* /packs.html: both packs, then real pages from each. */
+.peek{padding-block:56px 24px}.peek h2{margin:0 0 8px}.peek>p{margin:0;font-size:17px;color:#4b4568}
+.peek-row{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}
+.peek-pack{padding:22px;border-radius:20px;background:#FFE7B3}.peek-pack.sst{background:#D3EEE6}
+.peek-pack h3{margin:0 0 16px;font-size:24px}.peek-pack ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.peek-pack img{display:block;width:100%;height:auto;margin-bottom:8px;border-radius:5px;box-shadow:0 6px 16px #2d275229}.peek-pack li{font-size:15px;line-height:1.35}
+.peek-pack .button{width:100%;min-height:50px;margin-top:20px;justify-content:center;background:var(--tb-ink);color:#fff;box-shadow:none}.peek-pack .button:hover{background:var(--tb-purple-deep);color:#fff}
+.peek-paid{margin:26px 0 0!important;text-align:center}.peek-paid a{color:var(--tb-purple-deep);font-weight:600}
+@media(max-width:760px){.peek{padding-block:36px 16px}.peek-row{grid-template-columns:minmax(0,1fr);gap:16px}.peek-pack{padding:16px}.peek-pack ul{gap:10px}.peek-pack li{font-size:14px}}
 
 /* ---------- Tests tab: chapter tests or Maths practice ---------- */
 .kind-switch{display:inline-flex;gap:4px;margin-bottom:26px;padding:4px;border:1px solid var(--tb-line);border-radius:14px;background:#fff}

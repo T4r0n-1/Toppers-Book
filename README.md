@@ -293,6 +293,7 @@ Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `a
 
 `/sst.html` sells the SST PDF alone (same price and offer as Maths + Science) or both packs together, with the same code as `/pack.html`, which also offers both packs together.
 
+- `/packs.html` is the Revision Pack tab and the link to share: both packs as on the home page, each card opening its own buy page. For buyers the tab opens their own pack.
 - Plans, files and the price of both packs: `assets/pack-plans.js`. After the offer each pack costs `regular`, and both cost twice that. Each order stores its plan in `pack_orders.pack_id`, and opens only that plan's PDFs.
 - Upload the SST PDF from `/admin.html` (choose SST). It is stored as `packs/revision-99-sst.pdf`. Until then `/sst.html` says "coming soon" and the
   slides stay hidden; the Maths + Science sale does not change.
