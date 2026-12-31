@@ -12,13 +12,14 @@
   <link rel="stylesheet" href="/assets/pack.css?v=7"><link rel="stylesheet" href="/assets/brand.css?v=13">
   <script src="/assets/intro.js?v=5"></script>
   <script src="/assets/promo.js?v=6" data-promo="popup" defer></script>
-  <link rel="stylesheet" href="/assets/pack-slides.css?v=2">
+  <link rel="stylesheet" href="/assets/pack-slides.css?v=2"><link rel="stylesheet" href="/assets/home.css?v=1">
   <script type="module" src="/assets/pack.js?v=17"></script><script type="module" src="/assets/pack-slides.js?v=2"></script>
+<script type="module" src="/assets/home.js?v=1"></script>
 <script src="/assets/nav.js?v=9" defer></script>
 </head>
 <body data-pack-popup>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="announcement"><span class="status-dot"></span> Our first Maths book: 14 chapters, 223 pages. Read Chapter 1 free or purchase 365-day online access.</div>
+  <div class="announcement"><span class="status-dot"></span> Class 10 boards: free PDFs, chapter tests and revision packs in one place.</div>
   <header class="site-header">
     <nav class="nav wrap" aria-label="Main navigation">
       <a class="brand" href="#home" aria-label="Toppers Books home"><img src="/assets/brand/toppers-logo-256.png" width="56" height="56" alt=""><span class="brand-name">Toppers <b>Books</b></span></a>
@@ -59,30 +60,51 @@
         </div>
       </section>
 
-      <section class="section wrap start-section" id="start"><h2>What do you want to study today?</h2>
-        <div class="start-grid">
-          <a class="start-pack" data-hero="book" hidden href="/pack.html"><img src="/assets/pack/revision-pack-thumb.webp" loading="lazy" width="1200" height="630" alt="Class 10 Maths + Science Revision Pack"><span class="start-pack-copy"><strong>Maths + Science Revision Pack</strong><span data-price>Important key lines, easy tricks and PYQs of every chapter. Two PDFs, both for ₹99.</span><span class="button">See the pack</span></span></a>
-          <a class="start-card start-pdf" id="free-pdfs" href="/downloads.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg><strong>Free PDFs</strong><span>Notes, diagrams and important questions. No sign-in.</span></a>
-          <a class="start-card start-test" id="maths-practice" href="/tests.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/></svg><strong>MCQ Tests</strong><span>Chapter tests with explanations, and Maths practice from all 14 chapters.</span></a>
-          <a class="start-card start-batch" href="/batch.html" data-batch><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg><strong>Revision batch</strong><span>50-day live Maths and Science revision.</span></a>
-        </div>
-      </section>
+      <nav class="jump wrap" aria-label="On this page">
+        <a href="#free-pdfs" style="--b:#FFF1DE;--i:#C2411A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Free PDFs</a>
+        <a href="#maths-practice" style="--b:#E0F3ED;--i:#1E6E5C"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l2 2 3-4M4 16l2 2 3-4M13 7h7M13 17h7"/></svg>Try a test</a>
+        <a href="#collection" style="--b:#EDEAF7;--i:#4E448A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg>Maths book</a>
+        <a href="#tarun-sir" style="--b:#FFEBC2;--i:#8A5A00"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Your teacher</a>
+        <a href="#batch" data-batch style="--b:#FFE9E1;--i:#C2411A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg>Live batch</a>
+      </nav>
+
+      <section class="band band-pdf" id="free-pdfs"><div class="wrap">
+        <div class="band-head" data-rise><div><h2><span data-pdf-count>50+</span> free PDFs, no sign-in</h2><p class="lead">Notes, diagrams and important questions. Tap one to read it.</p></div><a class="button" href="/downloads.html">See all free PDFs <span aria-hidden="true">→</span></a></div>
+        <div class="pdf-subjects" id="pdf-subjects"></div>
+        <ul class="pdf-row" id="pdf-row" data-rise=".1" tabindex="0" aria-label="Some of the free PDFs"></ul>
+        <a class="button pdf-all only-phone" href="/downloads.html">See all free PDFs <span aria-hidden="true">→</span></a>
+      </div></section>
+
+      <section class="band band-test" id="maths-practice"><div class="wrap test-grid">
+        <div data-rise><h2>Can you answer this?</h2><p class="lead">Every Class 10 Maths and Science chapter has a short MCQ test, with your score and the reason behind each answer.</p></div>
+        <div class="test-links"><a class="button" href="/tests.html">Choose a chapter test <span aria-hidden="true">→</span></a><a class="button button-outline" href="/practice.html">Maths practice</a></div>
+        <div class="quiz" id="quiz" data-rise=".12"><p class="quiz-top"><span class="quiz-from"></span><span class="quiz-n"></span></p><h3></h3><div class="quiz-options"></div><div class="quiz-foot"><p aria-live="polite">Tap an answer to check it.</p><button type="button" class="button" hidden></button></div></div>
+      </div></section>
 
       <div id="pack-slides"></div>
 
-      <section class="section wrap" id="collection">
-        <div class="section-heading"><div><p class="eyebrow">THE TOPPERS BOOKS COLLECTION</p><h2>Your next study companion.</h2></div><span class="subtle-label">01 / OUR FIRST RELEASE</span></div>
-        <article class="featured-book">
+      <section class="wrap home-book" id="collection">
+        <div data-rise><h2>The full Maths book, online</h2><p class="lead">All 14 chapters on your phone or computer. Chapter 1 is free to read.</p></div>
+        <article class="featured-book" data-rise=".1">
           <div class="product-art"><span class="pill pill-white">CHAPTER 1 FREE</span><img src="/assets/maths-cover-first-edition.webp" width="992" height="1403" alt="CBSE Class 10 Mathematics Standard book cover" loading="lazy"><span class="product-art-caption">223 pages · all 14 chapters in one book.</span></div>
           <div class="product-copy"><div class="tags"><span>CBSE CLASS 10</span><span>STANDARD · 041</span></div><h3>Mathematics, chapter by chapter.</h3><p class="product-description">A complete 223-page Mathematics Standard (041) edition by Tarun Gupta, with all 14 chapters, revision essentials, worked questions, exam strategy and a sample paper with solutions.</p><ul class="feature-list"><li>Chapter flowcharts, formulas & key theorems</li><li>Selected PYQs, sample-paper questions & additional practice</li><li>MCQs, short answers, long answers & case studies</li><li>Worked solutions, selected marking guidance & practice</li></ul><div class="price-block"><div><span class="price">₹199</span><span class="price-label">Regular price</span></div><div class="coupon-callout"><span>Launch offer</span><strong>₹149 <small>with TOPPERS50</small></strong></div></div><div class="product-actions"><button class="button button-outline chapter-free-button" data-action="preview" data-start-page="14">Read Chapter 1 FREE <span aria-hidden="true">↗</span></button><button class="button" data-action="details">See book details <span aria-hidden="true">→</span></button><span class="coming-note"><span class="status-dot"></span> 365-day online access</span></div><p class="access-note">365 days of online reading from successful payment. No PDF download or print access. Read the complete Real Numbers chapter free, plus contents and exam time-management tips.</p></div>
         </article>
+        <ol class="book-steps" id="how-it-works"><li data-rise><b>Sign in</b>Use Google, or your email and a password.</li><li data-rise=".1"><b>Pay once</b>Check the price and add your coupon at checkout.</li><li data-rise=".2"><b>Start reading</b>The book opens in My Books for 365 days.</li></ol>
+        <p class="book-rule"><strong>Your copy is personal.</strong> Pages carry your name and mobile number as a watermark. You need internet to read, and sharing is not permitted.</p>
       </section>
 
-      <section class="study-section"><div class="wrap study-grid"><div><p class="eyebrow">LESS CLUTTER. MORE CLARITY.</p><h2>A better rhythm<br>for revision.</h2><p class="section-description">Start with the essentials. Work through the questions. Come back to what needs another look.</p><button class="text-link" data-action="preview">Read Chapter 1 FREE <span aria-hidden="true">↗</span></button></div><div class="study-steps"><article><span class="step-number">01</span><div><h3>See the bigger picture.</h3><p>Begin a chapter with connected ideas, formulas and key results.</p></div></article><article><span class="step-number">02</span><div><h3>Put your understanding to work.</h3><p>Move through different question types and check the solution steps.</p></div></article><article><span class="step-number">03</span><div><h3>Make your next revision easier.</h3><p>Return to your reading position and revisit the chapters you need.</p></div></article></div></div></section>
+      <section class="band band-sir" id="tarun-sir"><div class="wrap sir-grid">
+        <img src="/assets/pack/tarun-sir.webp" width="464" height="874" loading="lazy" alt="Cartoon of Tarun Sir with his arms folded, smiling" data-rise>
+        <div class="sir-copy" data-rise=".12"><h2>Meet Tarun Sir</h2><p class="lead">Tarun Gupta has been teaching Maths and Science since 2020. He has an M.Sc. in Mathematics and a B.Ed. He has checked CBSE Class 10 Maths answer sheets, so he knows where students lose marks.</p>
+          <ul class="sir-facts"><li><b>95%+</b>scorers among his students every year</li><li><b>Copy checker</b>CBSE Class 10 Maths board</li><li><b>Best Teacher</b>award in 2022 and 2024</li></ul></div>
+      </div></section>
 
-      <section class="section wrap" id="how-it-works"><div class="section-heading"><div><p class="eyebrow">YOUR BOOKS, IN YOUR ACCOUNT</p><h2>A simple path from purchase to practice.</h2></div></div><div class="journey"><article><span class="journey-icon" aria-hidden="true">01</span><h3>Sign in your way</h3><p>Use your Google account or sign in with your email and password.</p></article><article><span class="journey-icon" aria-hidden="true">02</span><h3>Choose your book</h3><p>Review the contents, price and access period. Apply your coupon at checkout.</p></article><article><span class="journey-icon" aria-hidden="true">03</span><h3>Pay, then start reading</h3><p>Once payment is verified, find your purchase in My Books for 365 days.</p></article></div><div class="reading-notice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7Z"/><path d="m8 12 3 3 5-6"/></svg><p><strong>Your copy is personal.</strong> Purchased pages carry your name and mobile number as a watermark. An internet connection is required; sharing and redistribution are not permitted.</p></div></section>
+      <section class="band band-batch" id="batch" data-batch><div class="wrap">
+        <div data-rise><h2>Revise live with Tarun Sir</h2><p class="lead">A 50-day online batch that covers all 27 chapters of Maths and Science before the boards.</p><a class="button" href="/batch.html">See the batch <span aria-hidden="true">→</span></a></div>
+        <ul class="batch-list" data-rise=".12"><li>Ask your doubts in live classes</li><li>All important notes and PYQs</li><li>Learn how to write answers for full marks</li></ul>
+      </div></section>
 
-      <section class="contact-section wrap" id="contact"><div class="contact-card"><div><p class="eyebrow">REAL PEOPLE. A REAL POINT OF CONTACT.</p><h2>Here to help you<br>turn the next page.</h2><p>Questions about the book or your account?<br>Get in touch with GUPTA ENTERPRISES.</p></div><div class="contact-options"><a href="mailto:codetoppers@gmail.com"><span>Email us</span><strong>codetoppers@gmail.com ↗</strong></a><a href="https://wa.me/918384871987" target="_blank" rel="noopener noreferrer"><span>Call / WhatsApp</span><strong>+91 83848 71987 ↗</strong></a><div><span>Our address</span><strong>Tajganj, Agra<br>Uttar Pradesh – 282001, India</strong></div></div></div></section>
+      <section class="contact-section wrap" id="contact"><div class="contact-card"><div><h2>Need help? Message us.</h2><p>Questions about the book or your account?<br>Get in touch with GUPTA ENTERPRISES.</p></div><div class="contact-options"><a href="mailto:codetoppers@gmail.com"><span>Email us</span><strong>codetoppers@gmail.com ↗</strong></a><a href="https://wa.me/918384871987" target="_blank" rel="noopener noreferrer"><span>Call / WhatsApp</span><strong>+91 83848 71987 ↗</strong></a><div><span>Our address</span><strong>Tajganj, Agra<br>Uttar Pradesh – 282001, India</strong></div></div></div></section>
     </div>
 
     <section id="library-view" class="section wrap library-view" hidden><button class="text-link" data-action="home">← Back to the store</button><div class="section-heading"><div><p class="eyebrow">YOUR PERSONAL BOOKSHELF</p><h1>My Books<span class="brand-period">.</span></h1></div><div class="account-actions"><button class="button button-outline" data-action="profile" id="profile-button" hidden>My profile</button><button class="button button-outline" data-action="logout" id="logout-button" hidden>Sign out</button></div></div><div id="profile-summary" class="profile-summary" hidden aria-live="polite"></div><div id="library-content" class="library-content" aria-live="polite"></div></section>

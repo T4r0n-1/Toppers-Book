@@ -310,6 +310,9 @@ MCQ Tests and Maths practice share the MCQ Tests tab: `/tests.html` and `/practi
 show the same `.kind-switch` at the top. The home page opens with the two packs side by side (`.duo` in `assets/brand.css`) while their offer runs (`data-hero="pack"`);
 `assets/pack.js` puts the book back (`data-hero="book"`) once `assets/pack-offer.js` says the offer is over.
 
+Below the packs, home has one band for each thing the site offers (`assets/home.css`, `assets/home.js`). The PDF row and its count come from
+`assets/downloads-data.js`, so a PDF added from `/admin.html` shows up there by itself. Parts marked `data-rise` slide in while scrolling.
+
 The Revision Batch pop-up is off (`showPopup: false` in `assets/promo.js`); its fee and offer date are there too.
 
 ## Sign-in before a test
