@@ -24,3 +24,9 @@
 
 /pack
   Cache-Control: no-store
+
+/sst.html
+  Cache-Control: no-store
+
+/sst
+  Cache-Control: no-store

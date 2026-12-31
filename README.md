@@ -289,6 +289,16 @@ Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `a
 - New phone: "Already paid?" asks for the Razorpay payment ID and the mobile number used to pay.
 - A buyer can share a downloaded PDF. There is no watermark or DRM on this pack.
 
+## SST Revision Pack, and both packs together
+
+`/sst.html` sells the SST PDF alone (same price and offer as Maths + Science) or both packs together, with the same code as `/pack.html`.
+
+- Plans, files and the price of both packs: `assets/pack-plans.js`. After the offer each pack costs `regular`, and both cost twice that. Each order stores its plan in `pack_orders.pack_id`, and opens only that plan's PDFs.
+- Upload the SST PDF from `/admin.html` (choose SST). It is stored as `packs/revision-99-sst.pdf`. Until then `/sst.html` says "coming soon" and the
+  slides stay hidden; the Maths + Science sale does not change.
+- `assets/pack-slides.js` draws the moving slides on the home and pack pages. They change every few seconds, can be swiped, and have a pause button.
+- An SST buyer's pass is kept apart (`tb-sst-pass`), so buying SST never replaces a Maths + Science purchase.
+
 ## Tabs at the top
 
 Every public page has the same `.nav-links` row, written in its HTML and styled at the end of `assets/brand.css`.
