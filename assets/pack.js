@@ -2,14 +2,25 @@
 // Index and Free PDFs load this with <body data-pack-popup>; /pack.html uses the same functions.
 // Nothing shows until the server says the pack is open (live Razorpay keys + PDF uploaded from /admin.html).
 import { OFFER, offerOn, price, setNow, showPrice, timeLeft } from './pack-offer.js';
-const PASS = 'tb-pack-pass', ORDER = 'tb-pack-order', SEEN = 'tb-pack-popup';
-const PAGE = '/pack.html';
+import { MAIN, PLANS } from './pack-plans.js';
+// /sst.html (<body data-pack="sst">) sells the SST pack, or both packs together. It keeps its own pass, so a student can own both packs.
+const SST = typeof document !== 'undefined' && document.body?.dataset.pack === 'sst';
+const PASS = SST ? 'tb-sst-pass' : 'tb-pack-pass', ORDER = SST ? 'tb-sst-order' : 'tb-pack-order', SEEN = 'tb-pack-popup';
+const PAGE = SST ? '/sst.html' : '/pack.html';
+let shown = 0; // the highest price this visitor has seen for the chosen plan, in paise
+let plan = SST ? 'sst-pack' : MAIN;
+export const choose = id => { if (PLANS[id]?.page === PAGE) { plan = id; shown = 0; } return plan; };
+const cost = () => PLANS[plan].price();
 const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 const write = (key, value) => { try { value ? localStorage.setItem(key, JSON.stringify(value)) : localStorage.removeItem(key); } catch { /* private mode: the link still carries the pass */ } };
 const valid = p => !!p && /^order_[A-Za-z0-9]+$/.test(p.orderId || '') && /^[a-f0-9]{64}$/.test(p.key || '');
 
 export const savedPass = () => { const p = read(PASS); return valid(p) ? p : null; };
 export const savePass = p => { write(PASS, { orderId: p.orderId, key: p.key }); write(ORDER, null); };
+// Both packs bought together also open on /pack.html and count there as bought, unless that page has its own purchase.
+const MAIN_PASS = 'tb-pack-pass';
+export const ownsMain = () => valid(read(MAIN_PASS));
+export const shareBoth = p => { if (!ownsMain()) write(MAIN_PASS, { orderId: p.orderId, key: p.key }); };
 export const forgetPass = () => { write(PASS, null); write(ORDER, null); };
 export const fileUrl = (p, subject, download) => `/api/pack/file?subject=${subject}&order=${p.orderId}&key=${p.key}${download ? '&download=1' : ''}`;
 export const passLink = p => `${PAGE}#${p.orderId}.${p.key}`;
@@ -42,7 +53,7 @@ export const isAndroid = (ua = navigator.userAgent) => /Android/.test(ua);
 // iPhone: Instagram and Threads (Barcelona) have their own "external browser" link, undocumented, which asks the
 // student to confirm. It works only straight from a tap. Instagram blocks x-safari-https; Facebook allows it.
 export function browserLink(host, key, ua = navigator.userAgent) {
-  const page = `${host}${PAGE}?buy=${key}`;
+  const page = `${host}${PAGE}?buy=${key}${SST ? '&plan=' + plan : ''}`;
   if (isAndroid(ua)) return `intent://${page}#Intent;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;scheme=https;end`;
   const app = /Barcelona/.test(ua) ? 'barcelona' : /Instagram/.test(ua) ? 'instagram' : '';
   if (app) return `${app}://extbrowser/?url=${encodeURIComponent('https://' + page)}`;
@@ -76,8 +87,8 @@ const loadCheckout = () => razorpay ||= new Promise((resolve, reject) => {
 export function checkoutFields(order, origin) {
   return {
     key_id: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-    name: 'Toppers Books', description: 'Maths + Science Revision Pack (PDF)',
-    callback_url: origin + '/api/pack/return', cancel_url: origin + PAGE + '?pay=cancelled'
+    name: 'Toppers Books', description: PLANS[plan].title + ' (PDF)',
+    callback_url: origin + '/api/pack/return' + (SST ? '?from=sst' : ''), cancel_url: origin + PAGE + '?pay=cancelled'
   };
 }
 function fullPage(order) {
@@ -87,13 +98,13 @@ function fullPage(order) {
   for (const [name, value] of Object.entries(checkoutFields(order, location.origin))) { const i = document.createElement('input'); i.type = 'hidden'; i.name = name; i.value = value; form.append(i); }
   document.body.append(form); form.submit();
 }
-const open = pass => { savePass(pass); location.assign(passLink(pass)); if (location.pathname.startsWith('/pack')) location.reload(); };
+const open = pass => { savePass(pass); location.assign(passLink(pass)); if (location.pathname.startsWith(PAGE.replace('.html', ''))) location.reload(); };
 export const UNSURE = 'Your payment is not confirmed yet. If money was deducted, do not pay again: open this page in a few minutes and your pack will be here.';
 function razorpayWindow(order, pass, { say, busy }) {
   let paid = false, closed = false;
   const checkout = new window.Razorpay({
     key: order.keyId, order_id: order.orderId, amount: order.amount, currency: 'INR',
-    name: 'Toppers Books', description: 'Maths + Science Revision Pack (PDF)', theme: { color: '#6458A4' },
+    name: 'Toppers Books', description: PLANS[plan].title + ' (PDF)', theme: { color: '#6458A4' },
     handler: async () => { paid = true; busy(true); say('Payment received. Opening your pack…'); if (await waitUntilPaid(pass)) open(pass); else { busy(false); say(UNSURE); } },
     modal: { ondismiss: async () => {
       if (paid || closed) return; closed = true; say('Checking your payment…');
@@ -106,7 +117,6 @@ function razorpayWindow(order, pass, { say, busy }) {
   });
   checkout.open(); say('');
 }
-let shown = 0;
 // here: pay inside the app. stayed: called once the browser was tried, to offer that choice.
 export async function buy({ say, busy, here = false, stayed = () => {} }) {
   busy(true);
@@ -123,11 +133,11 @@ export async function buy({ say, busy, here = false, stayed = () => {} }) {
   }
   say('Opening Razorpay…');
   try {
-    const [order, ready] = await Promise.all([api('order', startedHere() || {}), inside ? false : loadCheckout().then(() => true, () => false)]);
+    const [order, ready] = await Promise.all([api('order', { ...startedHere(), pack: plan }), inside ? false : loadCheckout().then(() => true, () => false)]);
     const pass = { orderId: order.orderId, key: order.key };
     if (order.paid) return open(pass);
     write(ORDER, pass);
-    shown = Math.max(shown, price() * 100);
+    shown = Math.max(shown, cost() * 100);
     // Never send someone to pay more than the page showed.
     if (order.amount > shown) { shown = order.amount; busy(false); say(`The offer has ended. The price is now ₹${order.amount / 100}. Press the button again to continue.`); return; }
     ready ? razorpayWindow(order, pass, { say, busy }) : fullPage(order);
@@ -137,11 +147,12 @@ export async function buy({ say, busy, here = false, stayed = () => {} }) {
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 
 // The price, with the regular one cut and a countdown while the offer is on.
-export function priceBox() {
+export function priceBox(id = MAIN) {
+  const p = PLANS[id];
   const w = el('div', 'pkp'), line = el('p', 'pkp-l'), time = el('div', 'pkp-t');
   const draw = () => {
-    const on = offerOn(), cut = el('s', '', '₹' + OFFER.regular); cut.setAttribute('aria-label', 'Regular price ₹' + OFFER.regular);
-    line.replaceChildren(...(on ? [cut] : []), el('b', '', '₹' + price()), el('span', '', 'for both PDFs')); w.replaceChildren(line);
+    const on = offerOn(), cut = el('s', '', '₹' + p.regular); cut.setAttribute('aria-label', 'Regular price ₹' + p.regular);
+    line.replaceChildren(...(on ? [cut] : []), el('b', '', '₹' + p.price()), el('span', '', p.label)); w.replaceChildren(line);
     if (!on) return false;
     time.replaceChildren(el('p', '', OFFER.name + ' ends in'), ...timeLeft().map(([, unit]) => { const c = el('span'); c.append(el('b'), el('i', '', unit)); return c; }));
     w.append(time); return true;

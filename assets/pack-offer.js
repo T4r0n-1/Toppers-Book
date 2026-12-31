@@ -1,6 +1,6 @@
 // Price of the Maths + Science Revision Pack. CHANGE IT HERE ONLY: the server charges from this file and every page shows it.
 // To extend the offer, change `till` (last day, ends at midnight in India). After it the pack costs `regular` by itself.
-export const OFFER = Object.freeze({ name: 'New Year offer', price: 99, regular: 299, till: '2027-01-01' });
+export const OFFER = Object.freeze({ name: 'New Year offer', price: 99, regular: 299, till: '2027-01-05' });
 
 let skew = 0; // browsers use the server's clock, because a phone's own clock can be wrong
 export const setNow = ms => { if (ms > 0) skew = ms - Date.now(); };
