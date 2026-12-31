@@ -256,12 +256,14 @@ export function cardOnly() {
   api('config').then(c => { setNow(c.now); if (!c.open) return; styles(); movingCard().showPill(); }).catch(() => {});
 }
 
-// Home: the pack is the first thing on the page while its offer runs, then the book takes the place back.
+// Home: both packs are the first thing on the page while their offer runs, then the book takes the place back.
+// /packs.html has the same block, always shown; after the offer its words and prices change.
 if (typeof document !== 'undefined' && document.getElementById('hero-price')) {
   const hero = () => document.querySelectorAll('[data-hero]').forEach(e => { e.hidden = (e.dataset.hero === 'pack') !== offerOn(); });
   hero(); document.getElementById('hero-price').replaceChildren(priceBox('both-packs'));
-  showPlanPrices();
-  api('config').then(c => { setNow(c.now); hero(); }).catch(() => {});
+  const words = () => { showPlanPrices(); document.querySelectorAll('[data-offer-only]').forEach(e => { e.hidden = !offerOn(); }); };
+  words();
+  api('config').then(c => { setNow(c.now); hero(); words(); }).catch(() => {});
 }
 if (typeof document !== 'undefined' && document.body?.dataset.packPopup !== undefined) {
   api('config').then(c => { setNow(c.now); if (c.open) popup(); }).catch(() => {});

@@ -3,13 +3,16 @@
   // The small ₹99 pack card on every page that does not already have the pack's own pop-up, banner or sale page.
   const data = document.body.dataset;
   if (!('pack' in data || 'packPopup' in data || 'packBanner' in data)) {
-    const card = () => setTimeout(() => import('/assets/pack.js?v=16').then(m => m.cardOnly()).catch(() => {}), 1200); // after the page itself is ready
+    const card = () => setTimeout(() => import('/assets/pack.js?v=17').then(m => m.cardOnly()).catch(() => {}), 1200); // after the page itself is ready
     document.readyState === 'complete' ? card() : addEventListener('load', card);
   }
   import('/assets/pack-offer.js').then(o => o.showPrice()).catch(() => {}); // the ₹99 pack's price after the offer
   const nav = document.getElementById('nav-links'); if (!nav) return;
-  // Buyers see their own pack instead of the offer. The pass is saved by assets/pack.js.
-  try { if (JSON.parse(localStorage.getItem('tb-pack-pass'))?.key) nav.querySelector('.tab-pack').textContent = 'My Revision Pack'; } catch { /* private mode */ }
+  // Buyers open their own pack from the tab, which shows both packs (/packs.html) to everyone else. The passes are saved by assets/pack.js.
+  try {
+    const has = k => JSON.parse(localStorage.getItem(k))?.key, tab = nav.querySelector('.tab-pack'), mine = has('tb-pack-pass') ? '/pack.html' : has('tb-sst-pass') ? '/sst.html' : '';
+    if (mine) { tab.textContent = 'My Revision Pack'; tab.href = mine; }
+  } catch { /* private mode */ }
   // On phones the row scrolls sideways: bring the open tab into view.
   const now = nav.querySelector('[aria-current]');
   if (now) nav.scrollLeft = now.offsetLeft - (nav.clientWidth - now.offsetWidth) / 2;

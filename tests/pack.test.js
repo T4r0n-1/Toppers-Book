@@ -171,6 +171,7 @@ test('Razorpay and "Already paid?" send an SST buyer to the SST page', async () 
 });
 test('home shows both packs side by side, each opening its own buy page, and both buy pages offer both packs', () => {
   const html = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), home = html('index.html');
+  for (const link of ['duo-ms" href="/pack.html"', 'duo-sst" href="/sst.html"', 'duo-both" href="/pack.html?plan=both-packs"']) assert.ok(html('packs.html').includes(link), 'the Revision Pack tab shows ' + link);
   assert.match(home, /class="duo-card duo-ms" href="\/pack\.html"/); assert.match(home, /class="duo-card duo-sst" href="\/sst\.html"/); assert.match(home, /class="duo-both" href="\/pack\.html\?plan=both-packs"/);
   assert.ok(home.indexOf('id="pack-slides"') > home.indexOf('class="duo-stage"'), 'the slider is below the two packs');
   for (const f of ['pack.html', 'sst.html']) assert.match(html(f), /name="plan" value="both-packs"/);
