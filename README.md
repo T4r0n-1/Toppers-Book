@@ -268,9 +268,9 @@ public: never put the paid book, its pages or other private files there.
 ## Maths + Science Revision Pack (₹99, paid PDF)
 
 `/pack.html` and the pop-up on the home and Free PDFs pages sell two PDFs together without sign-in.
-The small moving card is on every student page (`assets/nav.js` adds it) and opens `/pack.html`; it hides while a test runs.
-An open free PDF (`view.html`) shows a side banner for the pack instead of the Revision Batch one.
-The pop-up button opens `/pack.html`; Razorpay opens only from the buy buttons on that page.
+The small moving card is on every student page (`assets/nav.js` adds it); it hides while a test runs.
+An open free PDF (`view.html`) shows a side banner for both packs instead of the Revision Batch one.
+The pop-up, the PDF page's banner and the small moving card show both packs and open `/packs.html`, which has the offer countdown at its top; Razorpay opens only from the buy buttons on `/pack.html` and `/sst.html`.
 Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `assets/pack-page.js`.
 
 - The PDFs are private: upload both from `/admin.html` ("₹99 pack PDFs"). They go to the `BOOKS` R2
@@ -309,6 +309,9 @@ To add or rename a tab, change it in all pages; `tests/nav.test.js` checks they 
 MCQ Tests and Maths practice share the MCQ Tests tab: `/tests.html` and `/practice.html` keep their own addresses and
 show the same `.kind-switch` at the top. The home page opens with the two packs side by side (`.duo` in `assets/brand.css`) while their offer runs (`data-hero="pack"`);
 `assets/pack.js` puts the book back (`data-hero="book"`) once `assets/pack-offer.js` says the offer is over.
+
+Below the packs, home has one band for each thing the site offers (`assets/home.css`, `assets/home.js`). The PDF row and its count come from
+`assets/downloads-data.js`, so a PDF added from `/admin.html` shows up there by itself. Parts marked `data-rise` slide in while scrolling.
 
 The Revision Batch pop-up is off (`showPopup: false` in `assets/promo.js`); its fee and offer date are there too.
 
