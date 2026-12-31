@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequest } from '../functions/api/[[path]].js';
-import { browserLink, checkoutFields, inApp, isAndroid, passFromHash } from '../assets/pack.js';
+import { browserLink, checkoutFields, choose, inApp, isAndroid, passFromHash } from '../assets/pack.js';
 import { OFFER, endsAt, offerOn, price, timeLeft } from '../assets/pack-offer.js';
 
 const realFetch = globalThis.fetch;
@@ -168,4 +168,18 @@ test('Razorpay and "Already paid?" send an SST buyer to the SST page', async () 
   const back = await onRequest({ env, request: new Request('https://store.test/api/pack/return', { method: 'POST', headers: { Origin: 'https://api.razorpay.com' }, body }) });
   assert.equal(back.headers.get('Location'), `https://store.test/sst.html#${o.orderId}.${o.key}`);
   assert.equal((await data(call(env, 'pack/restore', { paymentId: p.id, phone: '8384871987' }))).page, '/sst.html');
+});
+test('home shows both packs side by side, each opening its own buy page, and both buy pages offer both packs', () => {
+  const html = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), home = html('index.html');
+  assert.match(home, /class="duo-card duo-ms" href="\/pack\.html"/); assert.match(home, /class="duo-card duo-sst" href="\/sst\.html"/); assert.match(home, /class="duo-both" href="\/pack\.html\?plan=both-packs"/);
+  assert.ok(home.indexOf('id="pack-slides"') > home.indexOf('class="duo-stage"'), 'the slider is below the two packs');
+  for (const f of ['pack.html', 'sst.html']) assert.match(html(f), /name="plan" value="both-packs"/);
+});
+test('both packs chosen on the Maths + Science page stay chosen in the phone browser and after a cancelled payment', () => {
+  const ig = 'Mozilla/5.0 (iPhone) Instagram 350.0', k = 'a'.repeat(64);
+  try {
+    assert.equal(choose('both-packs'), 'both-packs'); assert.equal(choose('sst-pack'), 'both-packs', 'SST alone is sold only on its own page');
+    assert.equal(browserLink('store.test', k, ig), 'instagram://extbrowser/?url=' + encodeURIComponent(`https://store.test/pack.html?buy=${k}&plan=both-packs`));
+    assert.equal(checkoutFields({ keyId: 'x', orderId: 'order_1', amount: 18900 }, 'https://store.test').cancel_url, 'https://store.test/pack.html?pay=cancelled&plan=both-packs');
+  } finally { choose('board-pack-30'); }
 });

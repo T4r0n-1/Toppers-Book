@@ -291,13 +291,13 @@ Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `a
 
 ## SST Revision Pack, and both packs together
 
-`/sst.html` sells the SST PDF alone (same price and offer as Maths + Science) or both packs together, with the same code as `/pack.html`.
+`/sst.html` sells the SST PDF alone (same price and offer as Maths + Science) or both packs together, with the same code as `/pack.html`, which also offers both packs together.
 
 - Plans, files and the price of both packs: `assets/pack-plans.js`. After the offer each pack costs `regular`, and both cost twice that. Each order stores its plan in `pack_orders.pack_id`, and opens only that plan's PDFs.
 - Upload the SST PDF from `/admin.html` (choose SST). It is stored as `packs/revision-99-sst.pdf`. Until then `/sst.html` says "coming soon" and the
   slides stay hidden; the Maths + Science sale does not change.
 - `assets/pack-slides.js` draws the moving slides on the home and pack pages. They change every few seconds, can be swiped, and have a pause button.
-- An SST buyer's pass is kept apart (`tb-sst-pass`), so buying SST never replaces a Maths + Science purchase.
+- An SST buyer's pass is kept apart (`tb-sst-pass`), so buying SST never replaces a Maths + Science purchase. Both packs bought together open on both pages, and a buyer of one pack is never offered both.
 
 ## Tabs at the top
 
@@ -306,7 +306,7 @@ To add or rename a tab, change it in all pages; `tests/nav.test.js` checks they 
 "My Revision Pack" to buyers and scrolls the open tab into view on phones. `assets/promo.js` removes the batch tab once the boards start.
 
 MCQ Tests and Maths practice share the MCQ Tests tab: `/tests.html` and `/practice.html` keep their own addresses and
-show the same `.kind-switch` at the top. The home page opens with the ₹99 pack while its offer runs (`data-hero="pack"`);
+show the same `.kind-switch` at the top. The home page opens with the two packs side by side (`.duo` in `assets/brand.css`) while their offer runs (`data-hero="pack"`);
 `assets/pack.js` puts the book back (`data-hero="book"`) once `assets/pack-offer.js` says the offer is over.
 
 The Revision Batch pop-up is off (`showPopup: false` in `assets/promo.js`); its fee and offer date are there too.

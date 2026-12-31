@@ -7,7 +7,7 @@ const pic = name => { const i = el('img'); i.src = `/assets/pack/small-${name}.w
 const SLIDES = [
   { id: 'board-pack-30', tone: 'one', title: 'Maths + Science', text: 'Key lines, easy tricks and PYQs of every chapter', link: '/pack.html', art: ['science-184', 'maths-116'] },
   { id: 'sst-pack', tone: 'two', title: 'SST', text: 'All four books, tricks, PYQs and map work', link: '/sst.html?plan=sst-pack', art: ['sst-215', 'sst-15'] },
-  { id: 'both-packs', tone: 'all', title: 'Both packs', text: 'Maths + Science and SST', link: '/sst.html?plan=both-packs', art: ['science-184', 'sst-15', 'maths-116'] }
+  { id: 'both-packs', tone: 'all', title: 'Both packs', text: 'Maths + Science and SST', link: (typeof document !== 'undefined' && document.body.dataset.pack === 'sst' ? '/sst.html' : '/pack.html') + '?plan=both-packs', art: ['science-184', 'sst-15', 'maths-116'] }
 ];
 function slide(s, i) {
   const li = el('li', 'psl-s psl-' + s.tone), a = el('a'), words = el('span', 'psl-w'), price = el('span', 'psl-p'), art = el('span', 'psl-a');
