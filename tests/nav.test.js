@@ -32,3 +32,11 @@ test('home opens with the pack, and the book hero is ready for when the offer en
   assert.match(html, /data-hero="pack">/); assert.match(html, /data-hero="book" hidden/);
   assert.match(await read('assets/pack.js'), /dataset\.hero === 'pack'\) !== offerOn\(\)/);
 });
+
+test('the social accounts are safe links, and every page loads them', async () => {
+  const { SOCIAL } = await import('../assets/social.js');
+  assert.deepEqual(SOCIAL.slice(0, 2).map(s => s.url), ['https://www.youtube.com/@topperscode', 'https://www.instagram.com/toppers_code/']);
+  const code = await read('assets/social.js');
+  for (const s of SOCIAL) { assert.match(s.url, /^https:\/\//); assert.match(code, new RegExp(`^  ${s.id}: '<`, 'm'), s.id + ' has an icon'); }
+  assert.match(await read('assets/nav.js'), /assets\/social\.js/);
+});
