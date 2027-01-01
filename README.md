@@ -1,7 +1,11 @@
 # Toppers Books
 
 Existing hosting: **Cloudflare Pages**, connected to `T4r0n-1/Toppers-Book`.
-Public URL: https://toppers-book.pages.dev/
+Public URL: https://topperscode.in/ (www forwards to it by a Cloudflare Redirect Rule).
+https://toppers-book.pages.dev/ is the same site and the backup: its student pages forward to the same page on
+the main address (`assets/move.js`, first script of every student page), while `/api`, the PDF files and the admin
+pages keep answering there, so the Razorpay webhook and the Gmail script still use it. Open
+`toppers-book.pages.dev/?backup=1` to stay on it in that tab.
 
 ## Current release
 
@@ -39,7 +43,7 @@ environment variables are required just to enable this configured login.
 
 1. Firebase project: `toppers-books`; Web app: Toppers Books Website.
 2. Enable Authentication > Google and Email/Password. Keep Email link and Phone OFF.
-3. Add `toppers-book.pages.dev` to authorised domains. Add any custom domain later.
+3. Authorised domains: `toppers-book.pages.dev`, `topperscode.in`, `www.topperscode.in`.
 4. Test Google popup sign-in and email signup/login on phone/desktop. New email
    accounts receive a verification email. Until email verification completes,
    purchases and private reading are denied. The user can reload verification state,
