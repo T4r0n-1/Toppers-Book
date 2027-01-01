@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { onRequest } from '../functions/api/[[path]].js';
-import { browserLink, checkoutFields, inApp, isAndroid, passFromHash } from '../assets/pack.js';
+import { browserLink, checkoutFields, choose, inApp, isAndroid, passFromHash } from '../assets/pack.js';
 import { OFFER, endsAt, offerOn, price, timeLeft } from '../assets/pack-offer.js';
 
 const realFetch = globalThis.fetch;
@@ -25,7 +25,7 @@ function setup({ uploaded = true, ...extra } = {}) {
   payments = new Map(); orders = new Map(); made = 0;
   const sql = new DatabaseSync(':memory:'); sql.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
   const DB = { prepare: q => ({ args: [], bind(...a) { this.args = a; return this; }, async first() { return sql.prepare(q).get(...this.args) ?? null; }, async run() { return sql.prepare(q).run(...this.args); } }), async batch(list) { for (const s of list) await s.run(); } };
-  const files = new Map([['maths', '%PDF-1.7 paid'], ['science', '%PDF-1.7 science']].filter(([s]) => uploaded === true || uploaded === s).map(([s, v]) => [`packs/revision-99-${s}.pdf`, v]));
+  const files = new Map([['maths', '%PDF-1.7 paid'], ['science', '%PDF-1.7 science'], ['sst', '%PDF-1.7 sst']].filter(([s]) => uploaded === true || uploaded === s).map(([s, v]) => [`packs/revision-99-${s}.pdf`, v]));
   const BOOKS = { head: async k => files.has(k) ? { size: files.get(k).length } : null, get: async k => files.has(k) ? { size: files.get(k).length, body: files.get(k) } : null, put: async (k, v) => { files.set(k, v); } };
   return { DB, BOOKS, RAZORPAY_KEY_ID: 'rzp_live_x', RAZORPAY_KEY_SECRET: 's', RAZORPAY_WEBHOOK_SECRET: 'w', ...extra };
 }
@@ -109,6 +109,7 @@ test('the offer ends at midnight in India and the server then charges the regula
   try {
     assert.equal((await data(call(env, 'pack/config'))).amount, 29900);
     const late = await data(call(env, 'pack/order', early)); assert.notEqual(late.orderId, early.orderId); assert.equal(late.amount, 29900); assert.equal(orders.get(late.orderId).amount, 29900);
+    assert.equal((await data(call(env, 'pack/order', { pack: 'sst-pack' }))).amount, 29900); assert.equal((await data(call(env, 'pack/order', { pack: 'both-packs' }))).amount, 59800);
     pay(late); assert.equal((await call(env, 'pack/status', late)).status, 409); // ₹99 does not open a ₹299 order
     pay(early); assert.equal((await data(call(env, 'pack/status', early))).status, 'paid'); // Razorpay page opened during the offer
   } finally { mock.timers.setTime(endsAt - 2 * 864e5); }
@@ -131,9 +132,64 @@ test('Instagram and the phone browser share one order, so the second one never c
   const o = await data(call(env, 'pack/order', { key })); assert.equal(o.key, key);
   assert.equal((await data(call(env, 'pack/order', { key }))).orderId, o.orderId); assert.equal(made, 1);
   assert.equal((await data(call(env, 'pack/status', { key }))).status, 'created');
-  const p = pay(o); assert.deepEqual(await data(call(env, 'pack/status', { key })), { orderId: o.orderId, status: 'paid', paymentId: p.id });
+  const p = pay(o); assert.deepEqual(await data(call(env, 'pack/status', { key })), { orderId: o.orderId, pack: 'board-pack-30', files: ['maths', 'science'], status: 'paid', paymentId: p.id });
   assert.deepEqual(await data(call(env, 'pack/order', { key })), { paid: true, orderId: o.orderId, key }); assert.equal(made, 1);
   assert.equal((await call(env, 'pack/status', { key: 'short' })).status, 403);
   // Paid on Razorpay's full page or in its window: "Already paid?" needs only the payment ID and mobile number.
   assert.equal((await data(call(env, 'pack/restore', { paymentId: p.id, phone: '8384871987' }))).key, key);
+});
+
+const pdf = (env, o, subject) => call(env, `pack/file?subject=${subject}&order=${o.orderId}&key=${o.key}`);
+test('SST costs 99, both packs 189, and each payment opens only its own PDFs', async () => {
+  const env = setup(), buy = pack => data(call(env, 'pack/order', { pack, amount: 1 }));
+  const main = await data(call(env, 'pack/order', {})), sst = await buy('sst-pack'), all = await buy('both-packs');
+  assert.deepEqual([main.amount, sst.amount, all.amount], [9900, 9900, 18900]);
+  for (const o of [main, sst, all]) assert.equal((await pdf(env, o, 'sst')).status, 403, 'locked before payment');
+  pay(main); pay(sst); pay(all, { amount: 18900 });
+  assert.deepEqual((await data(call(env, 'pack/status', sst))).files, ['sst']); assert.deepEqual((await data(call(env, 'pack/status', all))).files, ['maths', 'science', 'sst']); await call(env, 'pack/status', main);
+  const got = async o => (await Promise.all(['maths', 'science', 'sst'].map(s => pdf(env, o, s)))).map(r => r.status);
+  assert.deepEqual(await got(main), [200, 200, 403]); assert.deepEqual(await got(sst), [403, 403, 200]); assert.deepEqual(await got(all), [200, 200, 200]);
+  assert.equal((await call(env, 'pack/order', { pack: 'free' })).status, 400); assert.equal((await call(env, 'pack/config?pack=toString')).status, 400);
+});
+test('paying the SST price never opens both packs, and changing the plan makes a new order', async () => {
+  const env = setup(), sst = await data(call(env, 'pack/order', { pack: 'sst-pack' })), all = await data(call(env, 'pack/order', { ...sst, pack: 'both-packs' }));
+  assert.notEqual(all.orderId, sst.orderId); assert.equal(all.amount, 18900);
+  pay(all, { amount: 9900 }); assert.equal((await call(env, 'pack/status', all)).status, 409); assert.equal((await pdf(env, all, 'maths')).status, 403);
+  pay(sst); assert.equal((await data(call(env, 'pack/order', { ...sst, pack: 'both-packs' }))).paid, true, 'a paid order is opened, not charged again');
+});
+test('SST stays closed until its PDF is uploaded, and the Maths + Science sale does not wait for it', async () => {
+  const env = setup(); env.BOOKS = { ...env.BOOKS, head: async k => /sst/.test(k) ? null : { size: 1 } };
+  assert.equal((await data(call(env, 'pack/config'))).open, true);
+  for (const pack of ['sst-pack', 'both-packs']) { assert.equal((await data(call(env, 'pack/config?pack=' + pack))).open, false); assert.equal((await call(env, 'pack/order', { pack })).status, 503); }
+});
+test('Razorpay and "Already paid?" send an SST buyer to the SST page', async () => {
+  const env = setup(), o = await data(call(env, 'pack/order', { pack: 'sst-pack' })), p = pay(o);
+  const body = new URLSearchParams({ razorpay_order_id: o.orderId, razorpay_payment_id: 'pay_1', razorpay_signature: createHmac('sha256', 's').update(o.orderId + '|pay_1').digest('hex') });
+  const back = await onRequest({ env, request: new Request('https://store.test/api/pack/return', { method: 'POST', headers: { Origin: 'https://api.razorpay.com' }, body }) });
+  assert.equal(back.headers.get('Location'), `https://store.test/sst.html#${o.orderId}.${o.key}`);
+  assert.equal((await data(call(env, 'pack/restore', { paymentId: p.id, phone: '8384871987' }))).page, '/sst.html');
+});
+test('home shows both packs side by side, each opening its own buy page, and both buy pages offer both packs', () => {
+  const html = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), home = html('index.html');
+  for (const link of ['duo-ms" href="/pack.html"', 'duo-sst" href="/sst.html"', 'duo-both" href="/pack.html?plan=both-packs"']) assert.ok(html('packs.html').includes(link), 'the Revision Pack tab shows ' + link);
+  assert.match(home, /class="duo-card duo-ms" href="\/pack\.html"/); assert.match(home, /class="duo-card duo-sst" href="\/sst\.html"/); assert.match(home, /class="duo-both" href="\/pack\.html\?plan=both-packs"/);
+  assert.ok(home.indexOf('id="pack-slides"') > home.indexOf('class="duo-stage"'), 'the slider is below the two packs');
+  for (const f of ['pack.html', 'sst.html']) assert.match(html(f), /name="plan" value="both-packs"/);
+});
+test('both packs chosen on the Maths + Science page stay chosen in the phone browser and after a cancelled payment', () => {
+  const ig = 'Mozilla/5.0 (iPhone) Instagram 350.0', k = 'a'.repeat(64);
+  try {
+    assert.equal(choose('both-packs'), 'both-packs'); assert.equal(choose('sst-pack'), 'both-packs', 'SST alone is sold only on its own page');
+    assert.equal(browserLink('store.test', k, ig), 'instagram://extbrowser/?url=' + encodeURIComponent(`https://store.test/pack.html?buy=${k}&plan=both-packs`));
+    assert.equal(checkoutFields({ keyId: 'x', orderId: 'order_1', amount: 18900 }, 'https://store.test').cancel_url, 'https://store.test/pack.html?pay=cancelled&plan=both-packs');
+  } finally { choose('board-pack-30'); }
+});
+test('the pop-up, the PDF banner and the small card show both packs and open the page with both and its countdown', () => {
+  const html = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const js = html('assets/pack.js'), part = (from, to) => js.slice(js.indexOf(from), js.indexOf(to));
+  const popup = part('function popup()', 'function banner()'), banner = part('function banner()', 'export function cardOnly'), card = part('function movingCard()', 'function popup()');
+  assert.match(js, /BOTH_PAGE = '\/packs\.html'/);
+  for (const p of [popup, banner]) { assert.match(p, /MAIN/); assert.match(p, /'sst-pack'/); assert.match(p, /offerOn\(\) \?/); assert.match(p, /priceBox\('both-packs'/); assert.match(p, /BOTH_PAGE/); }
+  assert.match(card, /pill\.href = BOTH_PAGE/);
+  assert.match(html('packs.html'), /id="offer-timer"/);
 });

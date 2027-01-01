@@ -89,7 +89,7 @@ function showPack(pack) {
   const node = $('#pack-state');
   node.dataset.kind = missing.length ? 'error' : pack.maths && pack.science ? 'ok' : 'warn';
   node.textContent = missing.length ? `Not ready. Missing in Cloudflare Pages settings: ${missing.join(', ')}.`
-    : `${pack.maths && pack.science ? 'On sale now.' : 'Not on sale until both PDFs are uploaded.'} Maths: ${mb(pack.maths)}. Science: ${mb(pack.science)}. Uploading again replaces that PDF.`;
+    : `${pack.maths && pack.science ? 'On sale now.' : 'Not on sale until both PDFs are uploaded.'} Maths: ${mb(pack.maths)}. Science: ${mb(pack.science)}. SST: ${mb(pack.sst)}. Uploading again replaces that PDF.`;
   $('#pack-button').disabled = !pack.storage;
 }
 $('#pack-form').addEventListener('submit', async event => {

@@ -22,15 +22,15 @@ test('the main address, previews and the backup stay put', () => {
   assert.equal(open('https://toppers-book.pages.dev/pack', store(), session).went, null);
 });
 test("a buyer's pass and unfinished order move along, and the hash is put back", () => {
-  const old = open('https://toppers-book.pages.dev/tests#t1', store({ 'tb-pack-pass': pass, 'tb-pack-order': JSON.stringify({ key }) }));
+  const old = open('https://toppers-book.pages.dev/tests#t1', store({ 'tb-pack-pass': pass, 'tb-pack-order': JSON.stringify({ key }), 'tb-sst-pass': pass }));
   const now = open(old.went);
-  assert.equal(now.local.data['tb-pack-pass'], pass); assert.deepEqual(JSON.parse(now.local.data['tb-pack-order']), { key }); assert.equal(now.shown, '/tests#t1');
+  assert.equal(now.local.data['tb-pack-pass'], pass); assert.equal(now.local.data['tb-sst-pass'], pass); assert.deepEqual(JSON.parse(now.local.data['tb-pack-order']), { key }); assert.equal(now.shown, '/tests#t1');
 });
 test('a pass already on the main address is kept, and a bad one is ignored', () => {
   const link = open('https://toppers-book.pages.dev/', store({ 'tb-pack-pass': pass })).went;
   const mine = JSON.stringify({ orderId: 'order_B2', key: 'b'.repeat(64) });
   assert.equal(open(link, store({ 'tb-pack-pass': mine })).local.data['tb-pack-pass'], mine);
-  assert.deepEqual(open('https://topperscode.in/#tb-move&pass=<b>.x&hash=javascript:1').local.data, {});
+  assert.deepEqual(open('https://topperscode.in/#tb-move&tb-pack-pass=<b>.x&hash=javascript:1').local.data, {});
 });
 test('every student page loads it before anything else', () => {
   for (const f of fs.readdirSync('.').filter(f => f.endsWith('.html') && !['admin.html', 'setup-gmail.html'].includes(f)))
