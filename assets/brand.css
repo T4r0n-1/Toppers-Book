@@ -322,3 +322,16 @@ html.tb-intro-on .tb-intro-skip{display:block;position:fixed;right:20px;bottom:2
 .kind-switch a{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;color:var(--tb-ink);font-weight:600;font-size:15px;text-decoration:none}
 .kind-switch a:hover{background:var(--tb-lilac)}.kind-switch a[aria-current]{background:var(--tb-purple);color:#fff}
 @media(max-width:760px){.kind-switch{display:flex;margin-bottom:20px}.kind-switch a{flex:1;justify-content:center;padding:0 8px}}
+
+/* ---------- Social accounts (assets/social.js): every footer, and beside Tarun Sir on home ---------- */
+.social{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px}
+.social span{flex-basis:100%;font-weight:600}
+.social a,.ps .social a{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0 16px 0 12px;border:1px solid var(--tb-line);border-radius:12px;background:#fff;color:var(--tb-ink);font-weight:600;text-decoration:none}
+.social svg{flex:none;color:var(--tb-purple)}
+.social a:hover{background:var(--tb-lilac)}
+.footer .social{padding-bottom:26px}.practice-footer .social{flex-basis:100%}
+:is(.footer,.ps-foot) .social a{border-color:#FFFFFF3D;background:#FFFFFF14;color:#fff}
+:is(.footer,.ps-foot) .social svg{color:var(--tb-yellow)}
+:is(.footer,.ps-foot) .social a:hover{background:#FFFFFF2B}
+.sir-copy .social{margin-top:26px}
+@media(max-width:400px){.social{gap:8px}.social a,.ps .social a{padding:0 12px 0 10px;gap:6px;font-size:14px}}

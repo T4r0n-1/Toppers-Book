@@ -7,6 +7,7 @@
     document.readyState === 'complete' ? card() : addEventListener('load', card);
   }
   import('/assets/pack-offer.js').then(o => o.showPrice()).catch(() => {}); // the ₹99 pack's price after the offer
+  import('/assets/social.js').then(s => s.showSocial()).catch(() => {}); // YouTube, Instagram and the other accounts
   const nav = document.getElementById('nav-links'); if (!nav) return;
   // Buyers open their own pack from the tab, which shows both packs (/packs.html) to everyone else. The passes are saved by assets/pack.js.
   try {

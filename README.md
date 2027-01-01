@@ -300,6 +300,11 @@ Code: `functions/_lib/pack.js` (server), `assets/pack.js` (pop-up, checkout), `a
 - `assets/pack-slides.js` draws the moving slides on the home and pack pages. They change every few seconds, can be swiped, and have a pause button.
 - An SST buyer's pass is kept apart (`tb-sst-pass`), so buying SST never replaces a Maths + Science purchase. Both packs bought together open on both pages, and a buyer of one pack is never offered both.
 
+## Social accounts
+
+`assets/social.js` holds the list of accounts (one line each). `assets/nav.js` shows it in every page's footer and in any
+`<div data-social></div>` (home has one beside Tarun Sir). The Facebook icon is ready; add its line once the page link is confirmed.
+
 ## Tabs at the top
 
 Every public page has the same `.nav-links` row, written in its HTML and styled at the end of `assets/brand.css`.
